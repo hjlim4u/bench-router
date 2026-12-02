@@ -314,6 +314,7 @@ def _profiles(args):
     prices = data.aa_output_prices(args.cache_dir, data.load_aliases(args.config_dir / "aliases.toml"))
     profiles = herdr.discover_profiles(output_prices=prices)
     text = herdr.profiles_toml(profiles)
+    stale = []
     if merge:  # append only what is missing so hand-tuned profiles stay byte-identical
         old = r.load_profiles(path)["profile"]
         found = {(p["kind"], p["model_id"]) for p in profiles}
@@ -325,7 +326,7 @@ def _profiles(args):
     if profiles or not merge:
         r.atomic_write(path, text.encode("utf-8"))
     return {"schema_version": r.SCHEMA_VERSION, "status": "ok", "written": str(path),
-            "profiles": [p["id"] for p in profiles], **({"not_discovered": stale} if merge else {})}
+            "profiles": [p["id"] for p in profiles], **({"not_discovered": stale} if args.merge else {})}
 
 
 def _metric_text(mid, m):

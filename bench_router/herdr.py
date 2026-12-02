@@ -257,7 +257,8 @@ def discover_profiles(which=shutil.which, runner=subprocess.run, codex_cache=COD
     profiles = [p for p in profiles if probe(p, which) is None]
     if which("agy"):
         for model in agy_models(runner) or ():
-            match = re.fullmatch(rf"(.+)-({'|'.join(r.EFFORT_ORDER)})", model)
+            # Gemini thinking levels only (minimal..xhigh): a max/ultra suffix would split a name like gemini-4-ultra
+            match = re.fullmatch(rf"(.+)-({'|'.join(r.EFFORT_ORDER[:r.EFFORT_ORDER.index('xhigh') + 1])})", model)
             if not match:
                 continue
             model_id, effort = match.groups()

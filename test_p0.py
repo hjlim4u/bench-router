@@ -1733,6 +1733,14 @@ class P0VendorGuidance(unittest.TestCase):
                            + '\n[[vendor.openai.escalation]]\nmodel = "gpt-6-luna"\nefforts = ["max"]\nwhen = "x"\n', "utf-8")
             with mock.patch.object(self.d, "GUIDELINES", dup), self.assertRaisesRegex(r.InputError, "gpt-6-luna:max"):
                 self.d.load_guidelines()
+            for row, error in (('models = "gpt-6-luna"', "array of non-empty strings"),  # a string is not a model list
+                               ("models = []", "exactly one of"),
+                               ('model = "gpt-6-luna"\nmodels = ["gpt-6-luna"]', "exactly one of")):
+                dup.write_text(self.d.GUIDELINES.read_text("utf-8") + f'\n[[vendor.openai.escalation]]\n{row}\n'
+                               'efforts = ["low"]\nwhen = "x"\n', "utf-8")
+                with self.subTest(row=row), mock.patch.object(self.d, "GUIDELINES", dup), \
+                        self.assertRaisesRegex(r.InputError, error):
+                    self.d.load_guidelines()
 
     def test_v109_prompt_guidance_is_quoted_from_the_captured_vendor_pages(self):
         guide = self.d.load_guidelines()
