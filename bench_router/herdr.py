@@ -205,10 +205,11 @@ def probe_profiles(profiles, which=shutil.which, runner=subprocess.run, collecto
 
 
 def codex_models(path=CODEX_MODELS_CACHE):
-    """{model: efforts} for every listed model in Codex's model cache; {} when absent or unreadable."""
+    """{model: (efforts, context_window or 0)} for every listed model in Codex's model cache; {} when absent or unreadable."""
     try:
         models = json.loads(Path(path).read_text("utf-8")).get("models", [])
-        return {m["slug"]: tuple(level["effort"] for level in m.get("supported_reasoning_levels", []))
+        return {m["slug"]: (tuple(level["effort"] for level in m.get("supported_reasoning_levels", [])),
+                            m["context_window"] if type(m.get("context_window")) is int and m["context_window"] > 0 else 0)
                 for m in models if m.get("visibility") == "list" and isinstance(m.get("slug"), str) and m["slug"]}
     except (OSError, ValueError, AttributeError, KeyError, TypeError):
         return {}
@@ -230,11 +231,11 @@ def discover_profiles(which=shutil.which, runner=subprocess.run, codex_cache=COD
         from . import decision  # the guidance file is the only local list of current Claude models
         claude_models = [m for m, x in decision.load_guidelines()["models"].items() if x["vendor"] == "claude"]
     listed = codex_models(codex_cache)
-    candidates = {}  # (provider, model) -> (efforts or None for the CLI default list, config_revision)
-    candidates.update({("codex", m): (efforts or None, "codex-models-cache") for m, efforts in listed.items()})
-    candidates.update({("claude", m): (None, "claude-guidance") for m in claude_models if ("claude", m) not in candidates})
+    # (provider, model) -> (efforts or None for the CLI default list, config_revision, context_tokens; 0 = unknown)
+    candidates = {("codex", m): (efforts or None, "codex-models-cache", ctx) for m, (efforts, ctx) in listed.items()}
+    candidates.update({("claude", m): (None, "claude-guidance", 0) for m in claude_models if ("claude", m) not in candidates})
     profiles = []
-    for (provider, model), (efforts, revision) in sorted(candidates.items()):
+    for (provider, model), (efforts, revision, context) in sorted(candidates.items()):
         spec = DISCOVERED_KIND.get(provider)
         if spec is None:
             continue
@@ -251,12 +252,12 @@ def discover_profiles(which=shutil.which, runner=subprocess.run, codex_cache=COD
             profiles.append({"id": profile_id, "enabled": True, "kind": kind, "executable": kind,
                              "args": args, "model_id": model, "harness_id": harness_id,
                              "reasoning_effort": effort, "config_revision": revision,
-                             "cost_tier": cost_tier(model, output_prices), "inference_local": False, "context_tokens": 0,
+                             "cost_tier": cost_tier(model, output_prices), "inference_local": False, "context_tokens": context,
                              "capabilities": ["filesystem_write"]})
     profiles = [p for p in profiles if probe(p, which) is None]
     if which("agy"):
         for model in agy_models(runner) or ():
-            match = re.fullmatch(r"(.+)-(low|medium|high|xhigh)", model)
+            match = re.fullmatch(rf"(.+)-({'|'.join(r.EFFORT_ORDER)})", model)
             if not match:
                 continue
             model_id, effort = match.groups()

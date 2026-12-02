@@ -80,7 +80,13 @@ def load_guidelines():
         r._str(v["revision"], "guideline revision")
         if not v["sources"] or any(not sid.startswith(vid) or sid not in guide["sources"] for sid in v["sources"]):
             raise r.InputError(f"guideline {vid}: sources must belong to {vid}")
-        escalations = {(e["model"], _effort(x, e["model"])): e["when"] for e in v.get("escalation", []) for x in e["efforts"]}
+        escalations = {}
+        for e in v.get("escalation", []):
+            for mid in e.get("models") or [e["model"]]:
+                for x in e["efforts"]:
+                    if (mid, _effort(x, mid)) in escalations:
+                        raise r.InputError(f"guideline escalation duplicated: {mid}:{x}")
+                    escalations[mid, x] = e["when"]
         entry = {"id": vid, "revision": v["revision"], "sources": v["sources"], "strategy": v["strategy"],
                  "escalations": escalations, "hash": r.canonical_hash(v),
                  "prompt_guidance": [_prompt_row(vid, row, guide["sources"]) for row in rows]}

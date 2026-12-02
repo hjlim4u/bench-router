@@ -12,7 +12,7 @@ sources:
   - "conversation:2026-10-19"
   - "conversation:2026-10-22"
 created: 2026-10-19T01:52:29Z
-updated: 2026-11-26T00:32:19Z
+updated: 2026-12-02T08:59:49Z
 as_of: 2026-11-26
 summary: >-
   Entry point for official vendor guidance, the current bench-router policy audit, and a proposed approach to selecting model/effort configurations.
@@ -105,13 +105,13 @@ For **OpenAI**, `model-selection.md` explicitly recommends starting most API wor
 
 See [[references/sources/anthropic-effort]], [[references/sources/anthropic-model-selection]], [[references/sources/openai-model-selection]], [[references/sources/openai-specialized-models]], and [[synthesis/Research: Anthropic and OpenAI Unreflected Models and Benchmarks (Nov 2026)]].
 
-## Current vendor calibration (2026-11-18)
+## Earlier vendor calibration (2026-11-18)
 
 OpenAI's 2026-11-17 release of GPT-6.2 Astra and GPT-6.2 Sol updates its model-selection table to place `GPT-6.2 Astra` (`low`, `medium`, `xhigh`) and `GPT-6.2 Sol` (`medium`, `xhigh`) ahead of `GPT-6.1 Terra` (`medium`) and `GPT-6 Luna` across all six work categories, with `medium` as the recommended integration starting effort and `none`/`minimal` unsupported on GPT-6.2. ^[extracted]
 
 See [[references/sources/openai-model-selection]], [[references/sources/openai-gpt-6-2-prompting]], and [[synthesis/Research: OpenAI GPT-6.2 Astra and GPT-6.2 Sol]].
 
-## Current vendor calibration (2026-11-13)
+## Earlier vendor calibration (2026-11-13)
 
 Fable 5.2 starts at high, with xhigh conditional on measured gains and max reserved for ceiling measurement or rare unconstrained work. Gemini 4 Hydrogen starts at high for complex work and reserves xhigh for cases where high falls short. Terra has a published workload role but no fixed effort recommendation in the new capture. Preserve role-only guidance rather than inventing a vendor-endorsed effort. ^[inferred]
 

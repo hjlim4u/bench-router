@@ -48,7 +48,7 @@ Overrides name providers only. Bind any wiki or index writer explicitly to the d
    - Compare the current guide with the previous capture and review all affected models, including existing ones. Check starting points, roles, strategies, and effort defaults, ranges, and escalation conditions. Update the active source reference after reviewing a complete capture, even when no routing text changed.
    - Prefer the vendor's task-selection text for model roles, such as Google's "When to choose each model" bullets. Apply recommendations within their published scope, including guidance specific to migration or new projects.
    - Keep model-scoped `prompt_guidance` isolated to the models its source covers (e.g., `claude-sonnet-5-5` is tested to pull only from its own prompting guide).
-2. Sync `bench_router/defaults/{profiles,aliases}.toml` and `examples/{profiles.default,aliases.example}.toml` **byte-for-byte** (and `bench_router/defaults/env` ↔ `.env.example` if touched; *why*: `test_p1.py:test_v63` enforces exact byte equality).
+2. Update `bench_router/defaults/profiles.toml` when the default models change (keep `bench_router/defaults/env` ↔ `.env.example` byte-identical if touched; `test_p1.py:test_v63` enforces it). Add a line to `bench_router/defaults/aliases.toml` only for a benchmark name that `refresh` leaves unmatched although its model has a profile; names that differ only by case, punctuation or a trailing effort are linked automatically.
 3. Update dated assertions in `test_p0.py` only when official vendor guidance genuinely changed.
 
 ### Stage 4 — Verify & refresh

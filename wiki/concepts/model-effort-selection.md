@@ -10,7 +10,7 @@ sources:
   - "url:https://ai.google.dev/gemini-api/docs/thinking"
   - "conversation:2026-10-22"
 created: 2026-10-19T01:52:29Z
-updated: 2026-11-13T03:06:09Z
+updated: 2026-12-02T08:59:49Z
 as_of: 2026-11-13
 summary: >-
   Model choice, reasoning effort, feasibility constraints, and measured workflow quality are distinct inputs to agent selection.
@@ -69,11 +69,7 @@ A benchmark's difficulty label is not automatically a vendor's effort recommenda
 - [[projects/bench-router/synthesis/routing-selection-audit]]
 - [[projects/bench-router/synthesis/multi-agent-pattern-selection]]
 
-## Current vendor calibration (2026-11-13)
-
-Fable 5.2 starts at high, with xhigh conditional on measured gains and max reserved for ceiling measurement or rare unconstrained work. Gemini 4 Hydrogen starts at high for complex work and reserves xhigh for cases where high falls short. Terra has a published workload role but no fixed effort recommendation in the new capture. Preserve role-only guidance rather than inventing a vendor-endorsed effort. ^[inferred]
-
-See [[references/sources/anthropic-prompting-fable-5-2]], [[references/sources/google-gemini-thinking]] and [[references/sources/openai-model-selection]].
+Current vendor starting points and effort conditions live in [[synthesis/vendor-guided-model-selection]].
 
 ## Sources
 

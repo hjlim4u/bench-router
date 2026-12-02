@@ -6,14 +6,14 @@ Use the host Orchestrator's native subagent tool for fallback. This helper does 
 
 - `TYPESAFE_API_KEY` (or `JEV_API_KEY`) present: `bench-router-decide` calls the official Jev endpoint. `JEV_MODEL` overrides the pinned default `jev-1.13.0`. Keys stay in the environment; never include them in task files, prompts, or output. Besides real environment variables, `bench-router-decide` and `refresh` read `JEV_API_KEY`, `TYPESAFE_API_KEY`, `JEV_MODEL`, `BENCH_ROUTER_DECISION_MODEL` and `ARTIFICIAL_ANALYSIS_API_KEY` from `./.env` in the working directory, then `~/.config/bench-router/env`; the process environment wins, and other variables in `.env` are ignored. Copy `.env.example` to `.env`, keep `.env` out of git (`chmod 600`), and carry it to each device through a secret manager or by hand.
 - No key, or Jev fails: the helper returns `status: subagent_required` with a bounded decision request. Invoke one native subagent with that request, without inherited conversation history, file writes, tools, or further delegation. It must only return typed answers.
-- Pass `--host antigravity`, `--host codex`, or `--host claude` on helper calls. Fallback packets identify the native `bench-decider` and its explicit model using the table below. `BENCH_ROUTER_DECISION_MODEL` overrides that model; apply the override with the host's per-invocation model selector when supported. If neither a named agent nor an explicit native model selector can honor it, report `decision_unavailable`. Do not inherit a more expensive parent model or silently execute a legacy automatic choice. Omitting `--host` retains the generic `cheapest_available` policy for other hosts; that value is a policy, not automatic price discovery.
+- Pass `--host antigravity`, `--host codex`, or `--host claude` on helper calls. Fallback packets identify the native `bench-decider` and its explicit model, the `model` of the agent definition below. `BENCH_ROUTER_DECISION_MODEL` overrides that model; apply the override with the host's per-invocation model selector when supported. If neither a named agent nor an explicit native model selector can honor it, report `decision_unavailable`. Do not inherit a more expensive parent model or silently execute a legacy automatic choice. Omitting `--host` retains the generic `cheapest_available` policy for other hosts; that value is a policy, not automatic price discovery.
 - Respect host restrictions on subagents. A `subagent_required` packet is a handoff, not evidence that a subagent ran. No API key needs to be installed for fallback.
 
-| Current host | Native agent definition (repository root) | Bundled copy (this skill) | Default model |
-|---|---|---|---|
-| Antigravity | `.agents/agents/bench-decider.md` | `references/agents/antigravity.md` | `flash` tier |
-| Codex | `.codex/agents/bench-decider.toml` | `references/agents/codex.toml` | `gpt-6-luna`, low effort |
-| Claude Code | `.claude/agents/bench-decider.md` | `references/agents/claude.md` | `haiku` |
+| Current host | Native agent definition (repository root) | Bundled copy (this skill) |
+|---|---|---|
+| Antigravity | `.agents/agents/bench-decider.md` | `references/agents/antigravity.md` |
+| Codex | `.codex/agents/bench-decider.toml` | `references/agents/codex.toml` |
+| Claude Code | `.claude/agents/bench-decider.md` | `references/agents/claude.md` |
 
 Invoke the named agent through the current host's native subagent tool, supplying the helper's `request` as its entire task. Codex model overrides require a fresh context (`fork_turns="none"` where supported); do not fork the parent's full conversation. For Claude Code, explicitly select the packet's model at invocation so a host-wide default cannot change it. Antigravity's agent definition fixes the `flash` tier. Confirm the actual model in host execution metadata; if the host substitutes a different model, report `decision_unavailable` rather than treating the requested model as the one used.
 

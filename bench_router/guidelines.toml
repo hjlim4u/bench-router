@@ -2,7 +2,8 @@
 # Every `strategy`, `role`, `when` text is quoted from that vendor's own page only; never mix vendors.
 # No prefix matching or cross-version aliases. These are model IDs, not CLI flags.
 # `start` rows: (model, effort) starting points as the guide states them. `escalation` rows: effort changes the
-# guide makes conditional on evaluation or a step from the start, never starting points themselves.
+# guide makes conditional on evaluation or a step from the start, never starting points themselves. A passage the
+# guide applies to several models is one row with `models`; a single-model row may use `model`.
 # `prompt_guidance` rows quote the vendor's own prompting guides for the selected model (output only; they never
 # take part in selection or hashes). `models` is required: only the models the quoted page itself covers. `when` is verbatim page text; `text` is the prompt snippet the page supplies.
 # Gemini gives model roles and a model-independent thinking rule (`effort_class`), resolved per model from
@@ -56,10 +57,6 @@ capture = "_raw/_archived/2026-10-24-openai-gpt-6-prompting-best-practices.md"
 url = "https://developers.openai.com/api/docs/guides/latest-model"
 wiki = "references/sources/openai-gpt-6-2-prompting.md"
 capture = "_raw/_archived/2026-11-18-openai-latest-model-gpt-6-2.md"
-[sources.openai_prompt_engineering]
-url = "https://developers.openai.com/api/docs/guides/prompt-engineering"
-wiki = "references/sources/openai-prompting-guides.md"
-capture = "_raw/_archived/2026-10-24-openai-prompt-engineering.md"
 [sources.gemini_prompting_strategies]
 url = "https://ai.google.dev/gemini-api/docs/prompting-strategies"
 wiki = "references/sources/google-gemini-prompting-strategies.md"
@@ -161,43 +158,11 @@ effort = "medium"
 when = "Navigating desktop apps, updating records, and making focused fixes you can verify."
 
 [[vendor.openai.escalation]]
-model = "gpt-6.2-astra"
+models = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]
 efforts = ["max"]
 when = "**Max** gives the selected model more time to reason about a single task. Use it for the hardest problems, when depth matters more than speed or usage. Most tasks do not need Max or Ultra."
 [[vendor.openai.escalation]]
-model = "gpt-6.2-astra"
-efforts = ["ultra"]
-when = "**Ultra** uses [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) to handle separate parts of a complex task in parallel. Choose it when you can divide the work into meaningful parts. Most tasks do not need Max or Ultra."
-[[vendor.openai.escalation]]
-model = "gpt-6.2-sol"
-efforts = ["max"]
-when = "**Max** gives the selected model more time to reason about a single task. Use it for the hardest problems, when depth matters more than speed or usage. Most tasks do not need Max or Ultra."
-[[vendor.openai.escalation]]
-model = "gpt-6.2-sol"
-efforts = ["ultra"]
-when = "**Ultra** uses [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) to handle separate parts of a complex task in parallel. Choose it when you can divide the work into meaningful parts. Most tasks do not need Max or Ultra."
-[[vendor.openai.escalation]]
-model = "gpt-6-astra"
-efforts = ["max"]
-when = "**Max** gives the selected model more time to reason about a single task. Use it for the hardest problems, when depth matters more than speed or usage. Most tasks do not need Max or Ultra."
-[[vendor.openai.escalation]]
-model = "gpt-6-astra"
-efforts = ["ultra"]
-when = "**Ultra** uses [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) to handle separate parts of a complex task in parallel. Choose it when you can divide the work into meaningful parts. Most tasks do not need Max or Ultra."
-[[vendor.openai.escalation]]
-model = "gpt-6.1-sol"
-efforts = ["max"]
-when = "**Max** gives the selected model more time to reason about a single task. Use it for the hardest problems, when depth matters more than speed or usage. Most tasks do not need Max or Ultra."
-[[vendor.openai.escalation]]
-model = "gpt-6.1-sol"
-efforts = ["ultra"]
-when = "**Ultra** uses [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) to handle separate parts of a complex task in parallel. Choose it when you can divide the work into meaningful parts. Most tasks do not need Max or Ultra."
-[[vendor.openai.escalation]]
-model = "gpt-6.1-terra"
-efforts = ["max"]
-when = "**Max** gives the selected model more time to reason about a single task. Use it for the hardest problems, when depth matters more than speed or usage. Most tasks do not need Max or Ultra."
-[[vendor.openai.escalation]]
-model = "gpt-6.1-terra"
+models = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]
 efforts = ["ultra"]
 when = "**Ultra** uses [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) to handle separate parts of a complex task in parallel. Choose it when you can divide the work into meaningful parts. Most tasks do not need Max or Ultra."
 [[vendor.openai.escalation]]
@@ -693,7 +658,7 @@ Start with `high` for most complex tasks, and reserve `xhigh` for hard, multi-st
 '''
 
 [[vendor.gemini.escalation]]
-model = "gemini-4-hydrogen"
+models = ["gemini-4-hydrogen", "gemini-4-neon"]
 efforts = ["medium"]
 when = "Interactive coding, live UI prototyping, responsive chat, and latency-sensitive tool calls."
 
@@ -701,11 +666,6 @@ when = "Interactive coding, live UI prototyping, responsive chat, and latency-se
 model = "gemini-4-neon"
 efforts = ["xhigh"]
 when = "Reserve for hard, multi-step engineering, analytical, and scientific problems where `high` falls short, when you can trade higher latency and token use."
-
-[[vendor.gemini.escalation]]
-model = "gemini-4-neon"
-efforts = ["medium"]
-when = "Interactive coding, live UI prototyping, responsive chat, and latency-sensitive tool calls."
 
 [[vendor.gemini.prompt_guidance]]
 models = ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"]
