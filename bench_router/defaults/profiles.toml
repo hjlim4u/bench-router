@@ -28,7 +28,7 @@ reasoning_effort = "medium"
 config_revision = "2026-11-26"
 cost_tier = "medium"
 inference_local = false
-context_tokens = 1000000
+context_tokens = 500000
 capabilities = ["filesystem_write"]
 
 [[profile]]
@@ -73,5 +73,5 @@ reasoning_effort = "medium"
 config_revision = "2026-11-26"
 cost_tier = "medium"
 inference_local = false
-context_tokens = 1000000
+context_tokens = 500000
 capabilities = ["filesystem_write"]

@@ -82,7 +82,11 @@ def load_guidelines():
             raise r.InputError(f"guideline {vid}: sources must belong to {vid}")
         escalations = {}
         for e in v.get("escalation", []):
-            for mid in e.get("models") or [e["model"]]:
+            if ("model" in e) == ("models" in e) or e.get("models") == []:
+                raise r.InputError(f"guideline {vid} escalation: exactly one of model or a non-empty models list")
+            mids = (r._str_list(e["models"], f"guideline {vid} escalation.models") if "models" in e
+                    else [r._str(e["model"], f"guideline {vid} escalation.model")])
+            for mid in mids:
                 for x in e["efforts"]:
                     if (mid, _effort(x, mid)) in escalations:
                         raise r.InputError(f"guideline escalation duplicated: {mid}:{x}")
