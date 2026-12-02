@@ -120,7 +120,7 @@ For response formats and replay rules, see [Vendor-guided Routing Policy](docs/v
 
 </details>
 
-- **Profile**: A bundle defining "which Agent CLI to run, with which model and execution configuration". E.g., `claude-opus-high` = Claude Code + Opus + high effort. Routing selects at the profile granularity.
+- **Profile**: A bundle defining "which Agent CLI to run, with which model and execution configuration". E.g., `claude-opus-medium` = Claude Code + Opus + medium effort. Routing selects at the profile granularity.
 - **Evidence**: Observations from official guidelines and comparable benchmark evaluations. Benchmark effort, harness, missing data, and freshness are evaluated side-by-side; the current policy does not calculate weighted-sum composite scores.
 - **Handling Data Gaps**: Provisional selections and uncertainties are explicitly recorded. Unlisted models are retained as candidates; if the decision agent abstains, execution is halted.
 - **Result Contract**: Agents must output `result.md` (human-readable report) and `result.json` (machine-readable manifest with status and hashes). The router validates only structural compliance. `completed` denotes structural receipt compliance, not task success.
@@ -188,8 +188,8 @@ Without a clone, install the CLI with `uv tool install 'bench-router[arena] @ gi
 |---|---|---|---|
 | **Base Runtime** | **Python 3.11+** | **Required** | Core CLI uses the standard library only. Offline evaluation and data refresh supported on Linux / WSL2 / Windows |
 | **Arena Refresh** | **`pyarrow`** | Required for Arena refresh | Handled automatically by `mise run setup` (or `uv sync --extra arena`) |
-| **Router Config** | **`profiles.toml`** | **Required** | `~/.config/bench-router/profiles.toml` — Handled automatically by `mise run setup` (or copy from `examples/profiles.default.toml`) |
-| **Router Config** | **`aliases.toml`** | Recommended | `~/.config/bench-router/aliases.toml` — Handled automatically by `mise run setup` (or copy from `examples/aliases.example.toml`) |
+| **Router Config** | **`profiles.toml`** | **Required** | `~/.config/bench-router/profiles.toml` — Handled automatically by `mise run setup` (or `bench-router init`) |
+| **Router Config** | **`aliases.toml`** | Recommended | `~/.config/bench-router/aliases.toml` — Created by `bench-router init` as a template; add only names `refresh` cannot link |
 | **Live Dispatch** | **[herdr-core](https://herdr.dev/core/)** | Only for `--runner herdr` | **Linux / WSL2**, version **0.1.17+** (`hc --version`) |
 | **Live Dispatch** | **[Shepherdr](https://github.com/eliasstravik/shepherdr)** | Only for `--runner herdr` | 3.x, `herdr-task` protocol 1. Create a space for the repo and select it with `--herdr-space` or local config ([setup](docs/projects.md)) |
 | **Live Dispatch** | **Target Agent CLIs** | Required for `herdr` and `local` runs | Target CLIs (`claude`, `codex`, `agy`, etc.) installed, authenticated, and project directories trusted. Not needed by `external`, where your executor runs the agent |
@@ -255,53 +255,12 @@ The examples use the installed `bench-router` command, which works from any dire
 bench-router init
 ```
 
-`init` installs defaults matching `examples/profiles.default.toml`, with active profiles for standard Claude (`claude-opus-high`), Codex (`codex-sol-high`), and Gemini (`agy-argon-medium`). It never overwrites existing files. Alternatively, `bench-router profiles discover` scans locally available model/effort configurations from installed CLIs; replacing existing profiles requires `--force`.
+`init` installs the ready-to-run profiles in [`bench_router/defaults/profiles.toml`](bench_router/defaults/profiles.toml) (one Claude, two Codex and two Gemini profiles) and an `aliases.toml` template. It never overwrites existing files. Alternatively, `bench-router profiles discover` scans locally available model/effort configurations from installed CLIs; replacing existing profiles requires `--force`.
 
 > [!NOTE]
 > If using `examples/profiles.example.toml` instead, note that it contains disabled placeholders (`enabled = false`) for custom setups. At least one profile must be enabled to prevent `no_eligible_profile` (exit 13). Live dispatch `args` must contain only model and effort flags; with the `herdr` runner, execution permissions follow the user’s CLI and Shepherdr settings. Profiles for agents your own executor runs (API, host tool) can omit `kind`/`executable`/`args` under `schema_version = "2.0"`. See [Profile Configuration Reference](docs/reference.md#profilestoml).
 
-<details>
-<summary><b>📝 Minimal working <code>profiles.toml</code> configuration example</b></summary>
-
-Modify `~/.config/bench-router/profiles.toml` as follows to test `--dry-run` and `explain` immediately:
-
-```toml
-schema_version = "1.0"
-
-[[profile]]
-id = "claude-opus-high"
-enabled = true
-kind = "claude"
-executable = "claude"
-args = ["--model", "claude-opus-5-5", "--effort", "high"]
-model_id = "claude-opus-5-5"
-harness_id = "claude-code"
-reasoning_effort = "high"
-config_revision = "2026-10-18"
-cost_tier = "high"
-inference_local = false
-context_tokens = 200000
-capabilities = ["filesystem_write"]
-
-[[profile]]
-id = "codex-sol-high"
-enabled = true
-kind = "codex"
-executable = "codex"
-args = ["-m", "gpt-6.1-sol", "-c", "model_reasoning_effort=\"high\""]
-model_id = "gpt-6.1-sol"
-harness_id = "codex-cli"
-reasoning_effort = "high"
-config_revision = "2026-10-18"
-cost_tier = "medium"
-inference_local = false
-context_tokens = 200000
-capabilities = ["filesystem_write"]
-```
-
-To map external benchmark model names to profile `model_id`, configure `~/.config/bench-router/aliases.toml` ([Documentation](docs/reference.md#aliasestoml)).
-
-</details>
+Benchmark names that differ from a profile `model_id` only by case, punctuation or a trailing effort are linked automatically; map any other name in `~/.config/bench-router/aliases.toml` ([Documentation](docs/reference.md#aliasestoml)).
 
 ```bash
 # 2. Refresh benchmark data

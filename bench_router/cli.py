@@ -316,6 +316,8 @@ def _profiles(args):
     text = herdr.profiles_toml(profiles)
     if merge:  # append only what is missing so hand-tuned profiles stay byte-identical
         old = r.load_profiles(path)["profile"]
+        found = {(p["kind"], p["model_id"]) for p in profiles}
+        stale = [p["id"] for p in old if p.get("kind") in {"claude", "codex", "agy"} and (p["kind"], p["model_id"]) not in found]
         have = {(p.get("kind"), p["model_id"], p["reasoning_effort"]) for p in old} | {p["id"] for p in old}
         profiles = [p for p in profiles if (p["kind"], p["model_id"], p["reasoning_effort"]) not in have and p["id"] not in have]
         text = path.read_text("utf-8").rstrip("\n") + "\n" + herdr.profiles_toml(profiles).split("\n", 1)[1]
@@ -323,7 +325,7 @@ def _profiles(args):
     if profiles or not merge:
         r.atomic_write(path, text.encode("utf-8"))
     return {"schema_version": r.SCHEMA_VERSION, "status": "ok", "written": str(path),
-            "profiles": [p["id"] for p in profiles]}
+            "profiles": [p["id"] for p in profiles], **({"not_discovered": stale} if merge else {})}
 
 
 def _metric_text(mid, m):
@@ -545,7 +547,9 @@ Creates profiles.toml and aliases.toml under --config-dir, preserving existing
 files. Offline; benchmark refresh and live agent setup are separate steps.""",
     "profiles": """Example: bench-router profiles discover
 Queries supported local agent CLIs to build profiles.toml. Existing configuration
-is preserved unless --force is supplied; --merge appends only missing profiles.
+is preserved unless --force is supplied; --merge appends only missing profiles
+and lists existing CLI profiles whose model discovery no longer finds
+(not_discovered) for review; it never edits or removes them.
 cost_tier comes from the cached AA list output price (<$5 low, <$20 medium,
 else high; unpriced high). This discovers execution profiles, not benchmark
 data; init provides bundled defaults without discovery.""",

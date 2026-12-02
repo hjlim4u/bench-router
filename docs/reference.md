@@ -85,14 +85,14 @@ Routing operates at the **profile** granularity (Agent CLI + model + execution c
 schema_version = "1.0"
 
 [[profile]]
-id = "claude-opus-high"                              # [a-z][a-z0-9_-]{0,47}
+id = "claude-opus-medium"                            # [a-z][a-z0-9_-]{0,47}
 enabled = true
 kind = "claude"                                      # herdr --kind value; must match executable
 executable = "claude"
-args = ["--model", "claude-opus-5-5", "--effort", "high"]  # model and effort settings only
-model_id = "claude-opus-5-5"                         # canonical ID mapped in aliases.toml
+args = ["--model", "claude-opus-5-5", "--effort", "medium"]  # model and effort settings only
+model_id = "claude-opus-5-5"                         # canonical ID benchmark names resolve to
 harness_id = "claude-code"                           # for exact benchmark matching
-reasoning_effort = "high"                            # "unknown" prevents exact matching
+reasoning_effort = "medium"                          # "unknown" prevents exact matching
 config_revision = "2026-10-12c"                      # change config → update revision → shifts fingerprint
 cost_tier = "high"                                   # low | medium | high (policy relative tier, not billing cost)
 inference_local = false
@@ -100,14 +100,14 @@ context_tokens = 0                                   # 0 = unknown → fails min
 capabilities = ["filesystem_write"]
 
 [[profile]]
-id = "codex-sol-high"
+id = "codex-sol-medium"
 enabled = true
 kind = "codex"
 executable = "codex"
-args = ["-m", "gpt-6.1-sol", "-c", "model_reasoning_effort=\"high\""]
-model_id = "gpt-6.1-sol"
+args = ["-m", "gpt-6.2-sol", "-c", "model_reasoning_effort=\"medium\""]
+model_id = "gpt-6.2-sol"
 harness_id = "codex-cli"
-reasoning_effort = "high"
+reasoning_effort = "medium"
 config_revision = "2026-10-12"
 cost_tier = "medium"
 inference_local = false
@@ -143,7 +143,7 @@ context_tokens = 0
 capabilities = []
 ```
 
-`profiles discover [--force]` generates candidate configurations in `profiles.toml` from installed CLIs. Codex inspects `models_cache.json` and per-model effort; Claude inspects guidelines models and CLI help effort flags; agy inspects account model listings. Usage history is not used as a runnable model catalog. Generated profiles default to `enabled=true` and `context_tokens=0`; `cost_tier` follows the cached AA list output price per 1M tokens (< $5 low, < $20 medium, otherwise high; `high` when unpriced or before an AA refresh). Review permissions, capabilities, context limits, and live account invocation status before use. Overwriting existing files requires `--force`; `--merge` instead appends only profiles whose ID or (kind, model, effort) is not already present, leaving existing entries untouched.
+`profiles discover [--force]` generates candidate configurations in `profiles.toml` from installed CLIs. Codex inspects `models_cache.json` and per-model effort; Claude inspects guidelines models and CLI help effort flags; agy inspects account model listings. Usage history is not used as a runnable model catalog. Generated profiles default to `enabled=true`; `context_tokens` comes from the Codex cache's `context_window` and is `0` (unknown) for Claude and agy; `cost_tier` follows the cached AA list output price per 1M tokens (< $5 low, < $20 medium, otherwise high; `high` when unpriced or before an AA refresh). Review permissions, capabilities, context limits, and live account invocation status before use. Overwriting existing files requires `--force`; `--merge` instead appends only profiles whose ID or (kind, model, effort) is not already present, leaving existing entries untouched, and lists existing CLI profiles whose model discovery no longer finds under `not_discovered` for review.
 
 <a id="aliasestoml"></a>
 ### aliases.toml
@@ -155,13 +155,14 @@ Even without aliases, `refresh` normalizes source names to profile `model_id`: i
 What automated normalization does not match: divergent suffixes such as `-preview`, `(xHigh, Codex Harness)`, or unconfigured models. Map them manually as follows. Rows with explicit effort match profile effort first, falling back to rows without effort:
 
 ```toml
-[arena]
-"claude-opus-5.5-high" = "claude-opus-5-5"
+[tb_auto]
+"Gemini 3.1 Pro" = "gemini-3.1-pro-preview"
 
-[aa]
-"claude-opus-5-5-high" = "claude-opus-5-5"
-"gpt-6-1-sol-high" = "gpt-6.1-sol"
+[arena]
+"GPT-6 Luna (xHigh, Codex Harness)" = "gpt-6-luna"
 ```
+
+Do not add aliases for names normalization already links; they only hide real gaps from `unmatched`.
 
 Unmatched names can be inspected via `unmatched_count` and `unmatched_sample` in `status`.
 

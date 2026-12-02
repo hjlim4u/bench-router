@@ -497,7 +497,8 @@ class P2(unittest.TestCase):
         cache = Path(self.tmp.name) / "models_cache.json"
         cache.write_text(json.dumps({"models": [
             {"slug": "gpt-6-astra", "visibility": "list", "supported_reasoning_levels": [{"effort": "low"}, {"effort": "ultra"}]},
-            {"slug": "gpt-6.1-sol", "visibility": "list", "supported_reasoning_levels": [{"effort": "medium"}]},
+            {"slug": "gpt-6.1-sol", "visibility": "list", "supported_reasoning_levels": [{"effort": "medium"}],
+             "context_window": 500000},
             {"slug": "codex-auto-review", "visibility": "hide", "supported_reasoning_levels": [{"effort": "low"}]}]}), "utf-8")
         def runner(cmd, **kw):
             if cmd[0] == "claude":
@@ -514,6 +515,9 @@ class P2(unittest.TestCase):
         self.assertEqual(by_id["codex-gpt-6-1-sol-medium"]["config_revision"], "codex-models-cache")
         self.assertEqual(by_id["claude-haiku-5-5-max"]["args"], ["--model", "claude-haiku-5-5", "--effort", "max"])
         self.assertEqual(by_id["claude-opus-5-5-low"]["config_revision"], "claude-guidance")
+        # the cache's context window passes through; without one it stays unknown (0), never guessed
+        self.assertEqual((by_id["codex-gpt-6-1-sol-medium"]["context_tokens"], by_id["codex-gpt-6-astra-low"]["context_tokens"],
+                          by_id["claude-opus-5-5-low"]["context_tokens"]), (500000, 0, 0))
         self.assertEqual(hd.codex_models(Path(self.tmp.name) / "missing.json"), {})
 
     def test_v97b_long_model_names_keep_distinct_effort_ids(self):
@@ -543,6 +547,8 @@ class P2(unittest.TestCase):
         db.commit()
         db.close()
         existing = [{**profile("claude-haiku-5-5-low", "medium"), "kind": "claude", "model_id": "claude-haiku-5-5",
+                     "reasoning_effort": "low"},
+                    {**profile("claude-opus-4-8-low", "medium"), "kind": "claude", "model_id": "claude-opus-4-8",
                      "reasoning_effort": "low"}]
         path = config_dir / "profiles.toml"
         path.write_text("# hand-tuned\n" + hd.profiles_toml(existing), "utf-8")
@@ -553,12 +559,16 @@ class P2(unittest.TestCase):
         fake = lambda **kw: real(which=lambda name: "/usr/bin/tool", runner=runner, codex_cache=base / "none.json",
                                  claude_models=["claude-fable-5-2", "claude-haiku-5-5", "claude-sonnet-5-5"], **kw)
         argv = ["--config-dir", str(config_dir), "--cache-dir", str(cache_dir), "profiles", "discover"]
-        with patch.object(hd, "discover_profiles", side_effect=fake), patch("sys.stdout", io.StringIO()):
-            self.assertNotEqual(cli.main(argv), 0)  # an existing file still needs --merge or --force
-            self.assertEqual(cli.main(argv + ["--merge"]), 0)
+        with patch.object(hd, "discover_profiles", side_effect=fake):
+            with patch("sys.stdout", io.StringIO()):
+                self.assertNotEqual(cli.main(argv), 0)  # an existing file still needs --merge or --force
+            with patch("sys.stdout", io.StringIO()) as out:
+                self.assertEqual(cli.main(argv + ["--merge"]), 0)
         self.assertTrue(path.read_text("utf-8").startswith(before))
+        self.assertEqual(json.loads(out.getvalue())["not_discovered"], ["claude-opus-4-8-low"])  # reported, kept
         tiers = {p["id"]: p["cost_tier"] for p in r.load_profiles(path)["profile"]}
         self.assertEqual(tiers, {"claude-haiku-5-5-low": "medium",  # existing entry kept, not re-priced or duplicated
+                                 "claude-opus-4-8-low": "medium",
                                  "claude-haiku-5-5-high": "low",
                                  "claude-fable-5-2-low": "high", "claude-fable-5-2-high": "high",
                                  "claude-sonnet-5-5-low": "high", "claude-sonnet-5-5-high": "high"})

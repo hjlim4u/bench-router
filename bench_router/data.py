@@ -245,7 +245,7 @@ def _arena_rows(get_json, revision, files, subset):
     return rows
 
 
-ARENA_EFFORT = re.compile(r"(?i)[(\- ,](xhigh|low|medium|high|max)(?=[,)]|$)")
+ARENA_EFFORT = re.compile(rf"(?i)[(\- ,]({'|'.join(r.EFFORT_ORDER)})(?=[,)]|$)")
 
 
 def effort_from_name(name):

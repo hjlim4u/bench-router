@@ -621,7 +621,8 @@ class P1Sources(unittest.TestCase):
         names = {"Claude Opus 5.5 (High)": "high", "gpt-6.1-sol-max": "max", "GPT-5.4 (High, Codex Harness)": "high",
                  "claude-opus-5.5-medium": "medium", "Gemini 3 Pro": None, "gpt-oss-120b": None}
         self.assertEqual({n: d.effort_from_name(n) for n in names}, names)
-        aa = {"claude-opus-5-5-high": "high", "gpt-6-1-sol-xhigh": "xhigh", "gpt-6-sol-non-reasoning": None, "gemini-4-argon": None}
+        aa = {"claude-opus-5-5-high": "high", "gpt-6-1-sol-xhigh": "xhigh", "gpt-6-sol-non-reasoning": None, "gemini-4-argon": None,
+              "gemini-3-5-flash-minimal": "minimal", "gpt-6-2-sol-ultra": "ultra"}  # same vocabulary model_key strips
         self.assertEqual({n: d.effort_from_name(n) for n in aa}, aa)  # AA slugs carry the effort as a suffix too
         rows = [{"model_name": n, "rating": 1000 + i, "rank": i, "leaderboard_publish_date": "2026-10-08"}
                 for i, n in enumerate(names)]
@@ -806,7 +807,7 @@ class P1Installation(unittest.TestCase):
                     self.assertEqual(cli.main(["init"]), 0)
                 self.assertEqual(len(json.loads(output.getvalue())["created"]), 3)
                 self.assertTrue(r.load_profiles(config_dir / "profiles.toml")["profile"])
-                self.assertTrue(d.load_aliases(config_dir / "aliases.toml"))
+                self.assertEqual(d.load_aliases(config_dir / "aliases.toml"), {})  # template only: refresh links standard names
                 self.assertTrue((config_dir / "env").is_file())
                 profiles = config_dir / "profiles.toml"
                 profiles.write_text("# user configuration\n", encoding="utf-8")
@@ -829,9 +830,6 @@ class P1Installation(unittest.TestCase):
         from bench_router import cli
         root = Path(__file__).parent
         defaults = Path(cli.__file__).with_name("defaults")
-        for example, bundled in (("profiles.default.toml", "profiles.toml"),
-                                 ("aliases.example.toml", "aliases.toml")):
-            self.assertEqual((root / "examples" / example).read_bytes(), (defaults / bundled).read_bytes())
         self.assertEqual((root / ".env.example").read_bytes(), (defaults / "env").read_bytes())
 
     def test_v64_installed_refresh_uses_bundled_index_without_a_vault(self):

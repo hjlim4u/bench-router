@@ -745,6 +745,14 @@ class P0Decision(unittest.TestCase):
                 self.assertEqual(self.helper["main"](["--request", str(req), "--response", str(reply)]), 2)
             post.assert_not_called()
 
+    def test_v65_bench_decider_definitions_use_the_validated_native_models(self):
+        from bench_router.decision_provider import NATIVE_MODELS
+        root = Path(__file__).resolve().parent
+        for host, rel in (("claude", ".claude/agents/bench-decider.md"), ("antigravity", ".agents/agents/bench-decider.md"),
+                          ("codex", ".codex/agents/bench-decider.toml")):
+            model = re.search(r'(?m)^model\s*[:=]\s*"?([^"\n]+)"?\s*$', (root / rel).read_text("utf-8")).group(1)
+            self.assertEqual(model, NATIVE_MODELS[host], rel)  # a reply from any other model fails validation
+
     def test_v65_host_specific_native_handoff_and_reply_validation(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {}, clear=True), patch("urllib.request.urlopen") as post, \
@@ -1716,6 +1724,15 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertIn("gpt-6.1-terra:medium", openai["options"])
         self.assertIn(("gpt-6-luna", "max"), openai["escalations"])
         self.assertNotIn(("gpt-6-luna", "ultra"), openai["escalations"])
+        # one `models` row reaches every listed model; a repeated (model, effort) is rejected, never silently replaced
+        self.assertIn("subagents", openai["escalations"]["gpt-6.1-terra", "ultra"])
+        self.assertIn("latency-sensitive", gemini["escalations"]["gemini-4-neon", "medium"])
+        with tempfile.TemporaryDirectory() as tmp:
+            dup = Path(tmp) / "guidelines.toml"
+            dup.write_text(self.d.GUIDELINES.read_text("utf-8")
+                           + '\n[[vendor.openai.escalation]]\nmodel = "gpt-6-luna"\nefforts = ["max"]\nwhen = "x"\n', "utf-8")
+            with mock.patch.object(self.d, "GUIDELINES", dup), self.assertRaisesRegex(r.InputError, "gpt-6-luna:max"):
+                self.d.load_guidelines()
 
     def test_v109_prompt_guidance_is_quoted_from_the_captured_vendor_pages(self):
         guide = self.d.load_guidelines()
