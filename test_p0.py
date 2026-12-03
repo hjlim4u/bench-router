@@ -472,6 +472,40 @@ class P0Evidence(unittest.TestCase):
         self.assertTrue(hit("script(han_only)", self.t(summary="修复登录错误并提交")))
         self.assertFalse(hit("script(han_only)", self.t(summary="ログインの修正です 修复")))  # 가나가 있으면 일본어
 
+    def repo_index(self):
+        """The bundled index lags wiki edits until regenerated, so compile the repository wiki."""
+        from bench_router import wiki
+        return wiki.compile_wiki(cli.WIKI_VAULT)
+
+    def test_v145_cyrillic_does_not_rule_tag_russian(self):
+        from bench_router import evidence as ev
+        idx = self.repo_index()
+        self.assertEqual(idx["facets"]["lang"]["ru"]["detect"], "self")
+        ukrainian = self.t(summary="Виправте помилку входу", prompt="Будь ласка, виправте помилку входу в систему.")
+        self.assertNotIn({"axis": "lang", "value": "ru", "origin": "rule"}, ev.task_facets(ukrainian, idx)[0])
+        self.assertIn({"axis": "lang", "value": "ru", "origin": "orchestrator"},
+                      ev.task_facets(self.t(summary="Исправьте ошибку", facets={"lang": ["ru"]}), idx)[0])
+
+    def test_v146_russian_is_semantically_assessable(self):
+        from bench_router import decision
+        idx = self.repo_index()
+        self.assertIn("lang:ru", idx["postings"])
+        t = self.t(summary="Исправьте ошибку входа", prompt="Пожалуйста, исправьте ошибку входа в систему.")
+        request = decision.analysis_request(t, idx, {})
+        self.assertIn("facet:lang:ru", request["questions"])
+        answers = {k: {"choice": next(iter(q["criteria"]))} if q["type"] == "choice" else {"noul": 0.0}
+                   for k, q in request["questions"].items()}
+        answers["facet:lang:ru"] = {"noul": 1.0}
+        self.assertIn({"axis": "lang", "value": "ru", "origin": "semantic"},
+                      decision._analysis(t, request, answers)["facets"])
+
+    def test_v147_other_script_language_rules_are_preserved(self):
+        from bench_router import evidence as ev
+        lang = self.repo_index()["facets"]["lang"]
+        self.assertEqual((lang["ko"]["detect"], lang["ja"]["detect"], lang["zh"]["detect"]),
+                         ("rule:script(hangul)", "rule:script(kana)", "rule:script(han_only)"))
+        self.assertTrue(ev.rule_hit("script(cyrillic)", self.t(summary="Исправьте ошибку входа")))
+
     def test_v62_terminal_ops_ignores_plain_build_verb(self):
         from bench_router import evidence as ev
         rule = re.search(r'id = "terminal_ops".*?detect = "rule:(.+?)"', (Path(__file__).parent / "wiki/concepts/facets/task.md").read_text(), re.S).group(1)
