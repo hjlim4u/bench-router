@@ -95,6 +95,8 @@ def guided_reply(packet, chosen, **overrides):
             choice = guided_choice(key, q, packet, chosen)
         elif key == "benchmark":
             choice = "__tie__"
+        elif key.startswith("relevance:"):
+            choice = "not_applicable"
         elif key.startswith("basis:"):
             bases = [x for x in q["criteria"] if not x.startswith("__")]
             choice = bases[0] if bases else "__unknown__"
@@ -130,8 +132,8 @@ for _p in r.load_profiles(EX / "profiles.example.toml")["profile"]:
 
 def guided_responses(packet, reroute, chosen, **overrides):
     for _ in range(10):
-        ratings = {key: 1 for key in packet["decision_request"]["questions"] if key.startswith("relevance:")}
-        response = guided_reply(packet, chosen, **{**ratings, **overrides})
+        grades = {key: "direct" for key in packet["decision_request"]["questions"] if key.startswith("relevance:")}
+        response = guided_reply(packet, chosen, **{**grades, **overrides})
         packet = reroute(response)
         if packet["status"] != "decision_required":
             return response
@@ -1096,7 +1098,7 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertEqual(packet["decision"]["stage"], "benchmark")
         self.assertNotIn("raw", json.dumps(packet["decision_request"]))
         self.assertNotIn("model_id", json.dumps(packet["decision_request"]))
-        out = self.route(index=idx, snap=snap, response=guided_reply(packet, "__tie__", **{"relevance:u/one": 1}))
+        out = self.route(index=idx, snap=snap, response=guided_reply(packet, "__tie__", **{"relevance:u/one": "direct"}))
         self.assertIsNone(out["selected"])
         self.assertIn("upstream_selection_required", out["decision"]["uncertainty"])
         self.assertEqual(self.route(index=idx, snap=snap, response=guided_reply(packet, "__tie__"))["status"], "decision_unavailable")
@@ -1111,13 +1113,13 @@ class P0VendorGuidance(unittest.TestCase):
                 sp["evidence"][uid]["conditions"]["suite"] = suite
         packet = self.route(index=idx, snap=snap, response=guided_reply(self.fit_packet(index=idx, snap=snap), "__tie__"))
         self.assertEqual(packet["decision"]["stage"], "benchmark")
-        ones = {f"relevance:{uid}": 1 for uid in ids}
-        out = self.route(index=idx, snap=snap, response=guided_reply(packet, "__tie__", **ones))
+        grades = {f"relevance:{uid}": "direct" for uid in ids}
+        out = self.route(index=idx, snap=snap, response=guided_reply(packet, "__tie__", **grades))
         self.assertIsNone(out["selected"])
         self.assertIn("upstream_selection_required", out["decision"]["uncertainty"])
         self.assertEqual(out["decision"]["evaluation"]["comparisons"], {
             "u/a": ["strong"], "u/b": ["strong"], "u/c": ["light"], "u/d": ["light"]})
-        self.assertEqual(out["decision"]["evaluation"]["benchmark_relevance"]["u/a"], 1)
+        self.assertEqual(out["decision"]["evaluation"]["relevance"]["u/a"]["grade"], "direct")
         assessment = self.d.evaluate(self.task, self.cfg, MAPPING, snap, [], NOW, host="codex", env={},
                                      index=idx, response={"stages": out["decision"]["stages"]})
         for pid in ("light", "strong"):
@@ -1475,7 +1477,8 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertIsNone(out["selected"])
         self.assertIn("upstream_selection_required", out["decision"]["uncertainty"])
         self.assertEqual(len(out["decision"]["stages"]), 4)
-        self.assertEqual(out["decision"]["evaluation"]["benchmark_relevance"], dict.fromkeys(ids, 1))
+        records = out["decision"]["evaluation"]["relevance"]
+        self.assertEqual({uid: record["grade"] for uid, record in records.items()}, dict.fromkeys(ids, "direct"))
 
     def test_v100_rule_hints_can_be_rejected_without_reappearing_during_retrieval(self):
         from bench_router import evidence
@@ -1505,27 +1508,31 @@ class P0VendorGuidance(unittest.TestCase):
             snap["profiles"]["strong"]["evidence"][uid]["conditions"]["dataset_revision"] = "other"
         fit = self.fit_packet(index=idx, snap=snap)
         packet = self.route(index=idx, snap=snap, response=guided_reply(fit, "__tie__"))
-        self.assertEqual(set(packet["decision_request"]["questions"]), {"relevance:u/z-valid", "basis:u/z-valid"})
+        questions = packet["decision_request"]["questions"]
+        self.assertEqual(set(questions), {"relevance:u/z-valid", "basis:u/z-valid"})
         out = self.finish("__tie__", index=idx, snap=snap)
         evaluation = out["decision"]["evaluation"]
+        self.assertEqual(set(evaluation["relevance"]), {"u/z-valid"})
         self.assertEqual(evaluation["omitted_units"], 0)
         self.assertEqual(evaluation["prefiltered_units"], dict.fromkeys(ids[:12], "no_comparable_observations"))
         self.assertIsNone(out["selected"])
 
-    def test_v102_relevance_basis_threshold_and_upstream_replay(self):
+    def test_v102_relevance_basis_and_upstream_replay(self):
         from copy import deepcopy
         idx = self.indexed()
         snap = self.exact({"light": {"u/coding": 0.9}, "strong": {"u/coding": 0.6}})
         packet = self.route(index=idx, snap=snap, response=guided_reply(self.fit_packet(index=idx, snap=snap), "__tie__"))
-        for score, basis in ((0.79, "task:coding"), (1, "__supporting__"), (1, "__unknown__")):
-            response = guided_reply(packet, "__tie__", **{"relevance:u/coding": score, "basis:u/coding": basis})
+        for basis in ("task:coding", "__supporting__", "__unknown__"):
+            response = guided_reply(packet, "__tie__", **{"relevance:u/coding": "not_applicable", "basis:u/coding": basis})
             assessment = self.d.evaluate(self.task, self.cfg, MAPPING, snap, [], NOW, host="codex", env={}, index=idx, response=response)
-            self.assertFalse(assessment["evidence"]["relevance"]["u/coding"]["accepted"])
+            record = assessment["evidence"]["relevance"]["u/coding"]
+            self.assertEqual((record["grade"], record["basis"]), ("not_applicable", basis))
+            self.assertTrue(record["reason"])
             self.assertEqual(assessment["recommendation"]["status"], "abstained")
-        response = guided_reply(packet, "__tie__", **{"relevance:u/coding": 0.8})
+        response = guided_reply(packet, "__tie__", **{"relevance:u/coding": "direct"})
         assessment = self.d.evaluate(self.task, self.cfg, MAPPING, snap, [], NOW, host="codex", env={}, index=idx, response=response)
         record = assessment["evidence"]["relevance"]["u/coding"]
-        self.assertTrue(record["accepted"])
+        self.assertEqual(record["grade"], "direct")
         self.assertEqual(record["basis"], "task:coding")
         self.assertEqual(record["task_requirement"], idx["facets"]["task"]["coding"]["desc"])
         self.assertEqual(record["request_digest"], packet["assessment_digest"])
@@ -1548,6 +1555,7 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertEqual(evaluation["prefiltered_units"]["u/agent"], "agent_reliability_only")
         self.assertIn("u/agent", evaluation["observations"]["strong"])
         request = out["decision"]["stages"][-1]["request"]
+        self.assertEqual(set(evaluation["relevance"]), {"u/coding"})
         self.assertNotIn("u/agent", json.dumps(request))
         self.assertNotIn("raw", json.dumps(request))
         self.assertNotIn("model_id", json.dumps(request))
@@ -1562,14 +1570,14 @@ class P0VendorGuidance(unittest.TestCase):
         snap = self.exact({"light": {"u/coding": 0.6}, "strong": {"u/coding": 0.9}})
         kw = {"index": idx, "snap": snap}
         response = guided_responses(self.route(**kw), lambda x: self.route(response=x, **kw), "__tie__",
-                                    **{"basis:u/coding": "__supporting__"})
+                                     **{"relevance:u/coding": "not_applicable", "basis:u/coding": "__supporting__"})
         assessment = self.d.evaluate(self.task, self.cfg, MAPPING, snap, [], NOW, host="codex", env={}, index=idx, response=response)
         self.assertEqual([s["stage"] for s in assessment["decision"]["stages"]], ["analysis", "guidance", "benchmark"])
         light, strong = (next(c for c in assessment["candidates"] if c["profile"] == pid) for pid in ("light", "strong"))
         self.assertEqual((light["suitability"]["status"], strong["suitability"]["status"]), ("documented", "alternative"))
         self.assertIsNone(strong["suitability"]["workflow_gain"])
         self.assertIn("workflow_gain_unverified", strong["diagnostics"])
-        self.assertIn("task_quality_unverified", light["diagnostics"])  # rejected relevance, whatever the priority
+        self.assertIn("task_quality_unverified", light["diagnostics"])
         self.assertEqual(assessment["recommendation"]["status"], "abstained")
 
     def test_v105_model_revision_and_vendor_guidance_are_isolated(self):
@@ -1886,6 +1894,133 @@ class P0VendorGuidance(unittest.TestCase):
             res = r.evaluate_v1(r.validate_task({"schema_version": "1.0", **self.task}),
                                 {"schema_version": "2.0", "profile": [p]}, MAPPING, snap, [], NOW)
             self.assertEqual(res["candidates"][0]["evidence"][0]["missing_reason"], reason)
+
+
+    def test_v148_directness_choices_replace_numeric_relevance(self):
+        ids = ("u/one", "u/two")
+        idx = self.indexed(ids)
+        snap = self.exact({"light": dict.fromkeys(ids, 0.9123), "strong": {"u/one": 0.4567, "u/two": 0.5678}})
+        packet = self.route(index=idx, snap=snap, response=guided_reply(self.fit_packet(index=idx, snap=snap), "__tie__"))
+        request = packet["decision_request"]
+        questions = request["questions"]
+        self.assertEqual(set(request["state"]), {"stage", "requirements", "suites", "requirement_definitions",
+                                                 "rejection_reasons", "instructions"})
+        self.assertEqual(set(questions), {f"{kind}:{uid}" for kind in ("relevance", "basis") for uid in ids})
+        self.assertTrue(all(q["type"] == "choice" for q in questions.values()))
+        for uid in ids:
+            grade = questions[f"relevance:{uid}"]
+            self.assertEqual(set(grade["criteria"]), {"direct", "one_step_indirect", "two_steps_indirect", "not_applicable"})
+            self.assertIn("project rule", grade["instructions"])
+            self.assertEqual(set(questions[f"basis:{uid}"]["criteria"]),
+                             {"task:coding", "__supporting__", "__unrelated__", "__unknown__"})
+        for units in request["state"]["suites"].values():
+            for unit in units.values():
+                self.assertEqual(set(unit), {"desc", "metric", "facets"})
+        serialized = json.dumps(request)
+        for value in ("light", "strong", *(p["model_id"] for p in self.ps), "0.9123", "0.4567", "0.5678"):
+            self.assertNotIn(value, serialized)
+        response = guided_reply(packet, "__tie__")
+        response["stages"][-1]["answers"]["relevance:u/one"] = {"type": "noul", "noul": 0.9}
+        with self.assertRaisesRegex(r.InputError, "type mismatch"):
+            self.route(index=idx, snap=snap, response=response)
+
+    def test_v149_indirect_comparisons_are_retained(self):
+        ids = ("u/one", "u/two")
+        idx = self.indexed(ids)
+        snap = self.exact({"light": dict.fromkeys(ids, 0.9), "strong": dict.fromkeys(ids, 0.6)})
+        packet = self.route(index=idx, snap=snap, response=guided_reply(self.fit_packet(index=idx, snap=snap), "__tie__"))
+        response = guided_reply(packet, "__tie__", **{"relevance:u/one": "one_step_indirect",
+                               "relevance:u/two": "two_steps_indirect", "basis:u/two": "__supporting__"})
+        assessment = self.d.evaluate(self.task, self.cfg, MAPPING, snap, [], NOW, host="codex", env={},
+                                     index=idx, response=response)
+        ev = assessment["evidence"]
+        self.assertEqual(ev["comparisons"], dict.fromkeys(ids, ["light"]))
+        self.assertEqual({uid: record["grade"] for uid, record in ev["relevance"].items()},
+                         {"u/one": "one_step_indirect", "u/two": "two_steps_indirect"})
+        self.assertEqual(ev["relevance"]["u/two"]["basis"], "__supporting__")
+        for candidate in assessment["candidates"]:
+            self.assertNotIn("task_quality_unverified", candidate["diagnostics"])
+            self.assertNotIn("task_specific_evaluation_missing", candidate["diagnostics"])
+        self.assertEqual(assessment["recommendation"]["status"], "abstained")
+
+    def test_v150_not_applicable_cannot_pass_sole_candidate_gate(self):
+        self.ps = self.ps[:1]
+        self.cfg = config(self.ps)
+        idx = self.indexed()
+        snap = self.exact({"light": {"u/coding": 0.9}})
+        packet = self.route(index=idx, snap=snap, response=guided_reply(self.fit_packet(index=idx, snap=snap), "light"))
+        for grade in ("one_step_indirect", "two_steps_indirect", "not_applicable"):
+            with self.subTest(grade=grade):
+                response = guided_reply(packet, "light", **{"relevance:u/coding": grade, "basis:u/coding": "__supporting__"})
+                out = self.route(index=idx, snap=snap, response=response)
+                if grade == "not_applicable":
+                    self.assertIsNone(out["selected"])
+                    self.assertEqual(out["status"], "decision_unavailable")
+                    self.assertEqual(out["decision"]["evaluation"]["relevance"]["u/coding"]["grade"], grade)
+                else:
+                    self.assertEqual(out["selected"]["profile"], "light")
+        self.assertEqual(self.finish(index=idx)["selected"]["profile"], "light")
+
+    def test_v151_grade_diagnostics_respect_comparison_participation(self):
+        ev = {
+            "fits": {pid: {"status": "documented"} for pid in ("light", "strong")},
+            "units": {uid: {"comparison_profiles": ["light"]} for uid in ("u/exact", "u/proxy")},
+            "comparison_scopes": {"u/exact": "exact_profile", "u/proxy": "model_proxy"},
+            "observations": {pid: {"u/exact": {"exact_profile": True}, "u/proxy": {"exact_profile": False}}
+                             for pid in ("light", "strong")},
+        }
+        for grade in ("direct", "one_step_indirect", "two_steps_indirect", "not_applicable"):
+            ev["relevance"] = {uid: {"grade": grade} for uid in ev["units"]}
+            for pid in ("light", "strong"):
+                with self.subTest(grade=grade, profile=pid):
+                    codes = self.d.candidate_diagnostics({"evaluation": ev}, pid, {})
+                    applicable = pid == "light" and grade != "not_applicable"
+                    self.assertEqual("model_proxy_comparison" in codes, applicable)
+                    self.assertEqual("task_quality_unverified" in codes, not applicable)
+                    self.assertEqual("task_specific_evaluation_missing" in codes, not applicable)
+
+    def test_v152_policy_seven_selections_require_reassessment(self):
+        from copy import deepcopy
+        self.cfg = config(self.ps[:1])
+        idx = self.indexed()
+        kw = {"index": idx}
+        response = guided_responses(self.route(**kw), lambda x: self.route(response=x, **kw), "light")
+        out = self.route(response=response, **kw)
+        old_policy = {"id": "vendor-guided", "version": "7"}
+        selection = deepcopy(out["selection"])
+        selection.pop("source")
+        selection["policy"] = old_policy
+        selection["decision"]["inputs"]["policy"] = old_policy
+        selection["assessment_digest"] = r.canonical_hash(selection["decision"])
+        with self.assertRaisesRegex(r.InputError, "repeat the assessment"):
+            self.d.validate_selection(selection)
+
+        assessment = self.d.evaluate(self.task, self.cfg, MAPPING, None, [], NOW, host="codex", env={},
+                                     response=response, **kw)
+        assessment["decision"]["inputs"]["policy"] = old_policy
+        assessment["assessment_digest"] = self.d.assessment_digest(assessment["decision"])
+        with self.assertRaisesRegex(r.InputError, "repeat the assessment"):
+            self.d.bind(assessment, "light", {"id": "upstream", "version": "1"}, "replay")
+
+    def test_v153_grade_records_are_digest_bound(self):
+        from copy import deepcopy
+        idx = self.indexed()
+        snap = self.exact({"light": {"u/coding": 0.9}, "strong": {"u/coding": 0.6}})
+        packet = self.route(index=idx, snap=snap, response=guided_reply(self.fit_packet(index=idx, snap=snap), "__tie__"))
+        response = guided_reply(packet, "__tie__", **{"relevance:u/coding": "two_steps_indirect"})
+        assessment = self.d.evaluate(self.task, self.cfg, MAPPING, snap, [], NOW, host="codex", env={},
+                                     index=idx, response=response)
+        record = assessment["evidence"]["relevance"]["u/coding"]
+        self.assertEqual(set(record), {"grade", "basis", "reason", "task_requirement", "source_page",
+                                       "comparison_scope", "matched_facets", "request_digest"})
+        self.assertEqual(record["request_digest"], r.canonical_hash(packet["decision_request"]))
+        selection = self.d.bind(assessment, "light", {"id": "upstream", "version": "1"}, "use indirect evidence", True)
+        forged = deepcopy(selection)
+        forged["decision"]["evaluation"]["relevance"]["u/coding"]["grade"] = "direct"
+        with self.assertRaisesRegex(r.InputError, "decision digest mismatch"):
+            self.d.validate_selection(forged)
+        forged["assessment_digest"] = self.d.assessment_digest(forged["decision"])
+        self.assertEqual(self.route(index=idx, snap=snap, selection=forged)["status"], "stale_assessment")
 
 
 if __name__ == "__main__":

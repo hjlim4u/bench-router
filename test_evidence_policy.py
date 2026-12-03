@@ -102,7 +102,7 @@ class EvidencePolicy(unittest.TestCase):
         row = ev["observations"]["near"]["u/coding"]
         incompatible = {**row, "conditions": {**row["conditions"], "subset": "different"}}
         self.assertFalse(decision._model_comparable(row, incompatible))
-        ev["benchmark_relevance"] = {"u/coding": .9}
+        ev["relevance"] = {"u/coding": {"grade": "one_step_indirect"}}
         self.assertNotIn("task_specific_evaluation_missing", decision.candidate_diagnostics({"evaluation": ev}, "near", {}))
         self.assertIn("task_specific_evaluation_missing", decision.candidate_diagnostics({"evaluation": ev}, "target", {}))
 
