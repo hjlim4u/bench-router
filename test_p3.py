@@ -337,6 +337,11 @@ class P3(unittest.TestCase):
         (ahead / "b.txt").write_text("b\n", "utf-8")
         subprocess.run(["git", "-C", str(ahead), "-c", "user.name=t", "-c", "user.email=t@t", "add", "b.txt"], check=True)
         subprocess.run(["git", "-C", str(ahead), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "b"], check=True)
+        squash = add("br/g/squash", "g/squash")  # 같은 내용을 HEAD에 squash로 넣은 브랜치
+        for repo in (squash, Path(self.cwd)):
+            (repo / "c.txt").write_text("c\n", "utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "c.txt"], check=True)
+            subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", f"c {repo.name}"], check=True)
         receipt = add("br/g/receipt", "g/receipt")
         (receipt / ".bench-router/runs/r1").mkdir(parents=True)
         (receipt / ".bench-router/runs/r1/receipt.json").write_text('{"status": "completed"}', "utf-8")
@@ -348,7 +353,7 @@ class P3(unittest.TestCase):
         self.assertTrue(merged.exists())
         res = pl.prune(self.cwd, now=later)
         self.assertEqual(dry["removed"], res["removed"])
-        self.assertEqual({x["branch"] for x in res["removed"]}, {"br/g/merged", "br/g/inner", "br/g/outer"})
+        self.assertEqual({x["branch"] for x in res["removed"]}, {"br/g/merged", "br/g/inner", "br/g/outer", "br/g/squash"})
         self.assertEqual({x["branch"]: x["reason"] for x in res["kept"]},
                          {"br/g/dirty": "uncommitted changes", "br/g/ahead": "commits not in HEAD",
                           "br/g/receipt": "holds run receipts"})
@@ -356,6 +361,7 @@ class P3(unittest.TestCase):
         self.assertTrue(dirty.exists() and ahead.exists() and human.exists())
         branches = subprocess.run(git + ["branch", "--format=%(refname:short)"], capture_output=True, text=True).stdout.split()
         self.assertNotIn("br/g/merged", branches)
+        self.assertNotIn("br/g/squash", branches)
         self.assertIn("br/g/ahead", branches)
 
         run = Path(self.cwd, ".bench-router/runs/live")  # 저장소에 끝나지 않은 run이 있으면 아무것도 지우지 않는다

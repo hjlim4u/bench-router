@@ -53,9 +53,9 @@ The Skill invokes the shared `bench-router` and `bench-router-decide` commands. 
 - The checkout is older than an hour and clean (`git status --porcelain`).
 - It holds no run receipts (old-layout parallel members keep theirs inside).
 - It contains no kept worktree.
-- The branch has no commits outside `HEAD`.
+- The branch has no commits outside `HEAD`, or merging it into `HEAD` would leave `HEAD`'s tree unchanged (work merged by squash or rebase; `git merge-tree --write-tree`, Git 2.38+).
 
-Everything else is reported under `kept` with a reason. Ignored files go with a removed checkout. A `completed` run's result is copied next to its receipt first, but the rejected result files of a `result_invalid` or `execution_failed` run are not. Work merged by squash or rebase keeps its own commits, so it stays `commits not in HEAD` until it is reviewed by hand, as described below.
+Everything else is reported under `kept` with a reason. Ignored files go with a removed checkout. A `completed` run's result is copied next to its receipt first, but the rejected result files of a `result_invalid` or `execution_failed` run are not. Uncommitted changes are never compared with `HEAD`: such a checkout stays `uncommitted changes` until it is reviewed by hand, as described below.
 
 The router preserves worktrees, branches, receipts, and results for review and recovery; completion does not mean the changes were accepted. Start with `git -C REPO worktree list --porcelain` and the run or group records under `REPO/.bench-router/`. Match each worktree to its runner and receipt, and use `collect` or the Herdr board to establish that the worker has stopped. A missing or uncertain receipt is not proof it is safe to remove.
 
