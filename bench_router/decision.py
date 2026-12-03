@@ -9,6 +9,15 @@ from . import routing as r
 from .routing import EFFORT_ORDER
 
 POLICY = {"id": "vendor-guided", "version": "8"}
+# Project rule, not an external standard: one step down per mismatched dimension or hierarchy level.
+# The decider ranks choice options by these descriptions; without them it falls back to the first option.
+GRADES = {
+    "direct": "Measures the task's primary requirement in the same kind of work.",
+    "one_step_indirect": "Differs from the task in one dimension (task type, domain, language, input or output shape) "
+                         "or measures the task's parent type one level up the task hierarchy.",
+    "two_steps_indirect": "Differs from the task in two of those dimensions.",
+    "not_applicable": "Measures a different outcome or workflow than the task requires.",
+}
 APPLICABLE_GRADES = ("direct", "one_step_indirect", "two_steps_indirect")
 RELEVANCE_BASES = {
     "__supporting__": "Only a supporting property, input format, language, difficulty or general agent signal matches.",
@@ -429,13 +438,8 @@ def comparison_request(analysis, evaluation, index):
             requirements[key] = index["facets"][axis][value]["desc"]
         questions[f"relevance:{uid}"] = {
             "type": "choice",
-            "instructions": "Apply this project rule to grade directness: "
-                            "direct measures the task's primary requirement in the same kind of work. "
-                            "one_step_indirect differs in one dimension (task type, domain, language, "
-                            "input or output shape) or sits one level up the task hierarchy. "
-                            "two_steps_indirect differs in two dimensions. "
-                            "not_applicable measures a different outcome or workflow.",
-            "criteria": dict.fromkeys((*APPLICABLE_GRADES, "not_applicable")),
+            "instructions": "How directly this unit measures the requested work (project rule).",
+            "criteria": dict(GRADES),
         }
         questions[f"basis:{uid}"] = {"type": "choice", "instructions": "Primary requirement or rejection reason.",
                                       "criteria": {**bases, **{key: None for key in RELEVANCE_BASES}}}

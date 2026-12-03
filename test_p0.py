@@ -1910,6 +1910,8 @@ class P0VendorGuidance(unittest.TestCase):
         for uid in ids:
             grade = questions[f"relevance:{uid}"]
             self.assertEqual(set(grade["criteria"]), {"direct", "one_step_indirect", "two_steps_indirect", "not_applicable"})
+            # The live decider ranks options by description; empty ones made every unit "direct" in the holdout run.
+            self.assertTrue(all(isinstance(text, str) and text for text in grade["criteria"].values()))
             self.assertIn("project rule", grade["instructions"])
             self.assertEqual(set(questions[f"basis:{uid}"]["criteria"]),
                              {"task:coding", "__supporting__", "__unrelated__", "__unknown__"})
