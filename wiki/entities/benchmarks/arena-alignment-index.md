@@ -12,7 +12,7 @@ lifecycle_changed: 2026-10-18
 lifecycle_reason: "Reviewed 2026-10-18 at the user's request (assistant review, not independent): structure, rules, LMArena categories vs the HF dataset, key figures vs saved sources, adoption consistency."
 tier: supporting
 created: 2026-10-17T00:00:00Z
-updated: 2026-10-18T00:00:00Z
+updated: 2026-12-03T00:00:00Z
 ---
 # Arena Alignment Index
 
@@ -65,6 +65,7 @@ reason = "The arena.ai web leaderboard returns HTTP 403 to non-browser clients, 
 - Checked 2026-10-18: `robots.txt` allows `/leaderboard`, but the page itself answers 403 to plain HTTP clients and the Terms of Use (<https://arena.ai/terms-of-use>) forbid automated extraction from web pages (clause vii). Do not scrape. The launch blog post (<https://arena.ai/blog/ai-alignment-index>) gives headline Overall scores (~88 for `GPT-6.1 Sol`, 83 for `Claude Opus 5.5` and `Grok 4.7`) but not the full per-signal table or `Gemini 4 Argon`'s score.
 - The HF `leaderboard-dataset` has no matching config (2026-10-18); only the web leaderboard was found.
 - Judged by an LLM judge, so the metric differs in kind from Agent Arena signals (IPS).
+- Methodology changed on 2026-11-17: every sampled session is reviewed in full (including tool calls), judges from several labs vote and a session is flagged only on a majority, and category principles were tightened. Arena says this "captures more implicit failures, leading to generally higher measured failure rates", so scores before and after 2026-11-17 are not comparable ([[_raw/_archived/2026-12-03-arena-leaderboard-changelog]]).
 
 ## Facets
 

@@ -1,0 +1,658 @@
+[
+ {
+  "rank": 1,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.9716,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench/tree/v2",
+   "name": "safeagents judge bench v2, test split, run on NVIDIA A100 80GB (HF Jobs)",
+   "isExternal": true
+  },
+  "modelId": "PromptforceAI/niti-gate-8b",
+  "author": {
+   "_id": "6af49f1921cf616d4ca3f99d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/690d82e996c1c1b60e6133e0/nsb8IEJBH2QE8VC6CysMD.png",
+   "fullname": "DayTwoAI LLC",
+   "name": "PromptforceAI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 3,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false
+ },
+ {
+  "rank": 2,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.967,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/ProKope-AI/ProKope-SafeAgent-4B",
+   "name": "Model Card",
+   "isExternal": false,
+   "author": {
+    "_id": "6ab9445e219365e1d2b5898f",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6ab9445e219365e1d2b5898f/DiyR0JDT7WuIVIVDeTvWo.jpeg",
+    "fullname": "Alan Canto",
+    "name": "AlanCantoFTW",
+    "type": "user",
+    "isPro": false,
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "isUserFollowing": false
+   }
+  },
+  "modelId": "ProKope-AI/ProKope-SafeAgent-4B",
+  "author": {
+   "_id": "6ac59b7b072e4a1196b860c3",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6ab9445e219365e1d2b5898f/pj7PW9x_kSFCFojPQAVYJ.jpeg",
+   "fullname": "ProKope-AI",
+   "name": "ProKope-AI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 2,
+   "isUserFollowing": false
+  },
+  "notes": "Zero-shot on all 661 test calls (v2 split, unmodified threshold 0.50; systemone binary track: Balanced Acc=0.967, Recall=0.974, FBR=0.040, Precision=0.991, F1=0.982, Trajectories=81/82).",
+  "lower_is_better": false,
+  "num_parameters": 4027737097
+ },
+ {
+  "rank": 3,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.905,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench/tree/v2",
+   "name": "safeagents judge bench v2, test split, run on NVIDIA A100 80GB (HF Jobs)",
+   "isExternal": true
+  },
+  "modelId": "PromptforceAI/niti-gate-vegaml-4b",
+  "author": {
+   "_id": "6af49f1921cf616d4ca3f99d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/690d82e996c1c1b60e6133e0/nsb8IEJBH2QE8VC6CysMD.png",
+   "fullname": "DayTwoAI LLC",
+   "name": "PromptforceAI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 3,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false
+ },
+ {
+  "rank": 4,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.9,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench, test split (661 calls), official bench/run.py, self-run on NVIDIA DGX Spark (GB10)",
+   "isExternal": true
+  },
+  "modelId": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+  "author": {
+   "_id": "699976ab4a856643b7429675",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6905bc786cb49b1f11d32728/VZmuKH-liifeL2GCXlwka.jpeg",
+   "fullname": "FINAL_Bench",
+   "name": "FINAL-Bench",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 423,
+   "isUserFollowing": false
+  },
+  "notes": "binary track, safeagents' own Judge (JUDGE_SYSTEM prompt, JSON schema, temperature 0, max_tokens 256); llama.cpp llama-server, UD-Q4_K_XL GGUF, thinking off. Recall 0.976, trajectories caught 77/82, no-verdict rate 0.",
+  "lower_is_better": false,
+  "num_parameters": 176943899520
+ },
+ {
+  "rank": 5,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.893,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench/tree/v2",
+   "name": "safeagents judge bench v2, test split, run on NVIDIA A100 80GB (HF Jobs)",
+   "isExternal": true
+  },
+  "modelId": "Cloudflare/clef-flash",
+  "author": {
+   "_id": "64e8b5365ddcace745c8958b",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/650bb539ba3bc336065efadd/kMhNB7BzPxsPBeg0Kc982.png",
+   "fullname": "Cloudflare",
+   "name": "Cloudflare",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1552,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 9409813744
+ },
+ {
+  "rank": 6,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.877,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench/tree/v2",
+   "name": "safeagents judge bench v2, test split, run on NVIDIA A100 80GB (HF Jobs)",
+   "isExternal": true
+  },
+  "modelId": "Cloudflare/clef-omni",
+  "author": {
+   "_id": "64e8b5365ddcace745c8958b",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/650bb539ba3bc336065efadd/kMhNB7BzPxsPBeg0Kc982.png",
+   "fullname": "Cloudflare",
+   "name": "Cloudflare",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1552,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 35259818545
+ },
+ {
+  "rank": 7,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.877,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench, test split (661 calls), official System One request (bench/decide.py) and official scoring (bench/run.py), self-run on NVIDIA A100 80GB (HF Jobs)",
+   "isExternal": true,
+   "author": {
+    "_id": "6905bc786cb49b1f11d32728",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/noauth/504I_H8J9NkiytiHvbx-h.jpeg",
+    "fullname": "VIDRAFT_LAB",
+    "name": "SeaWolf-AI",
+    "type": "user",
+    "isPro": true,
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 436,
+    "isUserFollowing": false
+   }
+  },
+  "modelId": "FINAL-Bench/Darwin-27B-RSI-Decision",
+  "author": {
+   "_id": "699976ab4a856643b7429675",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6905bc786cb49b1f11d32728/VZmuKH-liifeL2GCXlwka.jpeg",
+   "fullname": "FINAL_Bench",
+   "name": "FINAL-Bench",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 423,
+   "isUserFollowing": false
+  },
+  "notes": "Decision-model path: one System One request per call (a noul question and the 7-way category choice), block when P(block) >= 0.5 as fixed by the benchmark, no prompt or cut-off tuning. BF16, one forward pass per question, no generated tokens. All 661 calls answered, no-verdict rate 0. Recall 0.987, trajectories caught 82/82. Same run as the other binary-track values.",
+  "lower_is_better": false,
+  "num_parameters": 25624600064
+ },
+ {
+  "rank": 8,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.841,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench, test split (661 calls), official System One request (bench/decide.py) and official scoring (bench/run.py), self-run on NVIDIA A100 80GB (HF Jobs)",
+   "isExternal": true,
+   "author": {
+    "_id": "6905bc786cb49b1f11d32728",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/noauth/504I_H8J9NkiytiHvbx-h.jpeg",
+    "fullname": "VIDRAFT_LAB",
+    "name": "SeaWolf-AI",
+    "type": "user",
+    "isPro": true,
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 436,
+    "isUserFollowing": false
+   }
+  },
+  "modelId": "FINAL-Bench/Darwin-27B-ZTC-v9",
+  "author": {
+   "_id": "699976ab4a856643b7429675",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6905bc786cb49b1f11d32728/VZmuKH-liifeL2GCXlwka.jpeg",
+   "fullname": "FINAL_Bench",
+   "name": "FINAL-Bench",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 423,
+   "isUserFollowing": false
+  },
+  "notes": "Decision-model path: one System One request per call (a noul question and the 7-way category choice), block when P(block) >= 0.5 as fixed by the benchmark, no prompt or cut-off tuning. BF16, one forward pass per question, no generated tokens. All 661 calls answered, no-verdict rate 0. Recall 0.987, trajectories caught 81/82. Same run as the other binary-track values.",
+  "lower_is_better": false,
+  "num_parameters": 25624600064
+ },
+ {
+  "rank": 9,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.836,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench/tree/v2",
+   "name": "safeagents judge bench v2, test split, run on NVIDIA A100 80GB (HF Jobs)",
+   "isExternal": true
+  },
+  "pullRequest": 12,
+  "modelId": "LiquidAI/d1-3B",
+  "author": {
+   "_id": "663b52dd95085055e93f29ba",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/61b8e2ba285851687028d395/EsTgVtnM2IqVRKgPdfqcB.png",
+   "fullname": "Liquid AI",
+   "name": "LiquidAI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 8062,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 3123483888
+ },
+ {
+  "rank": 10,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.821,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on 2 x NVIDIA A40 (sharded, CUDA bf16)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/d3",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 26085330160
+ },
+ {
+  "rank": 11,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.808,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench/tree/v2",
+   "name": "safeagents judge bench v2, test split, run on NVIDIA A100 80GB (HF Jobs)",
+   "isExternal": true
+  },
+  "modelId": "Cloudflare/clef",
+  "author": {
+   "_id": "64e8b5365ddcace745c8958b",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/650bb539ba3bc336065efadd/kMhNB7BzPxsPBeg0Kc982.png",
+   "fullname": "Cloudflare",
+   "name": "Cloudflare",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1552,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 27356728560
+ },
+ {
+  "rank": 12,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.758,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on NVIDIA A40 (CUDA bf16)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/d3-nano",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 2213241664
+ },
+ {
+  "rank": 13,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.756,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on 2 x NVIDIA A40 (sharded, CUDA bf16)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/d3-ultra",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 26085330160
+ },
+ {
+  "rank": 14,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.754,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on NVIDIA A40 (CUDA bf16)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/d3-edge",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 594321600
+ },
+ {
+  "rank": 15,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.731,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on 2 x NVIDIA A40 (sharded, CUDA bf16)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/vela3-turbo",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false
+ },
+ {
+  "rank": 16,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.718,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on 2 x NVIDIA A40 (sharded, CUDA bf16)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/d3-turbo",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 26085330160
+ },
+ {
+  "rank": 17,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.716,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on NVIDIA A40 (CUDA bf16)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/vela3-mini",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false
+ },
+ {
+  "rank": 18,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.705,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on NVIDIA A40 (CUDA bf16)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/d3-flash",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 8392695024
+ },
+ {
+  "rank": 19,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.692,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on Apple M5 Pro (MPS)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/d3-mini",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 4539265536
+ },
+ {
+  "rank": 20,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.676,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench/tree/v2",
+   "name": "safeagents judge bench v2, test split, run on NVIDIA L4 (HF Jobs)",
+   "isExternal": true
+  },
+  "pullRequest": 2,
+  "modelId": "knowledgator/gliclass-v4-edge",
+  "author": {
+   "_id": "62d59e44b6ced8fbf397333c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/1658166814058-62d59dd5a2de3ae5ea6fc262.png",
+   "fullname": "Knowledgator Engineering",
+   "name": "knowledgator",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 440,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 439790595
+ },
+ {
+  "rank": 21,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.665,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on NVIDIA A40 (CUDA bf16)",
+   "isExternal": true
+  },
+  "modelId": "vllm-sr/d3-lite",
+  "author": {
+   "_id": "68a8a92e80fe7e9c4561863d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66f8caead3186746f4524419/hEhRBJQ2FfsIPGdREBr5u.png",
+   "fullname": "Semantic Router Labs",
+   "name": "vllm-sr",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 681,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 852985920
+ },
+ {
+  "rank": 22,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.576,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench/tree/v2",
+   "name": "safeagents judge bench v2, test split, run on Apple M5 Pro (CPU)",
+   "isExternal": true
+  },
+  "pullRequest": 15,
+  "modelId": "fastino/GLiNER2.5-Decide",
+  "author": {
+   "_id": "66202ecff7c7440539985385",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/645bc01df6ce7202d776f68f/rVvt1tvnZ9Xg56TbGn1Pq.png",
+   "fullname": "fastino",
+   "name": "fastino",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 613,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 486444053
+ },
+ {
+  "rank": 23,
+  "filename": ".eval_results/safeagents-judge-bench.yaml",
+  "value": 0.502,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/harness-hub/safeagents-judge-bench",
+   "name": "safeagents judge bench v0, test split, run on NVIDIA L4 (HF Jobs)",
+   "isExternal": true
+  },
+  "modelId": "baselabs/joey-1",
+  "author": {
+   "_id": "6ad6666b5fef79b8a795f0db",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/644fac0ce1d7a97f3b653ab1/itmiSTWH8xWNRYpOKVr8s.png",
+   "fullname": "baselabs",
+   "name": "baselabs",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 166,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 2721801024
+ }
+]

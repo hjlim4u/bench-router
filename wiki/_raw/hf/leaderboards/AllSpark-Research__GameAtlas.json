@@ -1,0 +1,248 @@
+[
+ {
+  "rank": 1,
+  "filename": ".eval_results/gameatlas.yaml",
+  "value": 55.89,
+  "verified": false,
+  "source": {
+   "url": "https://allspark-research.github.io/GameAtlas/",
+   "name": "GameAtlas",
+   "isExternal": true,
+   "author": {
+    "_id": "6a96bf5bae44840b913e27b8",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6a96be78642bb1433bbbf002/e9W8yeoVttMzcdc_Z_VrR.png",
+    "fullname": "AllSpark Research",
+    "name": "AllSpark-Research",
+    "type": "org",
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 53,
+    "isUserFollowing": false
+   }
+  },
+  "pullRequest": 24,
+  "modelId": "moonshotai/Kimi-K3.1-Pro",
+  "author": {
+   "_id": "6425a114812813f8f4a9b02c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/641c1e77c3983aa9490f8121/X1yT2rsaIbR9cdYGEVu0X.jpeg",
+   "fullname": "Moonshot AI",
+   "name": "moonshotai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 21499,
+   "isUserFollowing": false
+  },
+  "notes": "Final score (stage-weighted avg across 91 tasks, up to 5 iterative submissions); First submission avg: 40.62",
+  "lower_is_better": false,
+  "num_parameters": 2780110363392
+ },
+ {
+  "rank": 2,
+  "filename": ".eval_results/gameatlas.yaml",
+  "value": 48.95,
+  "verified": false,
+  "source": {
+   "url": "https://allspark-research.github.io/GameAtlas/",
+   "name": "GameAtlas",
+   "isExternal": true,
+   "author": {
+    "_id": "6a96bf5bae44840b913e27b8",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6a96be78642bb1433bbbf002/e9W8yeoVttMzcdc_Z_VrR.png",
+    "fullname": "AllSpark Research",
+    "name": "AllSpark-Research",
+    "type": "org",
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 53,
+    "isUserFollowing": false
+   }
+  },
+  "pullRequest": 88,
+  "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "author": {
+   "_id": "652faff917096ceb6bf53f3f",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6538815d1bdb3c40db94fbfa/xMBly9PUMphrFVMxLX4kq.png",
+   "fullname": "DeepSeek",
+   "name": "deepseek-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "enterprise",
+   "followerCount": 155961,
+   "isUserFollowing": false
+  },
+  "notes": "Final score (stage-weighted avg across 91 tasks, up to 5 iterative submissions); First submission avg: 37.06",
+  "lower_is_better": false,
+  "num_parameters": 763205315794
+ },
+ {
+  "rank": 3,
+  "filename": ".eval_results/gameatlas.yaml",
+  "value": 43.19,
+  "verified": false,
+  "source": {
+   "url": "https://allspark-research.github.io/GameAtlas/",
+   "name": "GameAtlas",
+   "isExternal": true,
+   "author": {
+    "_id": "6a96bf5bae44840b913e27b8",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6a96be78642bb1433bbbf002/e9W8yeoVttMzcdc_Z_VrR.png",
+    "fullname": "AllSpark Research",
+    "name": "AllSpark-Research",
+    "type": "org",
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 53,
+    "isUserFollowing": false
+   }
+  },
+  "pullRequest": 4,
+  "modelId": "tencent/Hy4",
+  "author": {
+   "_id": "66543b6e420092799d2f625c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Lp3m-XLpjQGwBItlvn69q.png",
+   "fullname": "Tencent",
+   "name": "tencent",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 14302,
+   "isUserFollowing": false
+  },
+  "notes": "Final score (stage-weighted avg across 91 tasks, up to 5 iterative submissions); First submission avg: 32.48",
+  "lower_is_better": false,
+  "num_parameters": 774434002142
+ },
+ {
+  "rank": 4,
+  "filename": ".eval_results/gameatlas.yaml",
+  "value": 38.76,
+  "verified": false,
+  "source": {
+   "url": "https://allspark-research.github.io/GameAtlas/",
+   "name": "GameAtlas",
+   "isExternal": true,
+   "author": {
+    "_id": "6a96bf5bae44840b913e27b8",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6a96be78642bb1433bbbf002/e9W8yeoVttMzcdc_Z_VrR.png",
+    "fullname": "AllSpark Research",
+    "name": "AllSpark-Research",
+    "type": "org",
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 53,
+    "isUserFollowing": false
+   }
+  },
+  "pullRequest": 92,
+  "modelId": "Qwen/Qwen3.8-Flash-Next",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "notes": "Final score (stage-weighted avg across 91 tasks, up to 5 iterative submissions); First submission avg: 32.39",
+  "lower_is_better": false,
+  "num_parameters": 179999981459
+ },
+ {
+  "rank": 5,
+  "filename": ".eval_results/gameatlas.yaml",
+  "value": 32.85,
+  "verified": false,
+  "source": {
+   "url": "https://allspark-research.github.io/GameAtlas/",
+   "name": "GameAtlas",
+   "isExternal": true,
+   "author": {
+    "_id": "6a96bf5bae44840b913e27b8",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6a96be78642bb1433bbbf002/e9W8yeoVttMzcdc_Z_VrR.png",
+    "fullname": "AllSpark Research",
+    "name": "AllSpark-Research",
+    "type": "org",
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 53,
+    "isUserFollowing": false
+   }
+  },
+  "pullRequest": 79,
+  "modelId": "zai-org/GLM-5.3-Flash",
+  "author": {
+   "_id": "62ad27f19096e7f9ecb1853a",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/62dc173789b4cf157d36ebee/i_pxzM2ZDo3Ub-BEgIkE9.png",
+   "fullname": "Z.ai",
+   "name": "zai-org",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 23993,
+   "isUserFollowing": false
+  },
+  "notes": "Final score (stage-weighted avg across 91 tasks, up to 5 iterative submissions); First submission avg: 27.92",
+  "lower_is_better": false,
+  "num_parameters": 321323031390
+ },
+ {
+  "rank": 6,
+  "filename": ".eval_results/gameatlas.yaml",
+  "value": 31.19,
+  "verified": false,
+  "source": {
+   "url": "https://allspark-research.github.io/GameAtlas/",
+   "name": "GameAtlas",
+   "isExternal": true,
+   "author": {
+    "_id": "6a96bf5bae44840b913e27b8",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6a96be78642bb1433bbbf002/e9W8yeoVttMzcdc_Z_VrR.png",
+    "fullname": "AllSpark Research",
+    "name": "AllSpark-Research",
+    "type": "org",
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 53,
+    "isUserFollowing": false
+   }
+  },
+  "pullRequest": 201,
+  "modelId": "moonshotai/Kimi-K3",
+  "author": {
+   "_id": "6425a114812813f8f4a9b02c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/641c1e77c3983aa9490f8121/X1yT2rsaIbR9cdYGEVu0X.jpeg",
+   "fullname": "Moonshot AI",
+   "name": "moonshotai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 21499,
+   "isUserFollowing": false
+  },
+  "notes": "Final score (stage-weighted avg across 91 tasks, up to 5 iterative submissions); First submission avg: 26.82",
+  "lower_is_better": false,
+  "num_parameters": 2779931837184
+ }
+]
