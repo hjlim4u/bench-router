@@ -1,5 +1,5 @@
 {
- "_note": "보류 검증 세트(2026-10-18). decision.md 경계 사례를 만든 뒤 Claude가 작성하고 Jev 실행 전에 고정했다. 라벨 규칙은 retrieval_cases.json과 같다. 경계 사례의 과잉 교정(진짜 instruction_following·hard_prompts·software_it·math)과 기존 세트에 없던 de/fr/es/ja/zh/pl/ru를 포함한다. 사람 검토 전.",
+ "_note": "보류 검증 세트(2026-10-18). decision.md 경계 사례를 만든 뒤 Claude가 작성하고 Jev 실행 전에 고정했다. 라벨 규칙은 retrieval_cases.json과 같다. 경계 사례의 과잉 교정(진짜 instruction_following·hard_prompts·software_it·math)과 기존 세트에 없던 de/fr/es/ja/zh/pl/ru를 포함한다. 사람 검토 전. 2026-12-03(위키 todo t10): 초안 이후 active가 된 unit(arena:agent_capability/code, mg:deepswe/default, terminal_proxy)의 라벨을 추가했다. 0은 명시적으로 무관이라는 뜻이다.",
  "cases": [
   {
    "id": "h_if1",
@@ -96,7 +96,8 @@
     "arena:text_style_control/coding": 2,
     "arena:text_style_control/expert": 1,
     "mg:livebench/default": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2
    }
   },
   {
@@ -205,7 +206,8 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2
    }
   },
   {
@@ -357,7 +359,8 @@
     "terminal_exact": 2,
     "mg:terminal-bench-4-0/max": 2,
     "aa_coding": 1,
-    "arena:text_style_control/coding": 1
+    "arena:text_style_control/coding": 1,
+    "terminal_proxy": 1
    }
   },
   {
@@ -389,7 +392,9 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2,
+    "mg:deepswe/default": 2
    }
   },
   {
@@ -419,7 +424,8 @@
     "terminal_exact": 2,
     "mg:terminal-bench-4-0/max": 2,
     "aa_coding": 1,
-    "arena:text_style_control/coding": 1
+    "arena:text_style_control/coding": 1,
+    "terminal_proxy": 2
    }
   },
   {
@@ -725,7 +731,9 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2,
+    "mg:deepswe/default": 2
    }
   },
   {

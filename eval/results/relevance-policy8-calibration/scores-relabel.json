@@ -78,148 +78,44 @@
  "adopt_grade_or_basis": true,
  "agreement": {
   "pairs": 92,
-  "exact": 0.739,
-  "weighted_kappa": 0.539,
-  "relevant_or_not_kappa": 0.537,
+  "exact": 0.815,
+  "weighted_kappa": 0.726,
+  "relevant_or_not_kappa": 0.753,
   "draft_rows_by_second_columns": [
    [
     9,
-    6,
-    6
+    5,
+    0
    ],
    [
     0,
-    40,
+    41,
     0
    ],
    [
     0,
     12,
-    19
+    25
    ]
   ],
-  "units_added_after_draft": [
-   "arena:agent_capability/code",
-   "mg:deepswe/default",
-   "terminal_proxy"
-  ],
-  "units_in_draft_only": {
-   "pairs": 85,
-   "exact": 0.8,
-   "weighted_kappa": 0.697,
-   "relevant_or_not_kappa": 0.75,
-   "draft_rows_by_second_columns": [
-    [
-     9,
-     5,
-     0
-    ],
-    [
-     0,
-     40,
-     0
-    ],
-    [
-     0,
-     12,
-     19
-    ]
-   ]
-  },
   "disagreements": [
-   "h_hard1 arena:agent_capability/code: draft 0, second 2",
    "h_hard1 arena:text_style_control/hard_prompts: draft 2, second 1",
    "h_hard1 arena:text_style_control/hard_prompts_english: draft 2, second 1",
    "h_hard2 arena:text_style_control/industry_mathematical: draft 2, second 1",
    "h_swit1 arena:text_style_control/hard_prompts_english: draft 0, second 1",
    "h_swit1 arena:text_style_control/industry_software_and_it_services: draft 2, second 1",
    "h_swit2 arena:text_style_control/industry_software_and_it_services: draft 2, second 1",
-   "h_arith arena:agent_capability/code: draft 0, second 2",
    "h_alt arena:vision_style_control/overall: draft 2, second 1",
    "h_zh arena:text_style_control/industry_life_and_physical_and_social_science: draft 2, second 1",
    "h_pl mg:terminal-bench-4-0/max: draft 2, second 1",
    "h_pl terminal_exact: draft 2, second 1",
-   "h_pl terminal_proxy: draft 0, second 1",
-   "h_ru mg:deepswe/default: draft 0, second 2",
    "h_term arena:text_style_control/hard_prompts_english: draft 0, second 1",
-   "h_term terminal_proxy: draft 0, second 2",
    "h_sci arena:text_style_control/hard_prompts_english: draft 0, second 1",
    "h_sci arena:text_style_control/industry_life_and_physical_and_social_science: draft 2, second 1",
    "h_med arena:text_style_control/industry_medicine_and_healthcare: draft 2, second 1",
    "h_legal arena:text_style_control/hard_prompts_english: draft 0, second 1",
    "h_legal arena:text_style_control/industry_legal_and_government: draft 2, second 1",
-   "h_long arena:agent_capability/code: draft 0, second 2",
-   "h_long arena:text_style_control/hard_prompts_english: draft 0, second 1",
-   "h_long mg:deepswe/default: draft 0, second 2"
+   "h_long arena:text_style_control/hard_prompts_english: draft 0, second 1"
   ]
- },
- "draft_with_second_pass_for_added_units": {
-  "even_dev": {
-   "pairs": 45,
-   "rules": {
-    "keep_all": {
-     "kept": 45,
-     "precision": 0.844,
-     "recall": 1.0,
-     "gain2_recall": 1.0,
-     "gain0_rejected": "0/7"
-    },
-    "policy8": {
-     "kept": 34,
-     "precision": 0.824,
-     "recall": 0.737,
-     "gain2_recall": 0.733,
-     "gain0_rejected": "1/7"
-    },
-    "grade_or_basis": {
-     "kept": 42,
-     "precision": 0.857,
-     "recall": 0.947,
-     "gain2_recall": 1.0,
-     "gain0_rejected": "1/7"
-    },
-    "basis_only": {
-     "kept": 37,
-     "precision": 0.892,
-     "recall": 0.868,
-     "gain2_recall": 1.0,
-     "gain0_rejected": "3/7"
-    }
-   }
-  },
-  "odd_validation": {
-   "pairs": 47,
-   "rules": {
-    "keep_all": {
-     "kept": 47,
-     "precision": 0.851,
-     "recall": 1.0,
-     "gain2_recall": 1.0,
-     "gain0_rejected": "0/7"
-    },
-    "policy8": {
-     "kept": 40,
-     "precision": 0.9,
-     "recall": 0.9,
-     "gain2_recall": 0.955,
-     "gain0_rejected": "3/7"
-    },
-    "grade_or_basis": {
-     "kept": 45,
-     "precision": 0.867,
-     "recall": 0.975,
-     "gain2_recall": 1.0,
-     "gain0_rejected": "1/7"
-    },
-    "basis_only": {
-     "kept": 39,
-     "precision": 0.897,
-     "recall": 0.875,
-     "gain2_recall": 1.0,
-     "gain0_rejected": "3/7"
-    }
-   }
-  },
-  "adopt_grade_or_basis": false
  }
 }

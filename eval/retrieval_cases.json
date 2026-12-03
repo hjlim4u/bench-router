@@ -1,5 +1,5 @@
 {
- "_note": "Claude 초안(2026-10-18, 사람 검토 전). facets는 'axis:value'(rule:always 제외), units는 active unit만 {id: 2 작업 유형을 직접 측정 | 1 언어·산업·전체 등 참고}. arena:agent/* 신호는 위임 대상이 항상 코딩 agent이므로 모든 케이스에서 1(기존 2는 유지)(steerability는 round>1 전용이라 제외). hard_ci/hard_pdf는 규칙 오탐(terminal_ops, ocr_parse)을 gold에서 뺐고, hard_none은 agent 신호 외 관련 unit이 없다.",
+ "_note": "Claude 초안(2026-10-18, 사람 검토 전). facets는 'axis:value'(rule:always 제외), units는 active unit만 {id: 2 작업 유형을 직접 측정 | 1 언어·산업·전체 등 참고}. arena:agent/* 신호는 위임 대상이 항상 코딩 agent이므로 모든 케이스에서 1(기존 2는 유지)(steerability는 round>1 전용이라 제외). hard_ci/hard_pdf는 규칙 오탐(terminal_ops, ocr_parse)을 gold에서 뺐고, hard_none은 agent 신호 외 관련 unit이 없다. 2026-12-03(위키 todo t10): 초안 이후 active가 된 unit(arena:agent_capability/code, mg:deepswe/default, terminal_proxy, mg:agents-last-exam/default, mg:arc-agi-2/max)의 라벨을 추가했다. 0은 명시적으로 무관이라는 뜻이다.",
  "cases": [
   {
    "id": "ws-pager",
@@ -25,7 +25,8 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2
    }
   },
   {
@@ -52,7 +53,8 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2
    }
   },
   {
@@ -79,7 +81,8 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2
    }
   },
   {
@@ -106,7 +109,8 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2
    }
   },
   {
@@ -131,7 +135,8 @@
     "terminal_exact": 2,
     "mg:terminal-bench-4-0/max": 2,
     "aa_coding": 1,
-    "arena:text_style_control/coding": 1
+    "arena:text_style_control/coding": 1,
+    "terminal_proxy": 2
    }
   },
   {
@@ -156,7 +161,8 @@
     "terminal_exact": 2,
     "mg:terminal-bench-4-0/max": 2,
     "aa_coding": 1,
-    "arena:text_style_control/coding": 1
+    "arena:text_style_control/coding": 1,
+    "terminal_proxy": 2
    }
   },
   {
@@ -181,7 +187,8 @@
     "terminal_exact": 2,
     "mg:terminal-bench-4-0/max": 2,
     "aa_coding": 1,
-    "arena:text_style_control/coding": 1
+    "arena:text_style_control/coding": 1,
+    "terminal_proxy": 2
    }
   },
   {
@@ -207,7 +214,8 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2
    }
   },
   {
@@ -233,7 +241,8 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2
    }
   },
   {
@@ -259,7 +268,8 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2
    }
   },
   {
@@ -525,7 +535,8 @@
     "arena:agent_bash_reliability/overall": 1,
     "arena:agent_praise_complaint/overall": 1,
     "arena:agent_task_outcome_explicit/overall": 1,
-    "arena:agent_tool_hallucination/overall": 1
+    "arena:agent_tool_hallucination/overall": 1,
+    "mg:arc-agi-2/max": 2
    }
   },
   {
@@ -548,7 +559,8 @@
     "arena:agent_bash_reliability/overall": 1,
     "arena:agent_praise_complaint/overall": 1,
     "arena:agent_task_outcome_explicit/overall": 1,
-    "arena:agent_tool_hallucination/overall": 1
+    "arena:agent_tool_hallucination/overall": 1,
+    "mg:arc-agi-2/max": 1
    }
   },
   {
@@ -977,7 +989,8 @@
     "arena:agent_bash_reliability/overall": 1,
     "arena:agent_praise_complaint/overall": 1,
     "arena:agent_task_outcome_explicit/overall": 1,
-    "arena:agent_tool_hallucination/overall": 1
+    "arena:agent_tool_hallucination/overall": 1,
+    "mg:agents-last-exam/default": 1
    }
   },
   {
@@ -1001,7 +1014,8 @@
     "arena:agent_bash_reliability/overall": 1,
     "arena:agent_praise_complaint/overall": 1,
     "arena:agent_task_outcome_explicit/overall": 1,
-    "arena:agent_tool_hallucination/overall": 1
+    "arena:agent_tool_hallucination/overall": 1,
+    "mg:agents-last-exam/default": 1
    }
   },
   {
@@ -1034,7 +1048,9 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2,
+    "mg:deepswe/default": 2
    }
   },
   {
@@ -1066,7 +1082,9 @@
     "mg:livebench/default": 1,
     "aa_intelligence": 1,
     "arena:text_style_control/overall": 1,
-    "arena:text_style_control/industry_software_and_it_services": 1
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:agent_capability/code": 2,
+    "mg:deepswe/default": 2
    }
   },
   {
@@ -1406,7 +1424,8 @@
     "arena:agent_bash_reliability/overall": 1,
     "arena:agent_praise_complaint/overall": 1,
     "arena:agent_task_outcome_explicit/overall": 1,
-    "arena:agent_tool_hallucination/overall": 1
+    "arena:agent_tool_hallucination/overall": 1,
+    "terminal_proxy": 0
    }
   },
   {
@@ -1454,7 +1473,8 @@
     "arena:webdev/webdev-react": 2,
     "arena:webdev/overall": 1,
     "aa_coding": 1,
-    "arena:text_style_control/coding": 1
+    "arena:text_style_control/coding": 1,
+    "arena:agent_capability/code": 1
    }
   },
   {
@@ -1532,7 +1552,9 @@
     "aa_coding": 2,
     "arena:text_style_control/coding": 1,
     "terminal_exact": 1,
-    "mg:terminal-bench-4-0/max": 1
+    "mg:terminal-bench-4-0/max": 1,
+    "arena:agent_capability/code": 2,
+    "mg:deepswe/default": 2
    }
   }
  ]
