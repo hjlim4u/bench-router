@@ -1,5 +1,6 @@
 """Task analysis → conditional configurations → comparable evaluation evidence."""
 from copy import deepcopy
+from itertools import combinations
 from pathlib import Path
 
 from . import decision_provider as provider
@@ -461,6 +462,57 @@ def relevance_records(request, answers, evaluation):
     return records
 
 
+def assessment_certainty(evaluation, unavailable=None):
+    """Summarize concerns about the assessed evidence for reporting."""
+    if unavailable is not None:
+        code, detail = unavailable
+        return {"level": "very_low", "reasons": [{"code": code, "detail": detail}], "notes": []}
+
+    units, relevance = evaluation["units"], evaluation["relevance"]
+    applicable = sorted(uid for uid, record in relevance.items() if record["grade"] in APPLICABLE_GRADES)
+    if not applicable:
+        if relevance:
+            code, detail = "all_units_not_applicable", "All graded units were not applicable."
+        elif units:
+            code, detail = "no_comparable_evidence", "No retrieved units passed the benchmark prefilters."
+        else:
+            code, detail = "no_units_retrieved", "No benchmark units were retrieved."
+        return {"level": "very_low", "reasons": [{"code": code, "detail": detail}], "notes": []}
+
+    reasons, notes = {}, []
+    if not any(relevance[uid]["grade"] == "direct" for uid in applicable):
+        reasons["no_direct_evidence"] = "All applicable units were graded indirect."
+    for uid in applicable:
+        unit = units[uid]
+        if evaluation["comparison_scopes"][uid] == "model_proxy":
+            reasons.setdefault("model_proxy_scope", f"{uid} compares candidates at model scope.")
+        # The C/D cut is a project judgment.
+        if unit.get("trust_grade") in ("C", "D"):
+            reasons.setdefault("low_trust_grade", f"{uid} has trust grade {unit['trust_grade']}.")
+        details = evaluation["comparison_details"][uid]
+        if details["gap_defined"] and details["status"] == "insufficient_evidence":
+            reasons.setdefault("imprecise_gap", f"{uid} has insufficient evidence at its defined meaningful gap.")
+        for field in ("meaningful_gap", "trust_grade"):
+            if field not in unit:
+                notes.append(f"{uid} has no {field} metadata.")
+
+    observations = evaluation["observations"]
+    for a, b in combinations(applicable, 2):
+        shared = set(units[a]["comparison_profiles"]).intersection(units[b]["comparison_profiles"])
+        if len(shared) < 2:
+            continue
+        best_a = _winners({pid: observations[pid][a] for pid in shared})
+        best_b = _winners({pid: observations[pid][b] for pid in shared})
+        if len(best_a) == len(best_b) == 1 and best_a != best_b:
+            reasons["inconsistent_ordering"] = f"{a} and {b} favor different candidates in their shared cohort."
+            break
+
+    levels = ("high", "moderate", "low", "very_low")
+    return {"level": levels[min(len(reasons), 3)],
+            "reasons": [{"code": code, "detail": detail} for code, detail in reasons.items()],
+            "notes": notes}
+
+
 def _stage_response(request, raw, host, env, verify_model=True):
     if not isinstance(raw, dict) or raw.get("request_digest") != r.canonical_hash(request):
         raise r.InputError("decision response: request_digest does not match current stage")
@@ -682,6 +734,8 @@ def route(t, cfg, mapping, snap, snap_warnings, now, availability=None, context=
                       "comparison_details": {}, "comparison_scopes": {}, "prefiltered_units": {},
                       "auxiliary_units": [], "omitted_units": 0,
                       "warnings": [], "relevance": {}, "analysis": None}
+        evaluation["certainty"] = assessment_certainty(evaluation, (
+            "benchmark_stage_skipped", "The task specified both model and effort."))
         d = deepcopy({"inputs": base["decision_inputs"], "task": semantic_task, "stages": [], "evaluation": evaluation,
                       "uncertainty": [], "provider": USER[0], "model": USER[1]})
         return finish(d, pid, f"{pid}: model and effort specified by the task's profile_filter")
@@ -713,7 +767,8 @@ def route(t, cfg, mapping, snap, snap_warnings, now, availability=None, context=
         records = {}
         suitable = [pid for pid, fit in fits.items() if fit["status"] in ("documented", "provisional")]
         # The task fixed the model and one suitable effort remains: benchmarks have nothing left to compare.
-        if comparisons and not (_include(semantic_task).get("model") and len(suitable) == 1):
+        skip_benchmarks = _include(semantic_task).get("model") and len(suitable) == 1
+        if comparisons and not skip_benchmarks:
             req = comparison_request(analysis, evaluation, index)
             answers = ask(req)
             if answers is None:
@@ -722,6 +777,9 @@ def route(t, cfg, mapping, snap, snap_warnings, now, availability=None, context=
         if cursor != len(supplied):
             raise r.InputError("decision response: unused stage responses")
         evaluation.update(relevance=records, analysis=analysis)
+        evaluation["certainty"] = assessment_certainty(evaluation, (
+            "benchmark_stage_skipped", "The task named the model and one suitable profile remained.")
+            if skip_benchmarks else None)
         pid = suitable[0] if (len(suitable) == 1 and not fits[suitable[0]].get("pending_conditions")
                               and (not records or any(record["grade"] in APPLICABLE_GRADES
                                                       for record in records.values()))) else None
@@ -779,6 +837,19 @@ def evaluate(t, cfg, mapping, snap, snap_warnings, now, availability=None, conte
     facts = r.assess(t, cfg, mapping, snap, snap_warnings, now, availability, context, benchmarks=False)
     d = result.get("validated_decision")
     ev = d["evaluation"] if d else {}
+    decision = d
+    if d:
+        certainty = ev["certainty"]
+    else:
+        status = result["status"]
+        if "decision_request" in result:
+            unavailable = ("assessment_pending", "The assessment is awaiting a decision stage response.")
+        elif status == "no_eligible_profile":
+            unavailable = (status, "No eligible profiles were available to assess.")
+        else:
+            unavailable = ("assessment_unavailable", "The assessment could not be completed.")
+        certainty = assessment_certainty(ev, unavailable)
+        decision = {**(result.get("decision") or {}), "evaluation": {"certainty": certainty}}
     candidates = []
     for c in facts["candidates"]:
         pid = c["profile"]
@@ -802,12 +873,12 @@ def evaluate(t, cfg, mapping, snap, snap_warnings, now, availability=None, conte
                                                   "comparison_scopes", "relevance", "prefiltered_units")},
                      "omitted_units": ev.get("omitted_units", 0),
                      "auxiliary_units": ev.get("auxiliary_units", []),
-                     "warnings": ev.get("warnings", [])},
+                     "warnings": ev.get("warnings", []), "certainty": certainty},
         "compared_profiles": sorted(ev.get("observations", {})), "diagnostics": diagnostics,
         "recommendation": {"status": "selected" if result.get("resolved_profile") else "abstained",
                            "profile": result.get("resolved_profile"), "policy": dict(POLICY),
                            "diagnostics": d["uncertainty"]} if d else None,
-        "decision": d if d else result.get("decision"),
+        "decision": decision,
         **({"decision_request": result["decision_request"]} if "decision_request" in result else {}),
         "warnings": result["warnings"], "availability_verified": result["availability_verified"],
         **({"preflight": result["preflight"]} if "preflight" in result else {})}
