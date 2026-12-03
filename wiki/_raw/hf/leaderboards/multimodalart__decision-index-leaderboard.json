@@ -1,0 +1,84 @@
+[
+ {
+  "rank": 1,
+  "filename": ".eval_results/decision-index.yaml",
+  "value": 64.18,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/spaces/multimodalart/jev-decision-index",
+   "name": "Jev Decision Index",
+   "isExternal": true,
+   "author": {
+    "_id": "6905bc786cb49b1f11d32728",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/noauth/504I_H8J9NkiytiHvbx-h.jpeg",
+    "fullname": "VIDRAFT_LAB",
+    "name": "SeaWolf-AI",
+    "type": "user",
+    "isPro": true,
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 436,
+    "isUserFollowing": false
+   }
+  },
+  "modelId": "FINAL-Bench/Darwin-27B-RSI-Decision",
+  "author": {
+   "_id": "699976ab4a856643b7429675",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6905bc786cb49b1f11d32728/VZmuKH-liifeL2GCXlwka.jpeg",
+   "fullname": "FINAL_Bench",
+   "name": "FINAL-Bench",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 423,
+   "isUserFollowing": false
+  },
+  "notes": "Scores as listed on the Jev Decision Index board (Decision Index 0.4.1, operator-run evaluation, board snapshot 2026-11-19): https://huggingface.co/spaces/multimodalart/jev-decision-index . Full = 0.6 x same-skills + 0.4 x new-domains. One forward pass per question, no generated tokens.",
+  "lower_is_better": false,
+  "num_parameters": 25624600064
+ },
+ {
+  "rank": 2,
+  "filename": ".eval_results/decision-index.yaml",
+  "value": 63.03,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/spaces/multimodalart/jev-decision-index",
+   "name": "Jev Decision Index",
+   "isExternal": true,
+   "author": {
+    "_id": "6905bc786cb49b1f11d32728",
+    "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/noauth/504I_H8J9NkiytiHvbx-h.jpeg",
+    "fullname": "VIDRAFT_LAB",
+    "name": "SeaWolf-AI",
+    "type": "user",
+    "isPro": true,
+    "isHf": false,
+    "isHfAdmin": false,
+    "isMod": false,
+    "followerCount": 436,
+    "isUserFollowing": false
+   }
+  },
+  "modelId": "FINAL-Bench/Darwin-27B-ZTC",
+  "author": {
+   "_id": "699976ab4a856643b7429675",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6905bc786cb49b1f11d32728/VZmuKH-liifeL2GCXlwka.jpeg",
+   "fullname": "FINAL_Bench",
+   "name": "FINAL-Bench",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 423,
+   "isUserFollowing": false
+  },
+  "notes": "Scores as listed on the Jev Decision Index board (Decision Index 0.4.1, operator-run evaluation, board snapshot 2026-10-28): https://huggingface.co/spaces/multimodalart/jev-decision-index . Full = 0.6 x same-skills + 0.4 x new-domains, equated on 21 stock base models. One forward pass per question, no generated tokens.",
+  "lower_is_better": false,
+  "num_parameters": 25624600064
+ }
+]

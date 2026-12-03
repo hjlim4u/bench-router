@@ -631,6 +631,14 @@ class P1Sources(unittest.TestCase):
                for o in d.parse_arena(payload) if o["evidence_id"] == "arena_text"}
         self.assertEqual(got, {n: (e, e) for n, e in names.items()})  # column and conditions agree, so snapshots show the effort
 
+    def test_v62_arena_agent_index_configs_read_index_score(self):
+        rows = [{"model_name": f"m{i}", "index_score": 1200.0 + i, "raw_score": None, "rank": i, "category": "code",
+                 "leaderboard_publish_date": "2026-11-22"} for i in range(3)]
+        payload = {"revision": "r", "cohorts": {"arena:agent_capability/code": rows},
+                   "spec": {"arena:agent_capability/code": ("agent_capability", "code")}}
+        obs = d.parse_arena(payload)
+        self.assertEqual([(o["raw"], o["conditions"]["metric"]) for o in obs], [(1200.0, "index_score"), (1201.0, "index_score"), (1202.0, "index_score")])
+
     def test_v62_arena_parquet_decode(self):
         try:
             import pyarrow as pa, pyarrow.parquet as pq

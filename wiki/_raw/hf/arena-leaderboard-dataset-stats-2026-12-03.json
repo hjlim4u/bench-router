@@ -1,0 +1,633 @@
+{
+ "source": "https://datasets-server.huggingface.co/statistics?dataset=lmarena-ai/leaderboard-dataset&config=<config>&split=latest",
+ "fetched": "2026-12-03",
+ "configs": {
+  "agent_capability": {
+   "rows": 276,
+   "columns": [
+    "category",
+    "index_score",
+    "index_score_ci_lower",
+    "index_score_ci_upper",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "session_count"
+   ],
+   "category_rows": {
+    "overall": 69,
+    "chat": 69,
+    "code": 69,
+    "work": 69
+   }
+  },
+  "agent": {
+   "rows": 69,
+   "columns": [
+    "category",
+    "cost_per_task_p50",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "observation_count",
+    "organization",
+    "output_tokens_per_task_p50",
+    "rank",
+    "score",
+    "score_ci_lower",
+    "score_ci_upper",
+    "session_count"
+   ],
+   "category_rows": {
+    "overall": 69
+   }
+  },
+  "agent_bash_recovery_steps": {
+   "rows": 52,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "observation_count",
+    "organization",
+    "rank",
+    "score",
+    "score_ci_lower",
+    "score_ci_upper",
+    "session_count"
+   ],
+   "category_rows": {
+    "overall": 52
+   }
+  },
+  "agent_bash_reliability": {
+   "rows": 69,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "observation_count",
+    "organization",
+    "rank",
+    "score",
+    "score_ci_lower",
+    "score_ci_upper",
+    "session_count"
+   ],
+   "category_rows": {
+    "overall": 69
+   }
+  },
+  "agent_praise_complaint": {
+   "rows": 69,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "observation_count",
+    "organization",
+    "rank",
+    "score",
+    "score_ci_lower",
+    "score_ci_upper",
+    "session_count"
+   ],
+   "category_rows": {
+    "overall": 69
+   }
+  },
+  "agent_steerability": {
+   "rows": 69,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "observation_count",
+    "organization",
+    "rank",
+    "score",
+    "score_ci_lower",
+    "score_ci_upper",
+    "session_count"
+   ],
+   "category_rows": {
+    "overall": 69
+   }
+  },
+  "agent_task_outcome": {
+   "rows": 276,
+   "columns": [
+    "category",
+    "index_score",
+    "index_score_ci_lower",
+    "index_score_ci_upper",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "session_count"
+   ],
+   "category_rows": {
+    "overall": 69,
+    "work": 69,
+    "chat": 69,
+    "code": 69
+   }
+  },
+  "agent_task_outcome_explicit": {
+   "rows": 69,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "observation_count",
+    "organization",
+    "rank",
+    "score",
+    "score_ci_lower",
+    "score_ci_upper",
+    "session_count"
+   ],
+   "category_rows": {
+    "overall": 69
+   }
+  },
+  "agent_tool_efficiency": {
+   "rows": 276,
+   "columns": [
+    "category",
+    "index_score",
+    "index_score_ci_lower",
+    "index_score_ci_upper",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "raw_score",
+    "raw_score_ci_lower",
+    "raw_score_ci_upper",
+    "session_count"
+   ],
+   "category_rows": {
+    "chat": 69,
+    "code": 69,
+    "overall": 69,
+    "work": 69
+   }
+  },
+  "agent_tool_hallucination": {
+   "rows": 69,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "observation_count",
+    "organization",
+    "rank",
+    "score",
+    "score_ci_lower",
+    "score_ci_upper",
+    "session_count"
+   ],
+   "category_rows": {
+    "overall": 69
+   }
+  },
+  "document": {
+   "rows": 48,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "overall": 48
+   }
+  },
+  "document_style_control": {
+   "rows": 48,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "overall": 48
+   }
+  },
+  "image_edit": {
+   "rows": 166,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "multi_image_edit_agentic": 23,
+    "multi_image_edit": 50,
+    "overall": 65,
+    "agentic": 28
+   }
+  },
+  "image_to_video": {
+   "rows": 51,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "overall": 51
+   }
+  },
+  "search": {
+   "rows": 45,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "overall": 45
+   }
+  },
+  "search_factuality": {
+   "rows": 43,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "overall": 43
+   }
+  },
+  "search_style_control": {
+   "rows": 45,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "overall": 45
+   }
+  },
+  "text": {
+   "rows": 11320,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "korean": 289,
+    "longer_query": 405,
+    "industry_business_and_management_and_financial_operations": 420,
+    "industry_life_and_physical_and_social_science": 425,
+    "industry_software_and_it_services": 427,
+    "german": 321,
+    "industry_medicine_and_healthcare": 396,
+    "multi_turn": 425,
+    "coding": 422,
+    "industry_legal_and_government": 398,
+    "creative_writing": 425,
+    "spanish": 309,
+    "non_english": 427,
+    "math": 410,
+    "overall": 427,
+    "expert": 376,
+    "exclude_ties": 427,
+    "instruction_following": 427,
+    "english": 427,
+    "chinese": 399,
+    "hard_prompts_english": 425,
+    "french": 306,
+    "japanese": 288,
+    "russian": 391,
+    "polish": 243,
+    "industry_entertainment_and_sports_and_media": 425,
+    "industry_writing_and_literature_and_language": 426,
+    "industry_mathematical": 407,
+    "hard_prompts": 427
+   }
+  },
+  "text_factuality": {
+   "rows": 4187,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "korean": 51,
+    "longer_query": 181,
+    "creative_writing": 161,
+    "polish": 70,
+    "english": 191,
+    "spanish": 99,
+    "industry_writing_and_literature_and_language": 176,
+    "industry_business_and_management_and_financial_operations": 166,
+    "hard_prompts": 194,
+    "russian": 148,
+    "japanese": 52,
+    "coding": 175,
+    "industry_entertainment_and_sports_and_media": 171,
+    "non_english": 194,
+    "exclude_ties": 195,
+    "math": 124,
+    "expert": 130,
+    "instruction_following": 181,
+    "industry_medicine_and_healthcare": 128,
+    "industry_legal_and_government": 132,
+    "industry_life_and_physical_and_social_science": 158,
+    "multi_turn": 161,
+    "industry_software_and_it_services": 184,
+    "french": 95,
+    "german": 55,
+    "overall": 196,
+    "chinese": 123,
+    "industry_mathematical": 118,
+    "hard_prompts_english": 178
+   }
+  },
+  "text_style_control": {
+   "rows": 11320,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "spanish": 309,
+    "german": 321,
+    "hard_prompts_english": 425,
+    "instruction_following": 427,
+    "japanese": 288,
+    "chinese": 399,
+    "non_english": 427,
+    "industry_entertainment_and_sports_and_media": 425,
+    "expert": 376,
+    "hard_prompts": 427,
+    "industry_legal_and_government": 398,
+    "industry_mathematical": 407,
+    "english": 427,
+    "industry_life_and_physical_and_social_science": 425,
+    "industry_writing_and_literature_and_language": 426,
+    "industry_software_and_it_services": 427,
+    "coding": 422,
+    "overall": 427,
+    "korean": 289,
+    "creative_writing": 425,
+    "polish": 243,
+    "industry_business_and_management_and_financial_operations": 420,
+    "longer_query": 405,
+    "math": 410,
+    "french": 306,
+    "russian": 391,
+    "multi_turn": 425,
+    "industry_medicine_and_healthcare": 396,
+    "exclude_ties": 427
+   }
+  },
+  "text_to_image": {
+   "rows": 761,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "text_rendering": 88,
+    "cartoon": 88,
+    "russian": 8,
+    "english": 8,
+    "art": 88,
+    "portraits": 88,
+    "chinese": 8,
+    "commercial_design": 88,
+    "agentic": 33,
+    "3d_modeling": 88,
+    "photorealistic": 88,
+    "overall": 88
+   }
+  },
+  "text_to_video": {
+   "rows": 51,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "overall": 51
+   }
+  },
+  "video_edit": {
+   "rows": 12,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "overall": 12
+   }
+  },
+  "vision": {
+   "rows": 1176,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "humor": 103,
+    "overall": 170,
+    "english": 170,
+    "diagram": 126,
+    "creative_writing_vision": 106,
+    "captioning": 33,
+    "ocr": 126,
+    "creative_writing": 34,
+    "homework": 121,
+    "chinese": 136,
+    "entity_recognition": 51
+   }
+  },
+  "vision_style_control": {
+   "rows": 1176,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "chinese": 136,
+    "homework": 121,
+    "creative_writing": 34,
+    "humor": 103,
+    "creative_writing_vision": 106,
+    "entity_recognition": 51,
+    "english": 170,
+    "captioning": 33,
+    "ocr": 126,
+    "overall": 170,
+    "diagram": 126
+   }
+  },
+  "webdev": {
+   "rows": 702,
+   "columns": [
+    "category",
+    "leaderboard_publish_date",
+    "license",
+    "model_name",
+    "organization",
+    "rank",
+    "rating",
+    "rating_lower",
+    "rating_upper",
+    "variance",
+    "vote_count"
+   ],
+   "category_rows": {
+    "webdev-html": 161,
+    "webdev-react": 146,
+    "image_to_webdev": 71,
+    "webdev": 162,
+    "overall": 162
+   }
+  }
+ }
+}

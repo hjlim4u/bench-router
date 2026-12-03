@@ -1,0 +1,447 @@
+[
+ {
+  "rank": 1,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 65.428,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 90,
+  "modelId": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "author": {
+   "_id": "652faff917096ceb6bf53f3f",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6538815d1bdb3c40db94fbfa/xMBly9PUMphrFVMxLX4kq.png",
+   "fullname": "DeepSeek",
+   "name": "deepseek-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "enterprise",
+   "followerCount": 155961,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 763205315794
+ },
+ {
+  "rank": 2,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 65.004,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 37,
+  "modelId": "zai-org/GLM-5.3",
+  "author": {
+   "_id": "62ad27f19096e7f9ecb1853a",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/62dc173789b4cf157d36ebee/i_pxzM2ZDo3Ub-BEgIkE9.png",
+   "fullname": "Z.ai",
+   "name": "zai-org",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 23993,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 753329940480
+ },
+ {
+  "rank": 3,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 62.933,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 87,
+  "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "author": {
+   "_id": "652faff917096ceb6bf53f3f",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6538815d1bdb3c40db94fbfa/xMBly9PUMphrFVMxLX4kq.png",
+   "fullname": "DeepSeek",
+   "name": "deepseek-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "enterprise",
+   "followerCount": 155961,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 763205315794
+ },
+ {
+  "rank": 4,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 61.723,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 20,
+  "modelId": "mistralai/Mistral-Large-4-1T-A52B",
+  "author": {
+   "_id": "64edf4004f42c35eea1b1632",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/634c17653d11eaedd88b314d/9OgyfKstSZtbmsmuG8MbU.png",
+   "fullname": "Mistral",
+   "name": "mistralai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 21473,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false
+ },
+ {
+  "rank": 5,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 61.623,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 17,
+  "modelId": "tencent/Hy4-preview",
+  "author": {
+   "_id": "66543b6e420092799d2f625c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Lp3m-XLpjQGwBItlvn69q.png",
+   "fullname": "Tencent",
+   "name": "tencent",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 14302,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 779960992733
+ },
+ {
+  "rank": 6,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 61.488,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 23,
+  "modelId": "moonshotai/Kimi-K3.1-Pro",
+  "author": {
+   "_id": "6425a114812813f8f4a9b02c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/641c1e77c3983aa9490f8121/X1yT2rsaIbR9cdYGEVu0X.jpeg",
+   "fullname": "Moonshot AI",
+   "name": "moonshotai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 21499,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 2780110363392
+ },
+ {
+  "rank": 7,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 60.587,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 78,
+  "modelId": "zai-org/GLM-5.3-Flash",
+  "author": {
+   "_id": "62ad27f19096e7f9ecb1853a",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/62dc173789b4cf157d36ebee/i_pxzM2ZDo3Ub-BEgIkE9.png",
+   "fullname": "Z.ai",
+   "name": "zai-org",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 23993,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 321323031390
+ },
+ {
+  "rank": 8,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 60.013,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 200,
+  "modelId": "moonshotai/Kimi-K3",
+  "author": {
+   "_id": "6425a114812813f8f4a9b02c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/641c1e77c3983aa9490f8121/X1yT2rsaIbR9cdYGEVu0X.jpeg",
+   "fullname": "Moonshot AI",
+   "name": "moonshotai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 21499,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 2779931837184
+ },
+ {
+  "rank": 9,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 58.9,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 12,
+  "modelId": "stepfun-ai/Step-5-Preview",
+  "author": {
+   "_id": "66e43eae9d477f566f937935",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/644f7e6233ac8f46fa0b9e26/CmF2ocXhkr2UtHXgmwq7-.png",
+   "fullname": "StepFun",
+   "name": "stepfun-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 3432,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 604339504832
+ },
+ {
+  "rank": 10,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 58.826,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 19,
+  "modelId": "MiniMaxAI/MiniMax-M3.1-Flash",
+  "author": {
+   "_id": "6778fc29920093dbc0c24917",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/676e38ad04af5bec20bc9faf/dUd-LsZEX0H_d4qefO_g6.jpeg",
+   "fullname": "MiniMax",
+   "name": "MiniMaxAI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 12818,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 220490854016
+ },
+ {
+  "rank": 11,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 57.116,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 26,
+  "modelId": "deepseek-ai/DeepSeek-V4-Pro-0813",
+  "author": {
+   "_id": "652faff917096ceb6bf53f3f",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6538815d1bdb3c40db94fbfa/xMBly9PUMphrFVMxLX4kq.png",
+   "fullname": "DeepSeek",
+   "name": "deepseek-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "enterprise",
+   "followerCount": 155961,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 1650497936906
+ },
+ {
+  "rank": 12,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 54.338,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 34,
+  "modelId": "MiniMaxAI/MiniMax-M3",
+  "author": {
+   "_id": "6778fc29920093dbc0c24917",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/676e38ad04af5bec20bc9faf/dUd-LsZEX0H_d4qefO_g6.jpeg",
+   "fullname": "MiniMax",
+   "name": "MiniMaxAI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 12818,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 427040140160
+ },
+ {
+  "rank": 13,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 51.827,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "modelId": "reflection/Beam-1.0-501B-A23B",
+  "author": {
+   "_id": "66301bffcb98a88f50243ee7",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/61149f7d265ca9d17ada7408/X2rIRD_H6h-JYtLVvfg6B.jpeg",
+   "fullname": "Reflection",
+   "name": "reflection",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 657,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 501267612352
+ },
+ {
+  "rank": 14,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 49.873,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 25,
+  "modelId": "thinkingmachines/Inkling",
+  "author": {
+   "_id": "680a7a652b58ee7c02483aa3",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/680a76de1b8d08640089fab0/r60-JyW_pv4llgjEyDYj9.png",
+   "fullname": "Thinking Machines Lab",
+   "name": "thinkingmachines",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 4232,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 952377623626
+ },
+ {
+  "rank": 15,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 47.729,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 9,
+  "modelId": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+  "author": {
+   "_id": "60262b67268c201cdc8b7d43",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/65df9200dc3292a8983e5017/Vs5FPVCH-VZBipV3qKTuy.png",
+   "fullname": "NVIDIA",
+   "name": "nvidia",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 77912,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 124453395976
+ },
+ {
+  "rank": 16,
+  "filename": ".eval_results/vals-ai-finance_agent_v2_1.yaml",
+  "value": 44.776,
+  "verified": false,
+  "source": {
+   "url": "https://vals.ai/benchmarks/fabv2-1",
+   "name": "Vals AI Finance Agent v2.1",
+   "isExternal": true
+  },
+  "pullRequest": 13,
+  "modelId": "thinkingmachines/Inkling-Small",
+  "author": {
+   "_id": "680a7a652b58ee7c02483aa3",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/680a76de1b8d08640089fab0/r60-JyW_pv4llgjEyDYj9.png",
+   "fullname": "Thinking Machines Lab",
+   "name": "thinkingmachines",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 4232,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 265956439090
+ }
+]

@@ -1,0 +1,793 @@
+[
+ {
+  "rank": 1,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 82.8,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 46,
+  "modelId": "Qwen/Qwen3.8-2.4T-A95B",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 2446182725504
+ },
+ {
+  "rank": 2,
+  "filename": ".eval_results/Kolibri-1.1.yaml",
+  "value": 82.7,
+  "verified": false,
+  "modelId": "Aleph-Alpha/Kolibri-1.1",
+  "author": {
+   "_id": "6514141bdbb1fb6b049705a5",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/61a3e37dd1525a1faf32c22c/_8GCR9LtIczcSdAVSYd8f.jpeg",
+   "fullname": "Aleph Alpha",
+   "name": "Aleph-Alpha",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 1343,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 75112665344
+ },
+ {
+  "rank": 3,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 81.33,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/allenai/IFBench_test",
+   "name": "IFBench test (300 prompts), official allenai/IFBench run_eval, self-run on 1x NVIDIA H200 (HF Jobs)",
+   "isExternal": true
+  },
+  "modelId": "FINAL-Bench/Darwin-180B-RSI-R3",
+  "author": {
+   "_id": "699976ab4a856643b7429675",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6905bc786cb49b1f11d32728/VZmuKH-liifeL2GCXlwka.jpeg",
+   "fullname": "FINAL_Bench",
+   "name": "FINAL-Bench",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 423,
+   "isUserFollowing": false
+  },
+  "notes": "244/300. Measured on the 4-bit quantization of this model (UD-Q4_K_XL GGUF, FINAL-Bench/POCKET-Darwin-180B-GGUF), not on the full-precision weights, served by llama.cpp, thinking on, temperature 1.0, top_p 0.95, top_k 20 (model card sampling), one sample per prompt. First pass: max_tokens 30000, score 80.0 with 10 responses cut off at the token limit. Only those 10 cut-off prompts were then regenerated with max_tokens 60000 (same model and sampling); 9 completed, 1 was cut off again, and all 300 were rescored: 81.33 (strict 78.0, instruction-level loose 83.4). No prompt that had completed was regenerated. Earlier runs on a DGX Spark with a 12K context: thinking off 45.0; thinking on stopped at 177 prompts at 74.0.",
+  "lower_is_better": false,
+  "num_parameters": 179999981459
+ },
+ {
+  "rank": 4,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 81.3,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 80,
+  "modelId": "Qwen/Qwen3.8-Flash-Next",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 179999981459
+ },
+ {
+  "rank": 5,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 80.61,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/InternScience/Agents-A1",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 33,
+  "modelId": "InternScience/Agents-A1",
+  "author": {
+   "_id": "690af7a885f71496ea396393",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/65f2a4198404ac0e4c0f175f/XIPU4aCPBogXSrj6NrfLk.png",
+   "fullname": "Intern Science",
+   "name": "InternScience",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 824,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 35107181936
+ },
+ {
+  "rank": 6,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 79.8,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/thinkingmachines/Inkling",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 23,
+  "modelId": "thinkingmachines/Inkling",
+  "author": {
+   "_id": "680a7a652b58ee7c02483aa3",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/680a76de1b8d08640089fab0/r60-JyW_pv4llgjEyDYj9.png",
+   "fullname": "Thinking Machines Lab",
+   "name": "thinkingmachines",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 4232,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 952377623626
+ },
+ {
+  "rank": 7,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 79.6,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/reflection/Beam-1.0-501B-A23B",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "modelId": "reflection/Beam-1.0-501B-A23B",
+  "author": {
+   "_id": "66301bffcb98a88f50243ee7",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/61149f7d265ca9d17ada7408/X2rIRD_H6h-JYtLVvfg6B.jpeg",
+   "fullname": "Reflection",
+   "name": "reflection",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 657,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 501267612352
+ },
+ {
+  "rank": 8,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 79.5,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 235,
+  "modelId": "Qwen/Qwen3.8-27B",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 27781427952
+ },
+ {
+  "rank": 9,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 77,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/meta-models/Muse-Glimmer-30B",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 71,
+  "modelId": "meta-models/Muse-Glimmer-30B",
+  "author": {
+   "_id": "6a4fa9d6b2a34f879a85b1ce",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/64c115d1f661ace7c4022432/EbzfQisFJBEcKWDWLyV5O.png",
+   "fullname": "Meta Inc.",
+   "name": "meta-models",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 3210,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 29776626688
+ },
+ {
+  "rank": 10,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 76.5,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 88,
+  "modelId": "Qwen/Qwen3.5-397B-A17B",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 403397928944
+ },
+ {
+  "rank": 11,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 76.5,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/Qwen/Qwen3.5-27B",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 54,
+  "modelId": "Qwen/Qwen3.5-27B",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 27781427952
+ },
+ {
+  "rank": 12,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 76.1,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 28,
+  "modelId": "Qwen/Qwen3.5-122B-A10B",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 125086497008
+ },
+ {
+  "rank": 13,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 75.9,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/skt/A.X-K2",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "modelId": "skt/A.X-K2",
+  "author": {
+   "_id": "608f5b129c5a8f8ddd85c41d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6311a3f4d5a165db5d1d6862/XUPnKE9YqJcgORZoVOXMR.jpeg",
+   "fullname": "SK Telecom",
+   "name": "skt",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 572,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 691690231040
+ },
+ {
+  "rank": 14,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 72,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/MiniMaxAI/MiniMax-M2",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 63,
+  "modelId": "MiniMaxAI/MiniMax-M2",
+  "author": {
+   "_id": "6778fc29920093dbc0c24917",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/676e38ad04af5bec20bc9faf/dUd-LsZEX0H_d4qefO_g6.jpeg",
+   "fullname": "MiniMax",
+   "name": "MiniMaxAI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 12818,
+   "isUserFollowing": false
+  },
+  "notes": "Artificial Analysis methodology.",
+  "lower_is_better": false,
+  "num_parameters": 228689764864
+ },
+ {
+  "rank": 15,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 71.88,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 12,
+  "modelId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+  "author": {
+   "_id": "60262b67268c201cdc8b7d43",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/65df9200dc3292a8983e5017/Vs5FPVCH-VZBipV3qKTuy.png",
+   "fullname": "NVIDIA",
+   "name": "nvidia",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 77912,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 31577937344
+ },
+ {
+  "rank": 16,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 71.5,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 71,
+  "modelId": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+  "author": {
+   "_id": "60262b67268c201cdc8b7d43",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/65df9200dc3292a8983e5017/Vs5FPVCH-VZBipV3qKTuy.png",
+   "fullname": "NVIDIA",
+   "name": "nvidia",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 77912,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 31577937344
+ },
+ {
+  "rank": 17,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 70,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/MiniMaxAI/MiniMax-M2.1",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 39,
+  "modelId": "MiniMaxAI/MiniMax-M2.1",
+  "author": {
+   "_id": "6778fc29920093dbc0c24917",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/676e38ad04af5bec20bc9faf/dUd-LsZEX0H_d4qefO_g6.jpeg",
+   "fullname": "MiniMax",
+   "name": "MiniMaxAI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 12818,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 228689764864
+ },
+ {
+  "rank": 18,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 70,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/MiniMaxAI/MiniMax-M2.5",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 70,
+  "modelId": "MiniMaxAI/MiniMax-M2.5",
+  "author": {
+   "_id": "6778fc29920093dbc0c24917",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/676e38ad04af5bec20bc9faf/dUd-LsZEX0H_d4qefO_g6.jpeg",
+   "fullname": "MiniMax",
+   "name": "MiniMaxAI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 12818,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 228689764864
+ },
+ {
+  "rank": 19,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 67.4,
+  "verified": false,
+  "source": {
+   "url": "https://arxiv.org/abs/2602.10604",
+   "name": "Step 3.5 Flash technical report",
+   "isExternal": true
+  },
+  "pullRequest": 43,
+  "modelId": "stepfun-ai/Step-3.5-Flash",
+  "author": {
+   "_id": "66e43eae9d477f566f937935",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/644f7e6233ac8f46fa0b9e26/CmF2ocXhkr2UtHXgmwq7-.png",
+   "fullname": "StepFun",
+   "name": "stepfun-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 3432,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 199384301376
+ },
+ {
+  "rank": 20,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 67.3,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/LGAI-EXAONE/K-EXAONE-236B-A23B",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "pullRequest": 17,
+  "modelId": "LGAI-EXAONE/K-EXAONE-236B-A23B",
+  "author": {
+   "_id": "66a89bc1d96a5adbccbe85d4",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66a899a72f11aaf66001a8dc/UfdrP3GMo9pNT62BaMnhw.png",
+   "fullname": "LG AI Research",
+   "name": "LGAI-EXAONE",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 1923,
+   "isUserFollowing": false
+  },
+  "notes": "Reasoning mode.",
+  "lower_is_better": false,
+  "num_parameters": 237099669632
+ },
+ {
+  "rank": 21,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 64.7,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/skt/A.X-K1",
+   "name": "Model card",
+   "isExternal": false
+  },
+  "modelId": "skt/A.X-K1",
+  "author": {
+   "_id": "608f5b129c5a8f8ddd85c41d",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6311a3f4d5a165db5d1d6862/XUPnKE9YqJcgORZoVOXMR.jpeg",
+   "fullname": "SK Telecom",
+   "name": "skt",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "followerCount": 572,
+   "isUserFollowing": false
+  },
+  "notes": "Thinking mode.",
+  "lower_is_better": false,
+  "num_parameters": 518983059456
+ },
+ {
+  "rank": 22,
+  "filename": ".eval_results/swiss-ai-ifbench-thinking.yaml",
+  "value": 47,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/swiss-ai/Apertus-v1.5-8B/blob/5b52e7a0b107ec07d9b851430997be99273a2d78/evaluation_reports/ifbench-thinking.json",
+   "name": "Swiss AI evaluation run",
+   "isExternal": false
+  },
+  "modelId": "swiss-ai/Apertus-v1.5-8B",
+  "author": {
+   "_id": "6621203ba73c5d2e77c21ada",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/648211d39c44e3422ca7e4f3/gnfixzw9IqBziR6bzA6u8.png",
+   "fullname": "Swiss AI Initiative",
+   "name": "swiss-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 1603,
+   "isUserFollowing": false
+  },
+  "notes": "thinking enabled (enable_thinking=True); Swiss AI lm-evaluation-harness 0.4.11.dev0; ifbench; prompt_level_loose_acc/none; num_fewshot=0; repeats=1; do_sample=True; temperature=0.6; top_p=0.95; max_tokens=8192; n=300; prompt-level loose accuracy on a 0-100 scale",
+  "lower_is_better": false,
+  "num_parameters": 8903547555
+ },
+ {
+  "rank": 23,
+  "filename": ".eval_results/evaleval-ifbench.yaml",
+  "value": 40,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/52cacd4d10693f213dfdfb4265044247c6d12fd3/flat/objects/5c/24/5c242450-1793-4a5b-b632-658049c773c3.json",
+   "name": "EvalEval",
+   "isExternal": true
+  },
+  "modelId": "swiss-ai/Apertus-v1.5-8B",
+  "author": {
+   "_id": "6621203ba73c5d2e77c21ada",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/648211d39c44e3422ca7e4f3/gnfixzw9IqBziR6bzA6u8.png",
+   "fullname": "Swiss AI Initiative",
+   "name": "swiss-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 1603,
+   "isUserFollowing": false
+  },
+  "notes": "Swiss AI lm-evaluation-harness 0.4.11.dev0; ifbench; prompt_level_loose_acc/none; thinking disabled; num_fewshot=0; repeats=1; temperature=0.0; max_tokens=2048; n=300; prompt-level loose accuracy on a 0-100 scale; full setup and uncertainty in source",
+  "lower_is_better": false,
+  "num_parameters": 8903547555
+ },
+ {
+  "rank": 24,
+  "filename": ".eval_results/swiss-ai-ifbench-thinking.yaml",
+  "value": 36.6666666667,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/swiss-ai/Apertus-v1.5-70B/blob/70f45f06485f95f3b76b3bfe83d6b488bcab5618/evaluation_reports/ifbench-thinking.json",
+   "name": "Swiss AI evaluation run",
+   "isExternal": false
+  },
+  "modelId": "swiss-ai/Apertus-v1.5-70B",
+  "author": {
+   "_id": "6621203ba73c5d2e77c21ada",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/648211d39c44e3422ca7e4f3/gnfixzw9IqBziR6bzA6u8.png",
+   "fullname": "Swiss AI Initiative",
+   "name": "swiss-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 1603,
+   "isUserFollowing": false
+  },
+  "notes": "thinking enabled (enable_thinking=True); Swiss AI lm-evaluation-harness 0.4.11.dev0; ifbench; prompt_level_loose_acc/none; num_fewshot=0; repeats=1; do_sample=True; temperature=0.6; top_p=0.95; max_tokens=8192; n=300; prompt-level loose accuracy on a 0-100 scale",
+  "lower_is_better": false,
+  "num_parameters": 72005819139
+ },
+ {
+  "rank": 25,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 35,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/Axonry/pr81-qwen3.5-0.8b",
+   "name": "Model Card",
+   "isExternal": false
+  },
+  "modelId": "Axonry/pr81-qwen3.5-0.8b",
+  "author": {
+   "_id": "6b05105653529998c0654585",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6b02b529c0fe6e47e3c64862/a3Dal3KXNr8_WyGoZ2zQK.png",
+   "fullname": "Axonry",
+   "name": "Axonry",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 1,
+   "isUserFollowing": false
+  },
+  "notes": "300 held-out prompts, official loose validator on final output, temperature 0. WSP submission 0009554110-0010. Executed model digest fc928358e0f512ccd0aa996092da8566cf7ecbac34247511eb37f11ddc856b92; official digest fc928358e0f512ccd0aa996092da8566cf7ecbac34247511eb37f11ddc856b92; matched=True. Full HF 300-prompt protocol; Artificial Analysis' 294-prompt protocol differs.",
+  "lower_is_better": false,
+  "num_parameters": 873438784
+ },
+ {
+  "rank": 26,
+  "filename": ".eval_results/Aion-1.0-Instruct-2.3B.yaml",
+  "value": 32,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B",
+   "name": "Aion-1.0-Instruct-2.3B model card",
+   "isExternal": false
+  },
+  "pullRequest": 4,
+  "modelId": "microsoft/Aion-1.0-Instruct-2.3B",
+  "author": {
+   "_id": "5e6485f787403103f9f1055e",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/1583646260758-5e64858c87403103f9f1055d.png",
+   "fullname": "Microsoft",
+   "name": "microsoft",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "enterprise",
+   "followerCount": 23418,
+   "isUserFollowing": false
+  },
+  "lower_is_better": false,
+  "num_parameters": 2288831488
+ },
+ {
+  "rank": 27,
+  "filename": ".eval_results/evaleval-ifbench.yaml",
+  "value": 30,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/52cacd4d10693f213dfdfb4265044247c6d12fd3/flat/objects/63/06/6306f218-da55-4c57-80e1-30094cd6e0f4.json",
+   "name": "EvalEval",
+   "isExternal": true
+  },
+  "modelId": "swiss-ai/Apertus-v1.5-70B",
+  "author": {
+   "_id": "6621203ba73c5d2e77c21ada",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/648211d39c44e3422ca7e4f3/gnfixzw9IqBziR6bzA6u8.png",
+   "fullname": "Swiss AI Initiative",
+   "name": "swiss-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 1603,
+   "isUserFollowing": false
+  },
+  "notes": "Swiss AI lm-evaluation-harness 0.4.11.dev0; ifbench; prompt_level_loose_acc/none; thinking disabled; num_fewshot=0; repeats=1; temperature=0.0; max_tokens=2048; n=300; prompt-level loose accuracy on a 0-100 scale; full setup and uncertainty in source",
+  "lower_is_better": false,
+  "num_parameters": 72005819139
+ },
+ {
+  "rank": 28,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 27.333333333333332,
+  "verified": false,
+  "modelId": "Axonry/pr181-qwen3.5-2b",
+  "author": {
+   "_id": "6b05105653529998c0654585",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6b02b529c0fe6e47e3c64862/a3Dal3KXNr8_WyGoZ2zQK.png",
+   "fullname": "Axonry",
+   "name": "Axonry",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 1,
+   "isUserFollowing": false
+  },
+  "notes": "300 held-out prompts, official loose validator, temperature 0. Model uid2b. 300 questions x 1 epochs. Unit: percent.",
+  "lower_is_better": false,
+  "num_parameters": 2274069824
+ },
+ {
+  "rank": 29,
+  "filename": ".eval_results/ifbench.yaml",
+  "value": 24.666666666666668,
+  "verified": false,
+  "modelId": "Axonry/pr171-qwen3.5-0.8b",
+  "author": {
+   "_id": "6b05105653529998c0654585",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6b02b529c0fe6e47e3c64862/a3Dal3KXNr8_WyGoZ2zQK.png",
+   "fullname": "Axonry",
+   "name": "Axonry",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 1,
+   "isUserFollowing": false
+  },
+  "notes": "300 held-out prompts, official loose validator, temperature 0. Model uid127. 300 questions x 1 epochs. Unit: percent.",
+  "lower_is_better": false,
+  "num_parameters": 873438784
+ }
+]

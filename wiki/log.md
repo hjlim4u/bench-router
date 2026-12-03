@@ -33,3 +33,7 @@
 - [2026-11-19T08:29:38Z] WIKI_UPDATE source=wiki/references/google-gemini-4-neon.md pages_created=0 pages_updated=6
 - [2026-11-26T00:33:13Z] WIKI_RESEARCH topic="Google Gemini 4 Lineup, Effort Guidelines, and Benchmark Status (Nov 2026)" rounds=2 sources_fetched=7 pages_created=1 pages_updated=4 backends_used=none
 - [2026-11-26T00:50:51Z] WIKI_RESEARCH topic="Anthropic and OpenAI Unreflected Models, Effort Guides, and Benchmarks (Nov 2026)" rounds=2 sources_fetched=10 pages_created=2 pages_updated=6 backends_used=none
+- [2026-12-02T15:47:20Z] WIKI_RESEARCH topic="benchmark wiki coverage audit (Dec 2026)" rounds=2 sources_fetched=8 pages_created=19 pages_updated=4 backends_used=none
+- [2026-12-03T01:20:25Z] WIKI_RESEARCH topic="Authoritative grounds for bench-router self-designed routing rules" rounds=2 sources_fetched=24 pages_created=16 backends_used=none memory_operation_id=research-design-rules-2026-12-03 memory_request_sha256=8887fa2225cb2c44b202af4e60fe0942b7d5b97f1385a255148abcef87d1878c
+- [2026-12-03T01:20:25Z] WIKI_RESEARCH topic="Task-to-benchmark evidence mapping (open research)" rounds=3 sources_fetched=41 pages_created=17 backends_used=none memory_operation_id=research-task-evidence-mapping-2026-12-03 memory_request_sha256=c6e18e3e646bff2f600e91fa62bd2ff9dce1ae70b6c0bcb593aa6872d614a0a3
+- [2026-12-03T01:38:28Z] QUERY query="plan improvements to the self-designed task-to-benchmark mapping from the filed research" result_pages=2 mode=normal escalated=false candidates_seen=8 candidates_used=2 dropped=6
