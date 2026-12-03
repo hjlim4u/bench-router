@@ -30,4 +30,9 @@ Reading:
 - The decider used an indirect grade once in 47 answers (odd half) and never in the even half. The ordinal middle of the scale remains mostly unused.
 - Jev `jev-1.13.0`; 21,543 input and 6,246 output tokens for the 15 calls.
 
+Caveat found during wiki todo t9:
+- The draft labels predate `arena:agent_capability/code`, which became active in #34. They score it 0 on `h_hard1`, `h_arith` and `h_long`, where the decider graded it `direct`.
+- Scored as gain 2, the odd half gives precision 0.825 → 0.800 and recall 0.892 → 0.973 for policy 8 → grade_or_basis.
+- The precision cost is then 0.025, just past the 0.02 criterion. Whether the rule stays is to be decided on the human labels collected for t9.
+
 Implemented in `bench_router/decision.py` (`relevance_records`, `answered_grade`), test `test_p0` v167. Human labels (synthesis step 2) and a different decider model were not tried.
