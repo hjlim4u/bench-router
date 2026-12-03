@@ -355,7 +355,7 @@ def evaluations(t, analysis, fits, cfg, snap, snap_warnings, index, now):
     # No category backfill: every unit must pass the task's reviewed facet index.
     table = evidence.build(tagged, cfg, snap, snap_warnings, index, now, max_units=None, profile_ids=ids, infer_rules=False)
     units, observations, missing, comparisons, scopes = {}, {pid: {} for pid in sorted(ids)}, {pid: {} for pid in sorted(ids)}, {}, {}
-    prefiltered, auxiliary = {}, []
+    comparison_details, prefiltered, auxiliary = {}, {}, []
     always = {f"{axis}:{value}" for axis, values in (index or {}).get("facets", {}).items()
               for value, f in values.items() if f["detect"] == "rule:always"}
     for unit in table["units"]:
@@ -378,17 +378,39 @@ def evaluations(t, analysis, fits, cfg, snap, snap_warnings, index, now):
         elif unit["status"] != "current":
             prefiltered[uid] = "benchmark_not_current"
         elif enough(exact_rows):
-            comparisons[uid] = _winners(exact_rows, unit.get("meaningful_gap", 0))
+            compared = exact_rows
             scopes[uid] = "exact_profile"
-            units[uid]["comparison_profiles"] = sorted(exact_rows)
         elif enough(proxy_rows):
-            comparisons[uid] = _winners(proxy_rows, unit.get("meaningful_gap", 0))
+            compared = proxy_rows
             scopes[uid] = "model_proxy"
-            units[uid]["comparison_profiles"] = sorted(proxy_rows)
         else:
             prefiltered[uid] = "no_comparable_observations"
+        if uid in prefiltered:
+            continue
+
+        gap_defined = "meaningful_gap" in unit
+        gap = unit.get("meaningful_gap")
+        comparisons[uid] = winners = _winners(compared, gap if gap_defined else 0)
+        units[uid]["comparison_profiles"] = sorted(compared)
+
+        if len(compared) < 2:
+            status, reason = "single_observation", "Only one candidate was observed."
+        elif len(winners) > 1:
+            status = "insufficient_evidence"
+            reason = (f"{len(winners)} candidates fall within the meaningful gap of {gap} from the best score."
+                      if gap_defined else f"{len(winners)} candidates share the best observed score.")
+        else:
+            status = "separated"
+            reason = (f"One candidate leads by more than the meaningful gap of {gap}."
+                      if gap_defined else "One candidate has the best observed score.")
+        reasons = [reason]
+        if not gap_defined:
+            reasons.append("No meaningful gap threshold is defined for this unit.")
+        comparison_details[uid] = {"status": status, "gap_defined": gap_defined,
+                                   "meaningful_gap": gap, "reasons": reasons}
     return {"units": units, "observations": observations, "missing": missing, "fits": fits,
-            "comparisons": comparisons, "comparison_scopes": scopes, "prefiltered_units": prefiltered,
+            "comparisons": comparisons, "comparison_details": comparison_details,
+            "comparison_scopes": scopes, "prefiltered_units": prefiltered,
             "auxiliary_units": auxiliary, "omitted_units": table["omitted_units"], "warnings": table["warnings"]}
 
 
@@ -657,7 +679,8 @@ def route(t, cfg, mapping, snap, snap_warnings, now, availability=None, context=
         fits = {pid: {"status": "user_specified", "rule": "profile_filter", "guided": None,
                       "guidance": guide["models"].get(model_id, {}), "diagnostics": []}}
         evaluation = {"units": {}, "observations": {}, "missing": {}, "fits": fits, "comparisons": {},
-                      "comparison_scopes": {}, "prefiltered_units": {}, "auxiliary_units": [], "omitted_units": 0,
+                      "comparison_details": {}, "comparison_scopes": {}, "prefiltered_units": {},
+                      "auxiliary_units": [], "omitted_units": 0,
                       "warnings": [], "relevance": {}, "analysis": None}
         d = deepcopy({"inputs": base["decision_inputs"], "task": semantic_task, "stages": [], "evaluation": evaluation,
                       "uncertainty": [], "provider": USER[0], "model": USER[1]})
@@ -775,7 +798,8 @@ def evaluate(t, cfg, mapping, snap, snap_warnings, now, availability=None, conte
     return {"schema_version": ASSESSMENT_VERSION, "status": result["status"],
         "task_id": t["task_id"], "round": t["round"], "assessment_digest": assessment_digest(d) if d else None,
         "inputs": d["inputs"] if d else result.get("decision_inputs"), "candidates": candidates,
-        "evidence": {**{k: ev.get(k, {}) for k in ("units", "comparisons", "comparison_scopes", "relevance", "prefiltered_units")},
+        "evidence": {**{k: ev.get(k, {}) for k in ("units", "comparisons", "comparison_details",
+                                                  "comparison_scopes", "relevance", "prefiltered_units")},
                      "omitted_units": ev.get("omitted_units", 0),
                      "auxiliary_units": ev.get("auxiliary_units", []),
                      "warnings": ev.get("warnings", [])},

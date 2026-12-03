@@ -2023,5 +2023,80 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertEqual(self.route(index=idx, snap=snap, selection=forged)["status"], "stale_assessment")
 
 
+    def test_v154_gap_boundary_reports_insufficient_evidence(self):
+        uid = "u/coding"
+        idx = self.indexed()
+        idx["units"][uid]["meaningful_gap"] = 0.3
+        snap = self.exact({"light": {uid: 0.6}, "strong": {uid: 0.9}})
+        kw = {"index": idx, "snap": snap}
+        response = guided_responses(self.route(**kw), lambda x: self.route(response=x, **kw), "__tie__")
+        assessment = self.d.evaluate(self.task, self.cfg, MAPPING, snap, [], NOW, host="codex", env={},
+                                     index=idx, response=response)
+        ev = assessment["evidence"]
+        self.assertEqual(ev["comparisons"][uid], ["light", "strong"])
+        self.assertEqual(ev["comparison_details"][uid], {
+            "status": "insufficient_evidence", "gap_defined": True, "meaningful_gap": 0.3,
+            "reasons": ["2 candidates fall within the meaningful gap of 0.3 from the best score."],
+        })
+        self.assertEqual(ev["comparison_details"], assessment["decision"]["evaluation"]["comparison_details"])
+        self.assertEqual(assessment["recommendation"]["status"], "abstained")
+        selection = self.d.bind(assessment, "light", {"id": "upstream", "version": "1"}, "reviewed")
+        selection["decision"]["evaluation"]["comparison_details"][uid]["status"] = "separated"
+        with self.assertRaisesRegex(r.InputError, "decision digest mismatch"):
+            self.d.validate_selection(selection)
+        selection["assessment_digest"] = self.d.assessment_digest(selection["decision"])
+        self.assertEqual(self.route(selection=selection, **kw)["status"], "stale_assessment")
+
+    def test_v155_lower_is_better_gap_is_respected(self):
+        inside, outside = "u/inside", "u/outside"
+        idx = self.indexed((inside, outside))
+        for unit in idx["units"].values():
+            unit["meaningful_gap"] = 0.25
+        snap = self.exact({"light": {inside: 0.25, outside: 0.25}, "strong": {inside: 0.5, outside: 0.75}})
+        for profile in snap["profiles"].values():
+            for row in profile["evidence"].values():
+                row["conditions"]["direction"] = "lower"
+        snap["snapshot_id"] = r.snapshot_hash(snap)
+        ev = self.finish("__tie__", snap=snap, index=idx)["decision"]["evaluation"]
+        self.assertEqual(ev["comparisons"], {inside: ["light", "strong"], outside: ["light"]})
+        self.assertEqual(ev["comparison_details"][inside]["status"], "insufficient_evidence")
+        self.assertEqual(ev["comparison_details"][outside]["status"], "separated")
+
+    def test_v156_missing_gap_is_not_defined_zero(self):
+        equal, near, zero = "u/equal", "u/near", "u/zero"
+        idx = self.indexed((equal, near, zero))
+        idx["units"][zero]["meaningful_gap"] = 0
+        snap = self.exact({"light": {equal: 0.5, near: 0.5, zero: 0.5},
+                           "strong": {equal: 0.5, near: 0.5 - r.EPS / 2, zero: 0.5 - r.EPS / 2}})
+        ev = self.finish("__tie__", snap=snap, index=idx)["decision"]["evaluation"]
+        # A missing gap groups like the former implicit zero (float tolerance); only the details differ.
+        self.assertEqual(ev["comparisons"], dict.fromkeys((equal, near, zero), ["light", "strong"]))
+        equal_details = ev["comparison_details"][equal]
+        self.assertEqual(equal_details["status"], "insufficient_evidence")
+        self.assertFalse(equal_details["gap_defined"])
+        self.assertIsNone(equal_details["meaningful_gap"])
+        self.assertIn("No meaningful gap threshold is defined for this unit.", equal_details["reasons"])
+        self.assertFalse(ev["comparison_details"][near]["gap_defined"])
+        self.assertTrue(ev["comparison_details"][zero]["gap_defined"])
+        self.assertEqual(ev["comparison_details"][zero]["meaningful_gap"], 0)
+
+    def test_v157_single_observation_is_not_a_pairwise_result(self):
+        uid = "u/coding"
+        self.cfg = config(self.ps[:1])
+        idx = self.indexed()
+        idx["units"][uid]["meaningful_gap"] = 0.3
+        snap = self.exact({"light": {uid: 0.9}})
+        packet = self.route(index=idx, snap=snap, response=guided_reply(self.fit_packet(index=idx, snap=snap), "light"))
+        response = guided_reply(packet, "light", **{f"relevance:{uid}": "direct"})
+        out = self.route(index=idx, snap=snap, response=response)
+        self.assertEqual(out["selected"]["profile"], "light")
+        ev = out["selection"]["decision"]["evaluation"]
+        self.assertEqual(ev["comparisons"][uid], ["light"])
+        self.assertEqual(ev["comparison_details"][uid], {
+            "status": "single_observation", "gap_defined": True, "meaningful_gap": 0.3,
+            "reasons": ["Only one candidate was observed."],
+        })
+
+
 if __name__ == "__main__":
     unittest.main()
