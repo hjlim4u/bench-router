@@ -24,6 +24,27 @@ SCRIPTS = {"hangul": ((0xAC00, 0xD7A3), 0.2), "kana": ((0x3040, 0x30FF), 0.05), 
            "han": ((0x4E00, 0x9FFF), 0.2)}
 
 
+def _validate_task_parents(facets, where="wiki index"):
+    for axis, values in facets.items():
+        for value, f in values.items():
+            if "parent" not in f:
+                continue
+            if axis != "task":
+                raise r.InputError(f"{where} facet {axis}:{value}: parent is only allowed on task facets")
+            r._str(f["parent"], f"{where} facet {axis}:{value}.parent")
+    task_facets = facets.get("task", {})
+    for value, f in task_facets.items():
+        if "parent" not in f:
+            continue
+        parent = f["parent"]
+        if parent == value:
+            raise r.InputError(f"{where} facet task:{value}: parent cannot reference itself")
+        if parent not in task_facets:
+            raise r.InputError(f"{where} facet task:{value}: unknown parent task:{parent}")
+        if "parent" in task_facets[parent]:
+            raise r.InputError(f"{where} facet task:{value}: parent task:{parent} cannot itself have a parent")
+
+
 def _validate_index(idx):
     if not isinstance(idx, dict) or idx.get("schema_version") != INDEX_SCHEMA_VERSION:
         raise r.InputError("wiki index: unsupported schema")
@@ -39,6 +60,7 @@ def _validate_index(idx):
                 raise r.InputError(f"wiki index facet {axis}:{value}: object required")
             for key in ("desc", "detect", "evidence"):
                 r._str(f.get(key), f"wiki index facet {axis}:{value}.{key}")
+    _validate_task_parents(idx["facets"])
     expected = {}
     for uid, u in idx["units"].items():
         if not isinstance(u, dict) or not isinstance(u.get("facets"), dict):

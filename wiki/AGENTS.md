@@ -27,7 +27,9 @@ Allowed axes: `task`, `lang`, `domain`, `difficulty`, `shape`, `agent_signal`.
 
 Each page body has one ```toml block in a `## Index` section. It lives in the body, not the frontmatter, because the repository uses only the standard library (`tomllib`) and the frontmatter follows the obsidian-wiki conventions unchanged.
 
-`[[facet]]`: `id`, `desc`, `detect` (`rule:<rule>` = decided by the router deterministically, `self` = tagged by the Orchestrator in the task JSON `facets`), `evidence` (`official` | `dataset` | `name_only`), optional `arena_rule` (LMArena's original tagging rule).
+`[[facet]]`: `id`, `desc`, `detect` (`rule:<rule>` = decided by the router deterministically, `self` = tagged by the Orchestrator in the task JSON `facets`), `evidence` (`official` | `dataset` | `name_only`), optional `arena_rule` (LMArena's original tagging rule), optional `parent` (`task` axis only).
+
+- `parent`: optional `id` of another `task` facet defined on `concepts/facets/task.md`. Only one level is allowed (no self-reference, unknown values, chains, or cycles), and `parent` is not allowed on other axes. The parent mapping is a project judgment, separate from the facet definition's `evidence` grade.
 
 `[[unit]]`: `id`, `desc`, `metric` (`elo` | `ips` | `pass_pct` | `index`), `status` (`current` | `saturated` | `contaminated`), `adoption`, `facets` (`{axis = [values, ...]}`), optional `reason` (why this adoption), `evidence`, `meaningful_gap`, `trust_grade`.
 
