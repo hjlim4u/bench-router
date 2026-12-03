@@ -39,3 +39,4 @@
 - [2026-12-03T01:38:28Z] QUERY query="plan improvements to the self-designed task-to-benchmark mapping from the filed research" result_pages=2 mode=normal escalated=false candidates_seen=8 candidates_used=2 dropped=6
 - [2026-12-03T09:49:58Z] WIKI_UPDATE page=entities/benchmarks/lmarena-agent.md note="t7: Coding Index active as coding evidence; 11 Arena index units archived (duplicates/slices); 18 HF draft pages checked against captures, no errors"
 - [2026-12-03T12:23:00Z] WIKI_UPDATE page="synthesis/Research: Task-to-Benchmark Evidence Mapping.md" note="t8: policy 8 adopted; ru tagging fixed; holdout calibration keeps not_applicable answers with a requirement basis as one_step_indirect"
+- [2026-12-03T13:54:42Z] WIKI_UPDATE topic="t9 holdout label check" result="second Claude label pass in place of human labels; weighted kappa 0.54 vs draft; requirement-basis rule kept"

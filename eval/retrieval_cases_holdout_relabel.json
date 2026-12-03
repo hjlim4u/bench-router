@@ -1,0 +1,157 @@
+{
+ "_note": "Second label pass for wiki todo t9 (2026-12-03). Claude labelled the 92 gradable holdout pairs again, at the user's request in place of human labels, from the task summary, prompt and unit description only, and fixed the labels before comparing them with the draft labels or the decider answers. Same scale as retrieval_cases.json: 2 measures the task type itself, 1 reference (language, industry, overall, difficulty), 0 unrelated. Rules applied: a slice defined by two attributes needs both (English Hard Prompts on an easy English task is 0; English image questions on a Japanese prompt is 0); Hard Prompts is 1 only when the task needs expert multi-step reasoning, design or diagnosis; an arena with no task slices (search, document) is 2. Not a human review: both passes are by Claude.",
+ "units": {
+  "h_if1": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 0,
+   "arena:text_style_control/instruction_following": 2
+  },
+  "h_if2": {
+   "arena:text_style_control/instruction_following": 2,
+   "arena:text_style_control/korean": 1
+  },
+  "h_if3": {
+   "arena:text_style_control/german": 1,
+   "arena:text_style_control/instruction_following": 2
+  },
+  "h_hard1": {
+   "arena:agent_capability/code": 2,
+   "arena:text_style_control/coding": 2,
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts": 1,
+   "arena:text_style_control/hard_prompts_english": 1
+  },
+  "h_hard2": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts": 1,
+   "arena:text_style_control/hard_prompts_english": 1,
+   "arena:text_style_control/industry_mathematical": 1,
+   "arena:text_style_control/math": 2
+  },
+  "h_swit1": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 1,
+   "arena:text_style_control/industry_software_and_it_services": 1
+  },
+  "h_swit2": {
+   "arena:text_style_control/industry_software_and_it_services": 1,
+   "arena:text_style_control/korean": 1
+  },
+  "h_arith": {
+   "arena:agent_capability/code": 2,
+   "arena:text_style_control/coding": 2,
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 0
+  },
+  "h_alt": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 0,
+   "arena:vision_style_control/english": 1,
+   "arena:vision_style_control/overall": 1
+  },
+  "h_ocr": {
+   "arena:text_style_control/japanese": 1,
+   "arena:vision_style_control/english": 0,
+   "arena:vision_style_control/ocr": 2,
+   "arena:vision_style_control/overall": 1
+  },
+  "h_fr": {
+   "arena:text_style_control/french": 1,
+   "arena:text_style_control/industry_writing_and_literature_and_language": 1
+  },
+  "h_es": {
+   "arena:text_style_control/spanish": 1
+  },
+  "h_zh": {
+   "arena:text_style_control/chinese": 1,
+   "arena:text_style_control/industry_life_and_physical_and_social_science": 1
+  },
+  "h_pl": {
+   "arena:text_style_control/polish": 1,
+   "mg:terminal-bench-4-0/max": 1,
+   "terminal_exact": 1,
+   "terminal_proxy": 1
+  },
+  "h_ru": {
+   "arena:text_style_control/coding": 2,
+   "arena:text_style_control/russian": 1,
+   "mg:deepswe/default": 2
+  },
+  "h_term": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 1,
+   "mg:terminal-bench-4-0/max": 2,
+   "terminal_exact": 2,
+   "terminal_proxy": 2
+  },
+  "h_data": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 0,
+   "mg:aa-analyst-agent/default": 2
+  },
+  "h_react": {
+   "arena:text_style_control/korean": 1,
+   "arena:webdev/overall": 1,
+   "arena:webdev/webdev-react": 2
+  },
+  "h_html": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 0,
+   "arena:webdev/overall": 1,
+   "arena:webdev/webdev-html": 2
+  },
+  "h_search": {
+   "arena:search_factuality/overall": 2,
+   "arena:search_style_control/overall": 2,
+   "arena:text_style_control/korean": 1
+  },
+  "h_sci": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 1,
+   "arena:text_style_control/industry_life_and_physical_and_social_science": 1,
+   "mg:hle/no_tools": 1
+  },
+  "h_med": {
+   "arena:text_style_control/industry_medicine_and_healthcare": 1,
+   "arena:text_style_control/korean": 1
+  },
+  "h_legal": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 1,
+   "arena:text_style_control/industry_legal_and_government": 1
+  },
+  "h_cw": {
+   "arena:text_style_control/creative_writing": 2,
+   "arena:text_style_control/japanese": 1
+  },
+  "h_vd": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 0,
+   "arena:vision_style_control/diagram": 2,
+   "arena:vision_style_control/english": 1,
+   "arena:vision_style_control/overall": 1
+  },
+  "h_mt": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 0
+  },
+  "h_cu": {
+   "arena:text_style_control/korean": 1
+  },
+  "h_long": {
+   "arena:agent_capability/code": 2,
+   "arena:text_style_control/coding": 2,
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 1,
+   "mg:deepswe/default": 2
+  },
+  "h_doc": {
+   "arena:document_style_control/overall": 2,
+   "arena:text_style_control/korean": 1
+  },
+  "h_none": {
+   "arena:text_style_control/english": 1,
+   "arena:text_style_control/hard_prompts_english": 0
+  }
+ }
+}

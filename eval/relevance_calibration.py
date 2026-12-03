@@ -12,6 +12,7 @@ and its precision is not lower by more than 0.02. Gold labels are an unreviewed 
 Usage:
   python3 eval/relevance_calibration.py run    # one decider call per odd case without a saved response
   python3 eval/relevance_calibration.py score
+  python3 eval/relevance_calibration.py relabel  # agreement with the second label pass, and scores on it
 """
 import argparse
 import json
@@ -25,6 +26,7 @@ from relevance import decision, provider, r, retrieval  # noqa: E402
 
 OUT = HERE / "results" / "relevance-policy8-calibration"
 EVEN = HERE / "results" / "relevance-policy8"
+RELABEL = HERE / "retrieval_cases_holdout_relabel.json"  # second label pass (wiki todo t9)
 # Keep a unit when ... (grade, basis); a basis that does not start with "__" names a matched requirement.
 RULES = {
     "keep_all": lambda grade, basis: True,
@@ -114,8 +116,8 @@ def score_rows(rows):
     return {"pairs": len(rows), "rules": result}
 
 
-def score():
-    gold = {c["id"]: c["units"] for c in all_cases()}
+def score(gold=None, name="scores.json", **extra):
+    gold = {c["id"]: c["units"] for c in all_cases()} if gold is None else gold
     even_p = json.loads((EVEN / "packets.json").read_text("utf-8"))["cases"]
     even_r = json.loads((EVEN / "responses.json").read_text("utf-8"))["responses"]
     even = pairs([{"id": c["id"], "request": c["requests"]["8"]["request"]} for c in even_p],
@@ -131,21 +133,58 @@ def score():
     usage = {k: sum(v["usage"].get(k, 0) for v in odd_r.values()) for k in ("input_tokens", "output_tokens")}
     scores = {"disclaimer": rel.DISCLAIMER, "model": sorted({v["model"] for v in odd_r.values()}),
               "skipped_no_gradable_units": odd_meta["skipped_no_gradable_units"], "calls": len(odd_r), "usage": usage,
-              "even_dev": score_rows(even), "odd_validation": odd_s, "adopt_grade_or_basis": adopt}
-    rel._write_json(OUT / "scores.json", scores)
+              "even_dev": score_rows(even), "odd_validation": odd_s, "adopt_grade_or_basis": adopt, **extra}
+    rel._write_json(OUT / name, scores)
+    return scores
+
+
+def weighted_kappa(a, b, k=3):
+    """Linear-weighted Cohen's kappa for two equally long lists of ordinal labels 0..k-1."""
+    n = len(a)
+    observed = sum(abs(x - y) for x, y in zip(a, b)) / n
+    expected = sum(abs(i - j) * a.count(i) * b.count(j) for i in range(k) for j in range(k)) / n ** 2
+    return round(1 - observed / expected, 3) if expected else None
+
+
+def relabel():
+    """Agreement of the second label pass with the draft labels, then the same scores on the second pass."""
+    doc = json.loads(RELABEL.read_text("utf-8"))
+    cases = all_cases()
+    draft = {c["id"]: c["units"] for c in cases}
+    known = {u for c in cases for u in c["units"]}  # a unit the draft never lists was added after it, not judged 0
+    both = [(cid, uid, draft[cid].get(uid, 0), g) for cid, units in doc["units"].items() for uid, g in units.items()]
+
+    def agree(rows):
+        d, s = [x[2] for x in rows], [x[3] for x in rows]
+        return {"pairs": len(rows), "exact": round(sum(x == y for x, y in zip(d, s)) / len(rows), 3),
+                "weighted_kappa": weighted_kappa(d, s),
+                "relevant_or_not_kappa": weighted_kappa([min(x, 1) for x in d], [min(x, 1) for x in s], 2),
+                "draft_rows_by_second_columns": [[sum((x, y) == (i, j) for x, y in zip(d, s)) for j in range(3)]
+                                                 for i in range(3)]}
+
+    agreement = {**agree(both), "units_added_after_draft": sorted({x[1] for x in both} - known),
+                 "units_in_draft_only": agree([x for x in both if x[1] in known]),
+                 "disagreements": [f"{cid} {uid}: draft {x}, second {y}" for cid, uid, x, y in both if x != y]}
+    mixed = score({cid: {uid: draft[cid].get(uid, 0) if uid in known else g for uid, g in units.items()}
+                   for cid, units in doc["units"].items()}, "scores-relabel.json")
+    scores = score(doc["units"], "scores-relabel.json", disclaimer=doc["_note"], agreement=agreement,
+                   draft_with_second_pass_for_added_units={k: mixed[k] for k in (
+                       "even_dev", "odd_validation", "adopt_grade_or_basis")})
+    if scores["even_dev"]["pairs"] + scores["odd_validation"]["pairs"] != len(both):
+        raise r.InputError("the second label pass does not cover the scored pairs")
     return scores
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["run", "score"])
+    ap.add_argument("cmd", choices=["run", "score", "relabel"])
     args = ap.parse_args(argv)
     try:
         if args.cmd == "run":
             called, n, skipped = run()
             print(f"ok: {called} calls, {n} odd cases with gradable units, skipped (none to grade): {skipped}")
         else:
-            print(json.dumps(score(), indent=1))
+            print(json.dumps(relabel() if args.cmd == "relabel" else score(), indent=1))
         return 0
     except r.InputError as exc:
         print(f"error: {exc}", file=sys.stderr)
