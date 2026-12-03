@@ -467,18 +467,24 @@ def relevance_records(request, answers, evaluation):
         unit = evaluation["units"][uid]
         fallback = unit.get("fallback")
         downgraded = fallback and grade == "direct"
-        if downgraded:
+        # A matched requirement as basis contradicts not_applicable; keep the unit, labelled (holdout calibration, wiki todo t8).
+        conflict = grade == "not_applicable" and basis not in RELEVANCE_BASES
+        if downgraded or conflict:
             grade = "one_step_indirect"
         reason = RELEVANCE_BASES.get(
             basis, f"The unit was graded {grade.replace('_', ' ')} for the selected task requirement.")
         if downgraded:
             reason = "The unit measures a parent task value, one level above the requested task value. " + reason
+        if conflict:
+            reason = ("The decider named this task requirement as the basis but answered not applicable; "
+                      "recorded as one step indirect. ") + reason
         records[uid] = {"grade": grade, "basis": basis,
             "reason": reason, "task_requirement": request["state"]["requirement_definitions"].get(basis),
             "matched_facets": unit["matched_facets"],
             "comparison_scope": evaluation["comparison_scopes"][uid],
             "source_page": unit["page"], "request_digest": digest,
-            **({"fallback": fallback} if fallback else {})}
+            **({"fallback": fallback} if fallback else {}),
+            **({"answered_grade": "not_applicable"} if conflict else {})}
     return records
 
 

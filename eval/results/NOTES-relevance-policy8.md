@@ -24,3 +24,5 @@ Reading:
 - Policy 8 used 41,292 input and 15,722 output tokens against 24,672 and 11,186 for policy 7, mainly because of the longer option descriptions.
 
 No threshold or wording was tuned on these results, and no further run was made.
+
+Correction (2026-12-03): 75 of the 120 pairs were agent-signal units, which production never sends to the decider. See `NOTES-relevance-calibration.md` for the 45 task-specific pairs and a validated follow-up.
