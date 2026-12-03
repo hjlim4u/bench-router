@@ -487,10 +487,13 @@ class P2(unittest.TestCase):
     def test_v99_discovery_uses_native_models_without_usage_queries(self):
         def runner(cmd, **kw):
             self.assertEqual(cmd, ["agy", "models"])
-            return SimpleNamespace(returncode=0, stdout="gemini-4-argon-high\tGemini 4 Argon (High)\n", stderr="")
+            return SimpleNamespace(returncode=0, stdout="gemini-4-argon-high\tGemini 4 Argon (High)\n"
+                                   "gemini-3-5-flash-lite-minimal\tGemini 3.5 Flash Lite (Minimal)\n"
+                                   "gemini-4-ultra\tGemini 4 Ultra\n", stderr="")
         profiles = hd.discover_profiles(which=lambda name: None if name == "claude" else "/usr/bin/tool", runner=runner,
                                         codex_cache=Path(self.tmp.name) / "missing.json", claude_models=[])
-        self.assertEqual([p["id"] for p in profiles], ["agy-gemini-4-argon-high"])
+        # minimal is a Gemini level; an Ultra product name is not split into a model and an effort
+        self.assertEqual([p["id"] for p in profiles], ["agy-gemini-3-5-flash-lite-minimal", "agy-gemini-4-argon-high"])
         self.assertEqual(r.load_profiles(self._write_profiles(profiles))["profile"], profiles)
 
     def test_v108_discovers_unused_models_from_codex_cache_and_claude_guidance(self):

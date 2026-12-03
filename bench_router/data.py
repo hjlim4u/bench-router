@@ -20,7 +20,7 @@ from pathlib import Path
 from . import locking
 from . import routing as r
 
-ADAPTER_VERSION = "8"  # 8: discover Terminal-Bench leaderboard versions
+ADAPTER_VERSION = "9"  # 8: discover Terminal-Bench leaderboard versions; 9: 'minimal' parsed as an effort
 DB_SCHEMA_VERSION = 2
 HTTP_TIMEOUT_S = 30
 HTTP_MAX_BYTES = 20 * 1024 * 1024
@@ -245,7 +245,8 @@ def _arena_rows(get_json, revision, files, subset):
     return rows
 
 
-ARENA_EFFORT = re.compile(rf"(?i)[(\- ,]({'|'.join(r.EFFORT_ORDER)})(?=[,)]|$)")
+# 'ultra' is left out: in source names it is a product tier ('Nemotron 3 Ultra', 'gemini-1-0-ultra'), not an effort
+ARENA_EFFORT = re.compile(rf"(?i)[(\- ,]({'|'.join(e for e in r.EFFORT_ORDER if e != 'ultra')})(?=[,)]|$)")
 
 
 def effort_from_name(name):

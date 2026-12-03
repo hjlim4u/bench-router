@@ -622,7 +622,7 @@ class P1Sources(unittest.TestCase):
                  "claude-opus-5.5-medium": "medium", "Gemini 3 Pro": None, "gpt-oss-120b": None}
         self.assertEqual({n: d.effort_from_name(n) for n in names}, names)
         aa = {"claude-opus-5-5-high": "high", "gpt-6-1-sol-xhigh": "xhigh", "gpt-6-sol-non-reasoning": None, "gemini-4-argon": None,
-              "gemini-3-5-flash-minimal": "minimal", "gpt-6-2-sol-ultra": "ultra"}  # same vocabulary model_key strips
+              "gemini-3-5-flash-minimal": "minimal", "gemini-1-0-ultra": None, "Nemotron 3 Ultra": None}  # Ultra names a product
         self.assertEqual({n: d.effort_from_name(n) for n in aa}, aa)  # AA slugs carry the effort as a suffix too
         rows = [{"model_name": n, "rating": 1000 + i, "rank": i, "leaderboard_publish_date": "2026-10-08"}
                 for i, n in enumerate(names)]
