@@ -149,27 +149,16 @@ def weighted_kappa(a, b, k=3):
 def relabel():
     """Agreement of the second label pass with the draft labels, then the same scores on the second pass."""
     doc = json.loads(RELABEL.read_text("utf-8"))
-    cases = all_cases()
-    draft = {c["id"]: c["units"] for c in cases}
-    known = {u for c in cases for u in c["units"]}  # a unit the draft never lists was added after it, not judged 0
+    draft = {c["id"]: c["units"] for c in all_cases()}
     both = [(cid, uid, draft[cid].get(uid, 0), g) for cid, units in doc["units"].items() for uid, g in units.items()]
-
-    def agree(rows):
-        d, s = [x[2] for x in rows], [x[3] for x in rows]
-        return {"pairs": len(rows), "exact": round(sum(x == y for x, y in zip(d, s)) / len(rows), 3),
-                "weighted_kappa": weighted_kappa(d, s),
-                "relevant_or_not_kappa": weighted_kappa([min(x, 1) for x in d], [min(x, 1) for x in s], 2),
-                "draft_rows_by_second_columns": [[sum((x, y) == (i, j) for x, y in zip(d, s)) for j in range(3)]
-                                                 for i in range(3)]}
-
-    agreement = {**agree(both), "units_added_after_draft": sorted({x[1] for x in both} - known),
-                 "units_in_draft_only": agree([x for x in both if x[1] in known]),
+    d, s = [x[2] for x in both], [x[3] for x in both]
+    agreement = {"pairs": len(both), "exact": round(sum(x == y for x, y in zip(d, s)) / len(both), 3),
+                 "weighted_kappa": weighted_kappa(d, s),
+                 "relevant_or_not_kappa": weighted_kappa([min(x, 1) for x in d], [min(x, 1) for x in s], 2),
+                 "draft_rows_by_second_columns": [[sum((x, y) == (i, j) for x, y in zip(d, s)) for j in range(3)]
+                                                  for i in range(3)],
                  "disagreements": [f"{cid} {uid}: draft {x}, second {y}" for cid, uid, x, y in both if x != y]}
-    mixed = score({cid: {uid: draft[cid].get(uid, 0) if uid in known else g for uid, g in units.items()}
-                   for cid, units in doc["units"].items()}, "scores-relabel.json")
-    scores = score(doc["units"], "scores-relabel.json", disclaimer=doc["_note"], agreement=agreement,
-                   draft_with_second_pass_for_added_units={k: mixed[k] for k in (
-                       "even_dev", "odd_validation", "adopt_grade_or_basis")})
+    scores = score(doc["units"], "scores-relabel.json", disclaimer=doc["_note"], agreement=agreement)
     if scores["even_dev"]["pairs"] + scores["odd_validation"]["pairs"] != len(both):
         raise r.InputError("the second label pass does not cover the scored pairs")
     return scores

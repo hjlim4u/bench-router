@@ -68,6 +68,22 @@ Reading:
 - Decision: the rule stays. The criterion is met on the second pass, which the user chose as the labels to decide on, and the recall gain does not depend on the label set.
 - Grades still add little. Under the second pass, keeping every gradable unit gives precision 0.915 (odd) and 0.889 (even), against 0.950 and 0.853 for policy 8.
 
-Open: a human has still not reviewed the labels, and the draft labels still lack the three added units, so any score that reads the draft counts them as irrelevant.
+Open: a human has still not reviewed the labels.
+
+## Draft gap filled (2026-12-03, wiki todo t10)
+
+The gold files predate units promoted on 2026-11-01 and later, so 30 gradable pairs had no label and counted as irrelevant. They now carry labels:
+
+- **Holdout** (`retrieval_cases_holdout.json`): 8 pairs, taken from the second pass. `arena:agent_capability/code` on `h_ru`, which the sheet did not have, is 2.
+- **Dev set** (`retrieval_cases.json`): 22 pairs.
+  - `arena:agent_capability/code`: 2 on coding agent tasks, 1 on `hard_react`.
+  - `mg:deepswe/default`: 2 on repository tasks.
+  - `terminal_proxy`: 2 on terminal tasks, 0 on the essay `hard_ci`.
+  - `mg:agents-last-exam/default`: 1 on the two memo and plan tasks, because ALE measures end-to-end tool work.
+  - `mg:arc-agi-2/max`: 2 on the grid task, 1 on the sequence task.
+
+The draft labels now match the second row of the adoption table above (precision cost 0.033), so `scores.json` reports `adopt_grade_or_basis: false`. The second pass still reports true. One pair separates the two: `hard_prompts_english` on `h_swit1`, which is 0 in the draft and 1 in the second pass. The rule stays, as decided above.
+
+Agreement with the draft is now weighted kappa 0.726 and exact 0.815 on all 92 pairs. 17 pairs differ, all of them a 1 against a 0 or a 2.
 
 Implemented in `bench_router/decision.py` (`relevance_records`, `answered_grade`), test `test_p0` v167. Human labels (synthesis step 2) and a different decider model were not tried.

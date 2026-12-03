@@ -14,31 +14,31 @@
   "rules": {
    "keep_all": {
     "kept": 45,
-    "precision": 0.822,
+    "precision": 0.844,
     "recall": 1.0,
     "gain2_recall": 1.0,
-    "gain0_rejected": "0/8"
+    "gain0_rejected": "0/7"
    },
    "policy8": {
     "kept": 34,
-    "precision": 0.794,
-    "recall": 0.73,
-    "gain2_recall": 0.714,
-    "gain0_rejected": "1/8"
+    "precision": 0.824,
+    "recall": 0.737,
+    "gain2_recall": 0.733,
+    "gain0_rejected": "1/7"
    },
    "grade_or_basis": {
     "kept": 42,
-    "precision": 0.833,
-    "recall": 0.946,
+    "precision": 0.857,
+    "recall": 0.947,
     "gain2_recall": 1.0,
-    "gain0_rejected": "1/8"
+    "gain0_rejected": "1/7"
    },
    "basis_only": {
     "kept": 37,
-    "precision": 0.865,
-    "recall": 0.865,
+    "precision": 0.892,
+    "recall": 0.868,
     "gain2_recall": 1.0,
-    "gain0_rejected": "3/8"
+    "gain0_rejected": "3/7"
    }
   }
  },
@@ -47,33 +47,33 @@
   "rules": {
    "keep_all": {
     "kept": 47,
-    "precision": 0.723,
+    "precision": 0.851,
     "recall": 1.0,
     "gain2_recall": 1.0,
-    "gain0_rejected": "0/13"
+    "gain0_rejected": "0/7"
    },
    "policy8": {
     "kept": 40,
-    "precision": 0.75,
-    "recall": 0.882,
-    "gain2_recall": 0.941,
-    "gain0_rejected": "3/13"
+    "precision": 0.9,
+    "recall": 0.9,
+    "gain2_recall": 0.955,
+    "gain0_rejected": "3/7"
    },
    "grade_or_basis": {
     "kept": 45,
-    "precision": 0.733,
-    "recall": 0.971,
+    "precision": 0.867,
+    "recall": 0.975,
     "gain2_recall": 1.0,
-    "gain0_rejected": "1/13"
+    "gain0_rejected": "1/7"
    },
    "basis_only": {
     "kept": 39,
-    "precision": 0.744,
-    "recall": 0.853,
+    "precision": 0.897,
+    "recall": 0.875,
     "gain2_recall": 1.0,
-    "gain0_rejected": "3/13"
+    "gain0_rejected": "3/7"
    }
   }
  },
- "adopt_grade_or_basis": true
+ "adopt_grade_or_basis": false
 }
