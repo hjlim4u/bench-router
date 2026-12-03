@@ -22,6 +22,8 @@ Task type. LMArena category names are the base vocabulary; agentic task types th
 
 Provenance note: The eight `name_only` facets (`repo_coding`, `terminal_ops`, `multi_tool`, `computer_use`, `data_analysis`, `professional_work`, `science_reasoning`, `abstract_reasoning`) come from The Model Gap aggregator metadata (`wiki/_raw/web/modelgap-benchmarks.json`), and no primary definition is established.
 
+Parent note: `parent` names the broader `task` value whose units are retrieved when a requested value has no active unit of its own. The mapping is a project judgment, not taken from a source.
+
 ## Index
 
 ```toml
@@ -62,18 +64,21 @@ id = "webdev_html"
 desc = "Standalone HTML/CSS/JS generation within a single document scope"
 detect = "rule:ext(.html,.css)"
 evidence = "official"
+parent = "coding"
 
 [[facet]]
 id = "webdev_react"
 desc = "Multi-file application generation, including component structure, routing, state coordination, and cross-file consistency"
 detect = "rule:ext(.jsx,.tsx)"
 evidence = "official"
+parent = "coding"
 
 [[facet]]
 id = "image_to_webdev"
 desc = "Build a web page from an image (mockup or screenshot)"
 detect = "self"
 evidence = "official"
+parent = "coding"
 
 [[facet]]
 id = "document"
@@ -98,24 +103,28 @@ id = "vision_ocr"
 desc = "Images with text, with prompts asking for information from the textual components"
 detect = "self"
 evidence = "official"
+parent = "vision"
 
 [[facet]]
 id = "vision_diagram"
 desc = "Recognition and understanding of technical information in graphs, charts, or figures"
 detect = "self"
 evidence = "official"
+parent = "vision"
 
 [[facet]]
 id = "vision_homework"
 desc = "Understand and solve problems from pictures of assignments"
 detect = "self"
 evidence = "official"
+parent = "vision"
 
 [[facet]]
 id = "repo_coding"
 desc = "Resolve an issue in an existing repository with a code patch"
 detect = "self"
 evidence = "name_only"
+parent = "coding"
 
 [[facet]]
 id = "terminal_ops"
@@ -170,6 +179,7 @@ id = "gui_grounding"
 desc = "Locate UI elements on high-resolution professional software screens"
 detect = "self"
 evidence = "dataset"
+parent = "vision"
 
 [[facet]]
 id = "retrieval"

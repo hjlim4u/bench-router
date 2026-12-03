@@ -241,12 +241,24 @@ def build(t, cfg, snap, snap_warnings, index, now, max_units=12, profile_ids=Non
     for f in res["facets"]:
         for uid in index["postings"].get(f"{f['axis']}:{f['value']}", []):
             matched.setdefault(uid, []).append(f"{f['axis']}:{f['value']}")
+    # 자식 task 값에 active unit posting이 없을 때만 부모의 unit을 fallback으로 가져온다(점수 누락은 이유가 아니다).
+    fallback = {}
+    for f in res["facets"]:
+        parent = index["facets"]["task"][f["value"]].get("parent") if f["axis"] == "task" else None
+        if parent and not index["postings"].get(f"task:{f['value']}"):
+            for uid in index["postings"].get(f"task:{parent}", []):
+                fallback.setdefault(uid, []).append({"child": f["value"], "parent": parent})
+    always = {f"{a}:{v}" for a, vs in index["facets"].items() for v, f in vs.items() if f["detect"] == "rule:always"}
     warned, rows = set(), []
     tasks = {f["value"] for f in res["facets"] if f["axis"] == "task"}
-    for uid, facets in matched.items():
-        u = index["units"][uid]
-        # 언어·난이도만 같다고 다른 작업 유형의 unit을 선택하지 않는다. 공통 agent 신호는 유지한다.
-        if (u["facets"].get("task") and not tasks.intersection(u["facets"]["task"])
+    for uid in sorted(matched.keys() | fallback.keys()):
+        u, facets = index["units"][uid], matched.get(uid, [])
+        # 요청한 작업 유형으로 직접 걸린 unit은 exact다. fallback 경로가 겹쳐도 한 번, exact로 센다.
+        via = None if any(f.startswith("task:") and f not in always for f in facets) else fallback.get(uid)
+        if via:
+            facets = facets + sorted({f"task:{x['parent']}" for x in via} - set(facets))
+        # 언어·난이도만 같다고 다른 작업 유형의 unit을 선택하지 않는다. 공통 agent 신호와 부모 fallback은 유지한다.
+        elif (u["facets"].get("task") and not tasks.intersection(u["facets"]["task"])
                 and not any(f.startswith("agent_signal:") for f in facets)):
             continue
         cells = {p["id"]: _cell(p, uid, snap, sources, warned) for p in profiles}
@@ -260,17 +272,17 @@ def build(t, cfg, snap, snap_warnings, index, now, max_units=12, profile_ids=Non
                     cell["refresh_check"] = "refresh_required_or_no_same_vendor_observation"
         rows.append({"id": uid, "desc": u["desc"], "metric": u["metric"], "status": u["status"], "page": u["page"],
                      "facets": u["facets"], "matched_facets": facets, "profiles": cells,
-                     **{k: u[k] for k in ("meaningful_gap", "trust_grade") if k in u}})
-    # 표시 순서(순위가 아니다): 작업 유형 일치 → 보조 facet 일치 → 전체 일치 → 점수가 있는 프로필 수 → id.
+                     **{k: u[k] for k in ("meaningful_gap", "trust_grade") if k in u},
+                     **({"fallback": via} if via else {})})
+    # 표시 순서(순위가 아니다): exact → 부모 fallback, 그 안에서 작업 유형 일치 → 보조 facet 일치 → 전체 일치 → 점수가 있는 프로필 수 → id.
     # rule:always facet(agent_signal 등)은 모든 작업에 켜지므로 작업 특화 unit을 밀어내지 않게 뒤로 둔다.
-    always = {f"{a}:{v}" for a, vs in index["facets"].items() for v, f in vs.items() if f["detect"] == "rule:always"}
     # 범용 unit(task:general 같은 always facet으로만 걸림, agent 신호 제외)은 더 구체적인 facet(작업·언어 등)으로 걸린 unit이 없을 때만 보여 준다.
     # eval/retrieval.py 측정: 상위 12개 무관 unit의 대부분이 범용 unit이었다(nDCG 변화 없음, 정확도 +0.2).
     general = {x["id"] for x in rows if all(f in always and not f.startswith("agent_signal:") for f in x["matched_facets"])}
     if any(not set(x["matched_facets"]) <= always for x in rows):
         res["withheld_units"] = sorted(general)
         rows = [x for x in rows if x["id"] not in general]
-    rows.sort(key=lambda x: (-sum(f.startswith("task:") and f not in always for f in x["matched_facets"]),
+    rows.sort(key=lambda x: ("fallback" in x, -sum(f.startswith("task:") and f not in always for f in x["matched_facets"]),
                              -len([f for f in x["matched_facets"] if f not in always]), -len(x["matched_facets"]),
                              -sum(c["normalized"] is not None for c in x["profiles"].values()), x["id"]))
     res["omitted_units"] = 0 if max_units is None else max(0, len(rows) - max_units)
@@ -296,9 +308,11 @@ def table(res):
     """Orchestrator에 넘기는 압축 표. unit 설명은 한 번만, 프로필별 값은 한 줄씩."""
     lines = [f"task {res['task_id']} r{res['round']} · snapshot {(res['snapshot_id'] or '-')[:8]} · wiki {(res['wiki_hash'] or '-')[:8]}",
              "facets: " + (", ".join(f"{f['axis']}:{f['value']}({f['origin']})" for f in res["facets"]) or "-"),
-             "units (order = task type matches, then other facet matches, then profiles with a score; not a ranking):"]
+             "units (order = exact matches before parent fallback, then task type matches, then other facet matches, "
+             "then profiles with a score; not a ranking):"]
     for i, u in enumerate(res["units"], 1):
         extra = "".join(f" {k}={u[k]}" for k in ("meaningful_gap", "trust_grade") if k in u)
+        extra += "".join(f" fallback={x['child']}->{x['parent']}" for x in u.get("fallback", []))
         lines.append(f" {i} {u['id']} [{u['metric']}, {u['status']}{extra}] {u['desc']} · {','.join(u['matched_facets'])} · {u['page']}")
     if res["omitted_units"]:
         lines.append(f" … {res['omitted_units']} more matching units omitted (--max-units)")

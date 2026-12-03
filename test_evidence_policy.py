@@ -517,3 +517,83 @@ class RelevanceHoldout(unittest.TestCase):
         self.assertIn("| Difference |", report)
         self.assertIn("`u/missing_gold` (gain 2)", report)
         self.assertIn("## Failures (0)", report)
+
+
+def _parent_index(units):
+    """Synthetic index: webdev_html/repo_coding → coding, vision_ocr → vision; units = {uid: facets}."""
+    facet = lambda **kw: {"desc": "d", "detect": "self", "evidence": "official", **kw}
+    idx = {"schema_version": evidence.INDEX_SCHEMA_VERSION, "wiki_hash": "0" * 64,
+           "facets": {"task": {"general": facet(detect="rule:always"), "coding": facet(), "math": facet(),
+                               "vision": facet(), "webdev_html": facet(parent="coding"),
+                               "repo_coding": facet(parent="coding"), "vision_ocr": facet(parent="vision")},
+                      "lang": {"ko": facet()}},
+           "units": {uid: {"desc": uid, "metric": "m", "status": "current", "adoption": "active",
+                           "page": "p.md", "facets": f} for uid, f in units.items()},
+           "postings": {}}
+    for uid, f in sorted(units.items()):
+        for axis, values in f.items():
+            for value in values:
+                idx["postings"].setdefault(f"{axis}:{value}", []).append(uid)
+    evidence._validate_index(idx)
+    return idx
+
+
+def _parent_build(index, facets, max_units=None):
+    t = {"task_id": "t", "round": 1, "summary": "s", "prompt": "p", "context_files": [], "facets": facets}
+    return evidence.build(t, {"profile": []}, None, [], index, NOW, max_units)
+
+
+class ParentFallback(unittest.TestCase):
+    def test_v05_parent_fallback_survives_task_filter(self):
+        idx = _parent_index({"c1": {"task": ["coding"]}, "v1": {"task": ["vision"]}})
+        res = _parent_build(idx, {"task": ["webdev_html"]})
+        self.assertEqual([u["id"] for u in res["units"]], ["c1"])
+        self.assertEqual(res["units"][0]["fallback"], [{"child": "webdev_html", "parent": "coding"}])
+        self.assertEqual(res["units"][0]["matched_facets"], ["task:coding"])
+        self.assertNotIn("task:coding", {f"{f['axis']}:{f['value']}" for f in res["facets"]})
+        # Without a parent the same request still filters other task types out.
+        del idx["facets"]["task"]["webdev_html"]["parent"]
+        self.assertEqual(_parent_build(idx, {"task": ["webdev_html"]})["units"], [])
+
+    def test_v06_exact_child_match_suppresses_its_fallback(self):
+        idx = _parent_index({"w1": {"task": ["webdev_html", "coding"]}, "c1": {"task": ["coding"]}})
+        # webdev_html has a posting (no profile scores at all): no fallback for it.
+        res = _parent_build(idx, {"task": ["webdev_html"]})
+        self.assertEqual([u["id"] for u in res["units"]], ["w1"])
+        self.assertNotIn("fallback", res["units"][0])
+        # repo_coding falls back; w1 is reached exactly and through fallback but counts once, as exact.
+        res = _parent_build(idx, {"task": ["webdev_html", "repo_coding"]})
+        self.assertEqual([u["id"] for u in res["units"]], ["w1", "c1"])
+        self.assertNotIn("fallback", res["units"][0])
+        self.assertEqual(res["units"][1]["fallback"], [{"child": "repo_coding", "parent": "coding"}])
+
+    def test_v07_multifacet_fallback_deduplicates_and_orders_units(self):
+        idx = _parent_index({"c1": {"task": ["coding"]}, "c2": {"task": ["coding"], "lang": ["ko"]},
+                             "v1": {"task": ["vision"]}, "m1": {"task": ["math"]}, "g1": {"task": ["general"]}})
+        facets = {"task": ["webdev_html", "repo_coding", "vision_ocr", "math"], "lang": ["ko"]}
+        res = _parent_build(idx, facets)
+        self.assertEqual([u["id"] for u in res["units"]], ["m1", "c2", "c1", "v1"])
+        self.assertEqual(res["withheld_units"], ["g1"])
+        by_id = {u["id"]: u for u in res["units"]}
+        self.assertEqual(by_id["c1"]["fallback"], [{"child": "repo_coding", "parent": "coding"},
+                                                   {"child": "webdev_html", "parent": "coding"}])
+        self.assertEqual(by_id["c1"]["matched_facets"], ["task:coding"])
+        self.assertEqual(by_id["v1"]["fallback"], [{"child": "vision_ocr", "parent": "vision"}])
+        capped = _parent_build(idx, facets, max_units=2)
+        self.assertEqual(([u["id"] for u in capped["units"]], capped["omitted_units"]), (["m1", "c2"], 2))
+        self.assertIn("fallback=repo_coding->coding", evidence.table(capped))
+        self.assertIn("exact matches before parent fallback", evidence.table(capped))
+
+    def test_v08_gold_index_preserves_parent_metadata(self):
+        from bench_router import wiki
+        idx = wiki.compile_wiki(cli.WIKI_VAULT)
+        gold = relevance.retrieval.gold_index(idx)
+        evidence._validate_index(gold)
+        self.assertEqual(gold["facets"], idx["facets"])
+        parents = {v: f["parent"] for v, f in gold["facets"]["task"].items() if "parent" in f}
+        self.assertEqual(parents, {**dict.fromkeys(["webdev_html", "webdev_react", "repo_coding", "image_to_webdev"], "coding"),
+                                   **dict.fromkeys(["vision_ocr", "vision_diagram", "vision_homework", "gui_grounding"], "vision")})
+
+
+if __name__ == "__main__":
+    unittest.main()
