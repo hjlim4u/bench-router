@@ -98,108 +98,108 @@ id = "arena:agent_capability/overall"
 desc = "Agent Arena Index"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["overall"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; ranks match arena:agent/overall row for row on 2026-11-22, so this is the anchored form of the same index (overall) or its per-category slice"
+reason = "Duplicates arena:agent/overall: Spearman rank correlation over the 105 profiles in the 2026-12-03 refresh (leaderboard 2026-12-02) is 1.0, so promoting it would count the Agent Arena Index twice. The IPS unit stays active"
 
 [[unit]]
 id = "arena:agent_capability/code"
 desc = "Coding Index: agent performance on coding tasks"
 metric = "index"
 status = "current"
-adoption = "candidate"
-facets = { agent_signal = ["overall"], task = ["coding"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; ranks match arena:agent/overall row for row on 2026-11-22, so this is the anchored form of the same index (overall) or its per-category slice"
+adoption = "active"
+facets = { task = ["coding"] }
+reason = "Promoted 2026-12-03 by the user: Agent Arena coding sessions measured with all four signals, so it is compared and graded as coding-task evidence. The agent_signal facet is dropped because agent_signal units are only shown as reliability context. Overlaps arena:agent/overall (Spearman rank correlation over the 105 profiles in the 2026-12-03 refresh (leaderboard 2026-12-02) 0.967); policy 8 compares units separately and does not combine them as votes"
 
 [[unit]]
 id = "arena:agent_capability/work"
 desc = "Work Index: agent performance on knowledge-work tasks"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["overall"], task = ["professional_work"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; ranks match arena:agent/overall row for row on 2026-11-22, so this is the anchored form of the same index (overall) or its per-category slice"
+reason = "Category slice of an agent signal: units with an agent_signal facet are matched on every task and only shown as reliability context (agent_reliability_only), so this slice would appear on unrelated tasks; within its category it is close to the overall index (ρ 0.995 against arena:agent/overall). arena:agent_capability/code covers coding with all four signals"
 
 [[unit]]
 id = "arena:agent_capability/chat"
 desc = "Chat Index: agent performance on conversational tasks"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["overall"], task = ["general"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; ranks match arena:agent/overall row for row on 2026-11-22, so this is the anchored form of the same index (overall) or its per-category slice"
+reason = "Category slice of an agent signal: units with an agent_signal facet are matched on every task and only shown as reliability context (agent_reliability_only), so this slice would appear on unrelated tasks; within its category it is close to the overall index (ρ 0.952 against arena:agent/overall). arena:agent_capability/code covers coding with all four signals"
 
 [[unit]]
 id = "arena:agent_task_outcome/overall"
 desc = "Task Outcome Index (Task Completion and Praise vs Complaint)"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["task_outcome", "praise_complaint"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; the per-signal IPS units already cover Task Completion and Praise vs Complaint; this is their anchored combination"
+reason = "Anchored combination of two active IPS units (Task Completion, Praise vs Complaint): Spearman rank correlation over the 105 profiles in the 2026-12-03 refresh (leaderboard 2026-12-02) is 0.995 and 0.993 against them, so it would count both signals twice"
 
 [[unit]]
 id = "arena:agent_task_outcome/code"
 desc = "Task Outcome Index (Task Completion and Praise vs Complaint) on coding tasks"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["task_outcome", "praise_complaint"], task = ["coding"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; the per-signal IPS units already cover Task Completion and Praise vs Complaint; this is their anchored combination"
+reason = "Category slice of an agent signal: units with an agent_signal facet are matched on every task and only shown as reliability context (agent_reliability_only), so this slice would appear on unrelated tasks; within its category it is close to the overall index (ρ 0.973 against the overall Task Outcome Index). arena:agent_capability/code covers coding with all four signals"
 
 [[unit]]
 id = "arena:agent_task_outcome/work"
 desc = "Task Outcome Index (Task Completion and Praise vs Complaint) on knowledge-work tasks"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["task_outcome", "praise_complaint"], task = ["professional_work"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; the per-signal IPS units already cover Task Completion and Praise vs Complaint; this is their anchored combination"
+reason = "Category slice of an agent signal: units with an agent_signal facet are matched on every task and only shown as reliability context (agent_reliability_only), so this slice would appear on unrelated tasks; within its category it is close to the overall index (a per-category slice of the Task Outcome Index). arena:agent_capability/code covers coding with all four signals"
 
 [[unit]]
 id = "arena:agent_task_outcome/chat"
 desc = "Task Outcome Index (Task Completion and Praise vs Complaint) on conversational tasks"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["task_outcome", "praise_complaint"], task = ["general"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; the per-signal IPS units already cover Task Completion and Praise vs Complaint; this is their anchored combination"
+reason = "Category slice of an agent signal: units with an agent_signal facet are matched on every task and only shown as reliability context (agent_reliability_only), so this slice would appear on unrelated tasks; within its category it is close to the overall index (a per-category slice of the Task Outcome Index). arena:agent_capability/code covers coding with all four signals"
 
 [[unit]]
 id = "arena:agent_tool_efficiency/overall"
 desc = "Tool Use Index (Bash Reliability), anchored; raw_score is the successful-call rate"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["bash_reliability"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; raw_score ranks match arena:agent_bash_reliability/overall row for row on 2026-11-22; the config name differs from the page name 'Tool Use Index' ^[inferred]"
+reason = "Duplicates arena:agent_bash_reliability/overall: Spearman rank correlation over the 105 profiles in the 2026-12-03 refresh (leaderboard 2026-12-02) is 1.0. The IPS unit stays active"
 
 [[unit]]
 id = "arena:agent_tool_efficiency/code"
 desc = "Tool Use Index (Bash Reliability), anchored; raw_score is the successful-call rate on coding tasks"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["bash_reliability"], task = ["coding"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; raw_score ranks match arena:agent_bash_reliability/overall row for row on 2026-11-22; the config name differs from the page name 'Tool Use Index' ^[inferred]"
+reason = "Category slice of an agent signal: units with an agent_signal facet are matched on every task and only shown as reliability context (agent_reliability_only), so this slice would appear on unrelated tasks; within its category it is close to the overall index (ρ 0.989 against the overall Tool Use Index). arena:agent_capability/code covers coding with all four signals"
 
 [[unit]]
 id = "arena:agent_tool_efficiency/work"
 desc = "Tool Use Index (Bash Reliability), anchored; raw_score is the successful-call rate on knowledge-work tasks"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["bash_reliability"], task = ["professional_work"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; raw_score ranks match arena:agent_bash_reliability/overall row for row on 2026-11-22; the config name differs from the page name 'Tool Use Index' ^[inferred]"
+reason = "Category slice of an agent signal: units with an agent_signal facet are matched on every task and only shown as reliability context (agent_reliability_only), so this slice would appear on unrelated tasks; within its category it is close to the overall index (a per-category slice of the Tool Use Index). arena:agent_capability/code covers coding with all four signals"
 
 [[unit]]
 id = "arena:agent_tool_efficiency/chat"
 desc = "Tool Use Index (Bash Reliability), anchored; raw_score is the successful-call rate on conversational tasks"
 metric = "index"
 status = "current"
-adoption = "candidate"
+adoption = "archive"
 facets = { agent_signal = ["bash_reliability"], task = ["general"] }
-reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 models on 2026-11-22, with Claude Opus 5.5, GPT-6.1 Sol and Gemini 4 Argon rows. Candidate until a live refresh collects index_score; raw_score ranks match arena:agent_bash_reliability/overall row for row on 2026-11-22; the config name differs from the page name 'Tool Use Index' ^[inferred]"
+reason = "Category slice of an agent signal: units with an agent_signal facet are matched on every task and only shown as reliability context (agent_reliability_only), so this slice would appear on unrelated tasks; within its category it is close to the overall index (a per-category slice of the Tool Use Index). arena:agent_capability/code covers coding with all four signals"
 ```
 
 ## Open Questions
@@ -207,7 +207,7 @@ reason = "Added 2026-12-03 from the 2026-11-18 Agent leaderboard refresh: 69 mod
 - Checked 2026-10-18: `arena.ai/resources/agent-arena-signals` (updated 2026-10-12) defines the 5 active signals (Confirmed Success, Praise vs Complaint, Steerability, Bash Reliability, Tool Hallucinations). HF commit history confirms `agent_bash_reliability_no_prereq` was only committed on 2026-10-13..15 (for 2026-10-12..14) before `agent_bash_reliability` backfilled those dates on 2026-10-16.
 - Secondary coverage says Bash Reliability carries half the weight of each other signal in the headline rank ^[ambiguous]. Not restated on the 2026-11-18 signal page.
 - Checked 2026-12-03: the HF dataset has no separate Steering Index config; `agent_steerability` is the only steering export. Which config backs the web "Steering Index" is unconfirmed.
-- Index units are `candidate`: `parse_arena` reads `index_score` since 2026-12-03, but no live refresh has collected them yet. Promotion should pick either the IPS signal units or the anchored index units for each signal, not both, so one signal is not counted twice.
+- Decided 2026-12-03 (wiki todo t7): the 2026-12-03 refresh collected all 12 index units. The per-signal IPS units stay active; the anchored overall indexes duplicate them and the category slices of single signals are archived. Only the Coding Index (`arena:agent_capability/code`) is active, as coding-task evidence rather than an agent signal. Revisit if Arena publishes per-category IPS signals or if the Coding Index and `arena:agent/overall` diverge.
 
 ## Facets
 
