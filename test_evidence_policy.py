@@ -613,6 +613,12 @@ class GradeCalibration(unittest.TestCase):
         self.assertEqual((rules["grade_or_basis"]["kept"], rules["grade_or_basis"]["recall"]), (3, 1.0))
         self.assertEqual(rules["basis_only"]["gain0_rejected"], "1/1")
 
+    def test_v10_weighted_kappa(self):
+        from eval import relevance_calibration as cal
+        self.assertEqual(cal.weighted_kappa([0, 1, 2, 2], [0, 1, 2, 2]), 1.0)
+        self.assertEqual(cal.weighted_kappa([0, 0, 2, 2], [0, 2, 0, 2]), 0.0)  # chance level
+        self.assertEqual(cal.weighted_kappa([0, 1, 2, 2], [0, 1, 2, 1]), 0.714)
+
 
 if __name__ == "__main__":
     unittest.main()

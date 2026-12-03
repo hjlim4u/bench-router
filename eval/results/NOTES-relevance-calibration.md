@@ -35,4 +35,39 @@ Caveat found during wiki todo t9:
 - Scored as gain 2, the odd half gives precision 0.825 → 0.800 and recall 0.892 → 0.973 for policy 8 → grade_or_basis.
 - The precision cost is then 0.025, just past the 0.02 criterion. Whether the rule stays is to be decided on the human labels collected for t9.
 
+## Second label pass (2026-12-03, wiki todo t9)
+
+The user asked Claude to label the pairs in place of a human. Claude labelled the 92 gradable pairs again from the task summary, the prompt and the unit description, and fixed the labels before comparing them with the draft or the decider answers. Both passes are by Claude, so this measures how stable the labels are, not whether a human agrees. Labels and the rules applied: `eval/retrieval_cases_holdout_relabel.json`. Scores: `python3 eval/relevance_calibration.py relabel`, `results/relevance-policy8-calibration/scores-relabel.json`.
+
+Agreement with the draft (linear-weighted kappa):
+
+| Pairs | Exact | Weighted kappa | Relevant-or-not kappa |
+|---|---:|---:|---:|
+| all 92 | 0.739 | 0.539 | 0.537 |
+| 85, units the draft could label | 0.800 | 0.697 | 0.750 |
+
+Where the passes differ (24 pairs):
+
+- 7 pairs are units added after the draft was written: `arena:agent_capability/code`, `mg:deepswe/default` and `terminal_proxy`. The draft lists none of them, so they count as 0. The second pass gives each 1 or 2. This is a gap in the draft, not a judgement.
+- 5 pairs are `hard_prompts_english` on `h_swit1`, `h_term`, `h_sci`, `h_legal` and `h_long`: draft 0, second pass 1. The passes draw the line for a hard prompt differently.
+- 12 pairs are draft 2, second pass 1: seven industry units, Hard Prompts on `h_hard1`, vision overall on `h_alt` and Terminal-Bench on `h_pl`. These change gain-2 recall only, not precision or recall.
+- The second pass gives 0 to nine pairs, and the draft gives 0 to all nine.
+
+The adoption rule on the odd half (47 pairs), under three label sets:
+
+| Labels | Policy 8, precision / recall | Grade or requirement basis, precision / recall | Keep all, precision | Precision cost |
+|---|---:|---:|---:|---:|
+| draft | 0.750 / 0.882 | 0.733 / 0.971 | 0.723 | 0.017 |
+| draft, second pass for the three added units | 0.900 / 0.900 | 0.867 / 0.975 | 0.851 | 0.033 |
+| second pass | 0.950 / 0.884 | 0.933 / 0.977 | 0.915 | 0.017 |
+
+Reading:
+
+- The recall gain holds under every label set: +0.075 to +0.093. On the even half under the second pass, precision is 0.853 → 0.881 and recall 0.725 → 0.925.
+- The precision cost is 0.017 or 0.033, and one pair decides which. The rule keeps five more units on the odd half. Three are relevant under both passes, `hard_prompts_english` on `h_none` is irrelevant under both, and `hard_prompts_english` on `h_swit1` is disputed. Among 45 kept units one pair is 0.02 of precision, so this sample cannot resolve a 0.02 criterion.
+- Decision: the rule stays. The criterion is met on the second pass, which the user chose as the labels to decide on, and the recall gain does not depend on the label set.
+- Grades still add little. Under the second pass, keeping every gradable unit gives precision 0.915 (odd) and 0.889 (even), against 0.950 and 0.853 for policy 8.
+
+Open: a human has still not reviewed the labels, and the draft labels still lack the three added units, so any score that reads the draft counts them as irrelevant.
+
 Implemented in `bench_router/decision.py` (`relevance_records`, `answered_grade`), test `test_p0` v167. Human labels (synthesis step 2) and a different decider model were not tried.
