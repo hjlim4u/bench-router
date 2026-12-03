@@ -792,6 +792,122 @@ class P1Wiki(unittest.TestCase):
         idx = wiki.compile_wiki(cli.WIKI_VAULT)
         self.assertEqual(json.loads(evidence.BUNDLED_INDEX.read_text("utf-8")), json.loads(json.dumps(idx)))
 
+    def test_v66_task_parent_compiles_without_relabelling(self):
+        from bench_router import evidence, wiki
+        self.write("concepts/facets/task.md", wiki_page("reviewed", "facet", [
+            {"id": "debugging", "desc": "d", "detect": "self", "evidence": "name_only", "parent": "coding"},
+            {"id": "coding", "desc": "d", "detect": "rule:code_block_or_code_ext", "evidence": "official"},
+            {"id": "math", "desc": "d", "detect": "self", "evidence": "official"},
+            {"id": "code_review", "desc": "d", "detect": "self", "evidence": "official", "parent": "coding"}]))
+        self.write("entities/benchmarks/a.md", wiki_page("reviewed", "unit", [
+            unit("arena:x/debug", task=["debugging"]),
+            unit("arena:x/code", task=["coding"])]))
+        idx = self.compile()
+        self.assertEqual(idx["facets"]["task"]["debugging"],
+                         {"desc": "d", "detect": "self", "evidence": "name_only", "parent": "coding"})
+        self.assertEqual(idx["facets"]["task"]["code_review"]["parent"], "coding")
+        self.assertEqual(idx["facets"]["task"]["coding"],
+                         {"desc": "d", "detect": "rule:code_block_or_code_ext", "evidence": "official"})
+        self.assertNotIn("parent", idx["facets"]["task"]["math"])
+        self.assertEqual(idx["units"]["arena:x/debug"]["facets"], {"task": ["debugging"]})
+        self.assertEqual(idx["postings"], {
+            "task:coding": ["arena:x/code"],
+            "task:debugging": ["arena:x/debug"],
+        })
+        wiki.write_index(self.cache, idx)
+        self.assertEqual(evidence.load_index(self.cache), idx)
+
+    def test_v67_invalid_task_parents_are_rejected(self):
+        base_task = [
+            {"id": "coding", "desc": "d", "detect": "rule:code_block_or_code_ext", "evidence": "official"},
+            {"id": "math", "desc": "d", "detect": "self", "evidence": "official"},
+        ]
+        bad_tasks = {
+            "self reference": [
+                {"id": "coding", "desc": "d", "detect": "self", "evidence": "official", "parent": "coding"},
+            ],
+            "unknown parent": base_task + [
+                {"id": "debugging", "desc": "d", "detect": "self", "evidence": "official", "parent": "missing"},
+            ],
+            "parent chain": [
+                {"id": "coding", "desc": "d", "detect": "self", "evidence": "official"},
+                {"id": "debugging", "desc": "d", "detect": "self", "evidence": "official", "parent": "coding"},
+                {"id": "unit_test", "desc": "d", "detect": "self", "evidence": "official", "parent": "debugging"},
+            ],
+            "parent cycle": [
+                {"id": "a", "desc": "d", "detect": "self", "evidence": "official", "parent": "b"},
+                {"id": "b", "desc": "d", "detect": "self", "evidence": "official", "parent": "a"},
+            ],
+            "empty parent": base_task + [
+                {"id": "debugging", "desc": "d", "detect": "self", "evidence": "official", "parent": ""},
+            ],
+            "whitespace parent": base_task + [
+                {"id": "debugging", "desc": "d", "detect": "self", "evidence": "official", "parent": "   "},
+            ],
+            "non-string parent": base_task + [
+                {"id": "debugging", "desc": "d", "detect": "self", "evidence": "official", "parent": 123},
+            ],
+        }
+        for name, rows in bad_tasks.items():
+            with self.subTest(name):
+                self.write("concepts/facets/task.md", wiki_page("reviewed", "facet", rows))
+                with self.assertRaises(r.InputError):
+                    self.compile()
+        with self.subTest("parent on non-task axis"):
+            self.write("concepts/facets/task.md", wiki_page("reviewed", "facet", base_task))
+            self.write("concepts/facets/lang.md", wiki_page("reviewed", "facet", [
+                {"id": "en", "desc": "d", "detect": "self", "evidence": "official"},
+                {"id": "ko", "desc": "d", "detect": "rule:script(hangul)", "evidence": "official", "parent": "en"},
+            ]))
+            with self.assertRaisesRegex(r.InputError, "only allowed on task"):
+                self.compile()
+
+    def test_v68_cached_index_validates_task_parents(self):
+        import copy
+        from bench_router import evidence, wiki
+        self.write("concepts/facets/task.md", wiki_page("reviewed", "facet", [
+            {"id": "coding", "desc": "d", "detect": "rule:code_block_or_code_ext", "evidence": "official"},
+            {"id": "debugging", "desc": "d", "detect": "self", "evidence": "name_only", "parent": "coding"},
+        ]))
+        self.write("concepts/facets/lang.md", wiki_page("reviewed", "facet", [
+            {"id": "en", "desc": "d", "detect": "self", "evidence": "official"},
+            {"id": "ko", "desc": "d", "detect": "rule:script(hangul)", "evidence": "official"},
+        ]))
+        self.write("entities/benchmarks/a.md", wiki_page("reviewed", "unit", [unit("arena:x/y")]))
+        base = self.compile()
+        wiki.write_index(self.cache, base)
+        self.assertEqual(evidence.load_index(self.cache), base)
+
+        def mutated(fn):
+            idx = copy.deepcopy(base)
+            fn(idx)
+            return idx
+
+        bad_cases = {
+            "self reference": mutated(lambda i: i["facets"]["task"]["coding"].__setitem__("parent", "coding")),
+            "unknown parent": mutated(lambda i: i["facets"]["task"]["debugging"].__setitem__("parent", "missing")),
+            "parent chain": mutated(lambda i: i["facets"]["task"].__setitem__(
+                "unit_test", {"desc": "d", "detect": "self", "evidence": "official", "parent": "debugging"})),
+            "parent cycle": mutated(lambda i: i["facets"]["task"]["coding"].__setitem__("parent", "debugging")),
+            "empty parent": mutated(lambda i: i["facets"]["task"]["debugging"].__setitem__("parent", "")),
+            "null parent": mutated(lambda i: i["facets"]["task"]["debugging"].__setitem__("parent", None)),
+            "non-string parent": mutated(lambda i: i["facets"]["task"]["debugging"].__setitem__("parent", 123)),
+            "parent on non-task axis": mutated(lambda i: i["facets"]["lang"]["ko"].__setitem__("parent", "en")),
+        }
+        for name, bad in bad_cases.items():
+            with self.subTest(name):
+                with self.assertRaises(r.InputError):
+                    evidence._validate_index(bad)
+                wiki.write_index(self.cache, bad)
+                self.assertIsNone(evidence.load_index(self.cache))
+
+        with self.subTest("bundled index fallback validates parents"):
+            bad_bundled = Path(self.tmp.name) / "bad_bundled.json"
+            bad_bundled.write_text(json.dumps(bad_cases["parent chain"]), encoding="utf-8")
+            empty_cache = Path(self.tmp.name) / "empty_cache"
+            with mock.patch.object(evidence, "BUNDLED_INDEX", bad_bundled):
+                self.assertIsNone(evidence.load_index(empty_cache))
+
 
 class P1Installation(unittest.TestCase):
     def test_v62_init_creates_valid_defaults_and_preserves_existing_files(self):

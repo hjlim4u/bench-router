@@ -286,7 +286,10 @@ def _wiki(args):
         idx = evidence.load_index(args.cache_dir)
         if idx is None:
             raise r.InputError("no index.json; run `wiki compile`")
-        facets = {a: {v: f for v, f in vs.items() if f"{a}:{v}" in idx["postings"]}
+        postings = idx["postings"]
+        facets = {a: {v: f for v, f in vs.items()
+                      if postings.get(f"{a}:{v}")
+                      or (a == "task" and f.get("parent") and postings.get(f"task:{f['parent']}"))}
                   for a, vs in idx["facets"].items()}
         return {"schema_version": r.SCHEMA_VERSION, "status": "ok", "wiki_hash": idx["wiki_hash"],
                 "facets": {a: {v: f["desc"] for v, f in vs.items()} for a, vs in facets.items()},

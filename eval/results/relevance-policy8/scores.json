@@ -1,0 +1,1076 @@
+{
+ "schema_version": "1.0",
+ "disclaimer": "Gold labels are an unreviewed Claude draft. This measures semantic relevance on fixed candidate units, not retrieval, profile selection quality or real-task success.",
+ "provider": "jev",
+ "model": "jev-1.13.0",
+ "index_wiki_hash": "49972c1ab0a6bc3ac8a3f097a417c0e975313aee8bd120a30a6393b256f259a3",
+ "case_ids": [
+  "h_if1",
+  "h_if3",
+  "h_hard2",
+  "h_swit2",
+  "h_alt",
+  "h_fr",
+  "h_zh",
+  "h_ru",
+  "h_data",
+  "h_html",
+  "h_sci",
+  "h_legal",
+  "h_vd",
+  "h_cu",
+  "h_doc"
+ ],
+ "expected_calls": 30,
+ "summary": {
+  "7": {
+   "cases_complete": 15,
+   "calls": 15,
+   "mean_retained_units": 0.0,
+   "p_at_12": 0.0,
+   "r_at_12_within_candidates": 0.0,
+   "r_all_within_candidates": 0.0,
+   "gain2_r_at_12": 0.0,
+   "ndcg_at_12": 0.0,
+   "full_gold_recall": 0.0,
+   "input_tokens": 24672,
+   "output_tokens": 11186
+  },
+  "8": {
+   "cases_complete": 15,
+   "calls": 15,
+   "mean_retained_units": 6.0,
+   "p_at_12": 0.7461111111111111,
+   "r_at_12_within_candidates": 0.7428571428571428,
+   "r_all_within_candidates": 0.7428571428571428,
+   "gain2_r_at_12": 0.7692307692307693,
+   "ndcg_at_12": 0.5875869059419154,
+   "full_gold_recall": 0.6774074074074075,
+   "input_tokens": 41292,
+   "output_tokens": 15722
+  },
+  "difference": {
+   "cases_complete": 0,
+   "calls": 0,
+   "mean_retained_units": 6.0,
+   "p_at_12": 0.7461111111111111,
+   "r_at_12_within_candidates": 0.7428571428571428,
+   "r_all_within_candidates": 0.7428571428571428,
+   "gain2_r_at_12": 0.7692307692307693,
+   "ndcg_at_12": 0.5875869059419154,
+   "full_gold_recall": 0.6774074074074075,
+   "input_tokens": 16620,
+   "output_tokens": 4536
+  }
+ },
+ "grade_by_gold_gain": {
+  "direct": {
+   "0": 7,
+   "1": 73,
+   "2": 10
+  },
+  "one_step_indirect": {
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "two_steps_indirect": {
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "not_applicable": {
+   "0": 1,
+   "1": 25,
+   "2": 4
+  }
+ },
+ "policy7_by_gold_gain": {
+  "accepted": {
+   "0": 0,
+   "1": 0,
+   "2": 0
+  },
+  "rejected": {
+   "0": 8,
+   "1": 98,
+   "2": 14
+  }
+ },
+ "missing_gold_units": {
+  "h_hard2": {
+   "arena:text_style_control/expert": 1,
+   "mg:livebench/default": 1
+  },
+  "h_swit2": {
+   "arena:text_style_control/overall": 1
+  },
+  "h_fr": {
+   "arena:text_style_control/creative_writing": 1,
+   "arena:text_style_control/overall": 1
+  },
+  "h_ru": {
+   "aa_coding": 2,
+   "aa_intelligence": 1,
+   "arena:text_style_control/industry_software_and_it_services": 1,
+   "arena:text_style_control/overall": 1,
+   "mg:livebench/default": 1
+  },
+  "h_data": {
+   "mg:livebench/default": 1
+  },
+  "h_html": {
+   "aa_coding": 1,
+   "arena:text_style_control/coding": 1
+  }
+ },
+ "failures": [],
+ "cases": [
+  {
+   "id": "h_if1",
+   "candidate_count": 8,
+   "gold_count": 7,
+   "gold_in_candidates": 7,
+   "missing_gold": {},
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1643,
+    "output_tokens": 755
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/english",
+     "arena:text_style_control/hard_prompts_english",
+     "arena:text_style_control/instruction_following"
+    ],
+    "retained_count": 8,
+    "within_candidates": {
+     "p": 0.875,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7540016332560031,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.875,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7540016332560031,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "input_tokens": 2751,
+    "output_tokens": 1051
+   }
+  },
+  {
+   "id": "h_if3",
+   "candidate_count": 7,
+   "gold_count": 7,
+   "gold_in_candidates": 7,
+   "missing_gold": {},
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1517,
+    "output_tokens": 659
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/german",
+     "arena:text_style_control/instruction_following"
+    ],
+    "retained_count": 7,
+    "within_candidates": {
+     "p": 1.0,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7635095036128859,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 1.0,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7635095036128859,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 2481,
+    "output_tokens": 918
+   }
+  },
+  {
+   "id": "h_hard2",
+   "candidate_count": 10,
+   "gold_count": 12,
+   "gold_in_candidates": 10,
+   "missing_gold": {
+    "arena:text_style_control/expert": 1,
+    "mg:livebench/default": 1
+   },
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1956,
+    "output_tokens": 944
+   },
+   "policy_8": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 3352,
+    "output_tokens": 1344
+   }
+  },
+  {
+   "id": "h_swit2",
+   "candidate_count": 7,
+   "gold_count": 8,
+   "gold_in_candidates": 7,
+   "missing_gold": {
+    "arena:text_style_control/overall": 1
+   },
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1509,
+    "output_tokens": 653
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent_bash_reliability/overall"
+    ],
+    "retained_count": 1,
+    "within_candidates": {
+     "p": 1.0,
+     "r": 0.14285714285714285,
+     "r_all": 0.14285714285714285,
+     "r2": 0.0,
+     "ndcg": 0.1773678722903355,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 1.0,
+     "r": 0.125,
+     "r_all": 0.125,
+     "r2": 0.0,
+     "ndcg": 0.16796942306359675,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 2473,
+    "output_tokens": 930
+   }
+  },
+  {
+   "id": "h_alt",
+   "candidate_count": 9,
+   "gold_count": 8,
+   "gold_in_candidates": 8,
+   "missing_gold": {},
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1755,
+    "output_tokens": 844
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/english",
+     "arena:text_style_control/hard_prompts_english",
+     "arena:vision_style_control/english",
+     "arena:vision_style_control/overall"
+    ],
+    "retained_count": 9,
+    "within_candidates": {
+     "p": 0.8888888888888888,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7597628502744889,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.8888888888888888,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7597628502744889,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "input_tokens": 3007,
+    "output_tokens": 1177
+   }
+  },
+  {
+   "id": "h_fr",
+   "candidate_count": 7,
+   "gold_count": 9,
+   "gold_in_candidates": 7,
+   "missing_gold": {
+    "arena:text_style_control/creative_writing": 1,
+    "arena:text_style_control/overall": 1
+   },
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": null,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": null,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1488,
+    "output_tokens": 657
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/french",
+     "arena:text_style_control/industry_writing_and_literature_and_language"
+    ],
+    "retained_count": 7,
+    "within_candidates": {
+     "p": 1.0,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": null,
+     "ndcg": 1.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 1.0,
+     "r": 0.7777777777777778,
+     "r_all": 0.7777777777777778,
+     "r2": null,
+     "ndcg": 0.8550956239938449,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 2452,
+    "output_tokens": 916
+   }
+  },
+  {
+   "id": "h_zh",
+   "candidate_count": 7,
+   "gold_count": 7,
+   "gold_in_candidates": 7,
+   "missing_gold": {},
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1499,
+    "output_tokens": 659
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/chinese",
+     "arena:text_style_control/industry_life_and_physical_and_social_science"
+    ],
+    "retained_count": 7,
+    "within_candidates": {
+     "p": 1.0,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7635095036128859,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 1.0,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7635095036128859,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 2463,
+    "output_tokens": 918
+   }
+  },
+  {
+   "id": "h_ru",
+   "candidate_count": 8,
+   "gold_count": 12,
+   "gold_in_candidates": 7,
+   "missing_gold": {
+    "aa_coding": 2,
+    "aa_intelligence": 1,
+    "arena:text_style_control/industry_software_and_it_services": 1,
+    "arena:text_style_control/overall": 1,
+    "mg:livebench/default": 1
+   },
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1690,
+    "output_tokens": 725
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/coding",
+     "arena:text_style_control/russian",
+     "mg:deepswe/default"
+    ],
+    "retained_count": 8,
+    "within_candidates": {
+     "p": 0.875,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7716236771630796,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.875,
+     "r": 0.5833333333333334,
+     "r_all": 0.5833333333333334,
+     "r2": 0.5,
+     "ndcg": 0.5207208055460661,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "input_tokens": 2798,
+    "output_tokens": 1023
+   }
+  },
+  {
+   "id": "h_data",
+   "candidate_count": 8,
+   "gold_count": 8,
+   "gold_in_candidates": 7,
+   "missing_gold": {
+    "mg:livebench/default": 1
+   },
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1672,
+    "output_tokens": 733
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/english",
+     "arena:text_style_control/hard_prompts_english",
+     "mg:aa-analyst-agent/default"
+    ],
+    "retained_count": 8,
+    "within_candidates": {
+     "p": 0.875,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7540016332560031,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.875,
+     "r": 0.875,
+     "r_all": 0.875,
+     "r2": 1.0,
+     "ndcg": 0.7140482528859959,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "input_tokens": 2780,
+    "output_tokens": 1031
+   }
+  },
+  {
+   "id": "h_html",
+   "candidate_count": 9,
+   "gold_count": 10,
+   "gold_in_candidates": 8,
+   "missing_gold": {
+    "aa_coding": 1,
+    "arena:text_style_control/coding": 1
+   },
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1751,
+    "output_tokens": 835
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/english",
+     "arena:text_style_control/hard_prompts_english",
+     "arena:webdev/overall",
+     "arena:webdev/webdev-html"
+    ],
+    "retained_count": 9,
+    "within_candidates": {
+     "p": 0.8888888888888888,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7597628502744889,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.8888888888888888,
+     "r": 0.8,
+     "r_all": 0.8,
+     "r2": 1.0,
+     "ndcg": 0.6912478264599208,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "input_tokens": 3003,
+    "output_tokens": 1168
+   }
+  },
+  {
+   "id": "h_sci",
+   "candidate_count": 9,
+   "gold_count": 8,
+   "gold_in_candidates": 8,
+   "missing_gold": {},
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1808,
+    "output_tokens": 851
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/english",
+     "arena:text_style_control/hard_prompts_english",
+     "arena:text_style_control/industry_life_and_physical_and_social_science",
+     "mg:hle/no_tools"
+    ],
+    "retained_count": 9,
+    "within_candidates": {
+     "p": 0.8888888888888888,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.764612087582512,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.8888888888888888,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.764612087582512,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "input_tokens": 3060,
+    "output_tokens": 1186
+   }
+  },
+  {
+   "id": "h_legal",
+   "candidate_count": 8,
+   "gold_count": 7,
+   "gold_in_candidates": 7,
+   "missing_gold": {},
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1622,
+    "output_tokens": 741
+   },
+   "policy_8": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 2730,
+    "output_tokens": 1061
+   }
+  },
+  {
+   "id": "h_vd",
+   "candidate_count": 10,
+   "gold_count": 9,
+   "gold_in_candidates": 9,
+   "missing_gold": {},
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1922,
+    "output_tokens": 944
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:text_style_control/english",
+     "arena:text_style_control/hard_prompts_english",
+     "arena:vision_style_control/diagram",
+     "arena:vision_style_control/english",
+     "arena:vision_style_control/overall"
+    ],
+    "retained_count": 10,
+    "within_candidates": {
+     "p": 0.9,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.77402830064297,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.9,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.77402830064297,
+     "irrelevant": 1,
+     "buried": 0
+    },
+    "input_tokens": 3318,
+    "output_tokens": 1318
+   }
+  },
+  {
+   "id": "h_cu",
+   "candidate_count": 6,
+   "gold_count": 6,
+   "gold_in_candidates": 6,
+   "missing_gold": {},
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": null,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": null,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1364,
+    "output_tokens": 545
+   },
+   "policy_8": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": null,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": null,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 2184,
+    "output_tokens": 781
+   }
+  },
+  {
+   "id": "h_doc",
+   "candidate_count": 7,
+   "gold_count": 7,
+   "gold_in_candidates": 7,
+   "missing_gold": {},
+   "policy_7": {
+    "ranked": [],
+    "retained_count": 0,
+    "within_candidates": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 0.0,
+     "r": 0.0,
+     "r_all": 0.0,
+     "r2": 0.0,
+     "ndcg": 0.0,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 1476,
+    "output_tokens": 641
+   },
+   "policy_8": {
+    "ranked": [
+     "arena:agent/overall",
+     "arena:agent_bash_reliability/overall",
+     "arena:agent_praise_complaint/overall",
+     "arena:agent_task_outcome_explicit/overall",
+     "arena:agent_tool_hallucination/overall",
+     "arena:document_style_control/overall",
+     "arena:text_style_control/korean"
+    ],
+    "retained_count": 7,
+    "within_candidates": {
+     "p": 1.0,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7716236771630796,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "full_gold": {
+     "p": 1.0,
+     "r": 1.0,
+     "r_all": 1.0,
+     "r2": 1.0,
+     "ndcg": 0.7716236771630796,
+     "irrelevant": 0,
+     "buried": 0
+    },
+    "input_tokens": 2440,
+    "output_tokens": 900
+   }
+  }
+ ]
+}

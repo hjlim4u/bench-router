@@ -1,0 +1,2736 @@
+{
+ "schema_version": "1.0",
+ "responses": {
+  "h_if1": {
+   "7": {
+    "case_id": "h_if1",
+    "policy": "7",
+    "request_digest": "4c2fc4844667246a66b3dcb8202abf6178c4689ccc4496542845cd844a43ca30",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.73
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.44
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.73
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.52
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.71
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.43
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.73
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.49
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.73
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.5
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "noul",
+      "noul": 0.73
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.32
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "noul",
+      "noul": 0.74
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.35
+     },
+     "relevance:arena:text_style_control/instruction_following": {
+      "type": "noul",
+      "noul": 0.73
+     },
+     "basis:arena:text_style_control/instruction_following": {
+      "type": "choice",
+      "choice": "task:instruction_following",
+      "confidence": 0.95
+     }
+    },
+    "usage": {
+     "input_tokens": 1643,
+     "output_tokens": 755
+    },
+    "elapsed_ms": 1145
+   },
+   "8": {
+    "case_id": "h_if1",
+    "policy": "8",
+    "request_digest": "06694ec50a0f3376be75b20739ec7ca0d6fb20518fde720c58ec37d592439da3",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.71
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.44
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.72
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.48
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.71
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.46
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.69
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.49
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.72
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.48
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.71
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.39
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.72
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.4
+     },
+     "relevance:arena:text_style_control/instruction_following": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.72
+     },
+     "basis:arena:text_style_control/instruction_following": {
+      "type": "choice",
+      "choice": "task:instruction_following",
+      "confidence": 0.97
+     }
+    },
+    "usage": {
+     "input_tokens": 2751,
+     "output_tokens": 1051
+    },
+    "elapsed_ms": 193
+   }
+  },
+  "h_if3": {
+   "7": {
+    "case_id": "h_if3",
+    "policy": "7",
+    "request_digest": "843e80b7a0dc2e724592931337a1e7083ca3bf3e690cfe0d8f6784b06be1ff02",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.68
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.6
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.67
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.53
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.68
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.55
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.68
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.56
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.68
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.5
+     },
+     "relevance:arena:text_style_control/german": {
+      "type": "noul",
+      "noul": 0.67
+     },
+     "basis:arena:text_style_control/german": {
+      "type": "choice",
+      "choice": "lang:de",
+      "confidence": 0.39
+     },
+     "relevance:arena:text_style_control/instruction_following": {
+      "type": "noul",
+      "noul": 0.68
+     },
+     "basis:arena:text_style_control/instruction_following": {
+      "type": "choice",
+      "choice": "task:instruction_following",
+      "confidence": 0.93
+     }
+    },
+    "usage": {
+     "input_tokens": 1517,
+     "output_tokens": 659
+    },
+    "elapsed_ms": 177
+   },
+   "8": {
+    "case_id": "h_if3",
+    "policy": "8",
+    "request_digest": "13ac312e9ea563a5fe73c250525581287d1d7c0e6c74182b5ebc15da1d783baa",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.61
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.53
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.61
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.61
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.63
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.61
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.6
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.55
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.57
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.62
+     },
+     "relevance:arena:text_style_control/german": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.6
+     },
+     "basis:arena:text_style_control/german": {
+      "type": "choice",
+      "choice": "lang:de",
+      "confidence": 0.56
+     },
+     "relevance:arena:text_style_control/instruction_following": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.6
+     },
+     "basis:arena:text_style_control/instruction_following": {
+      "type": "choice",
+      "choice": "task:instruction_following",
+      "confidence": 0.95
+     }
+    },
+    "usage": {
+     "input_tokens": 2481,
+     "output_tokens": 918
+    },
+    "elapsed_ms": 179
+   }
+  },
+  "h_hard2": {
+   "7": {
+    "case_id": "h_hard2",
+    "policy": "7",
+    "request_digest": "7fc6ef7bb5b466fcf28b31a4104edeb9d7ec428995619b5d1f9e2ceb09980570",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.61
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.2
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.63
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.16
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.16
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.19
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.16
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.15
+     },
+     "relevance:arena:text_style_control/hard_prompts": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:text_style_control/hard_prompts": {
+      "type": "choice",
+      "choice": "difficulty:hard_prompts",
+      "confidence": 0.15
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "difficulty:hard_prompts",
+      "confidence": 0.18
+     },
+     "relevance:arena:text_style_control/industry_mathematical": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:text_style_control/industry_mathematical": {
+      "type": "choice",
+      "choice": "domain:mathematical",
+      "confidence": 0.57
+     },
+     "relevance:arena:text_style_control/math": {
+      "type": "noul",
+      "noul": 0.61
+     },
+     "basis:arena:text_style_control/math": {
+      "type": "choice",
+      "choice": "task:math",
+      "confidence": 0.88
+     }
+    },
+    "usage": {
+     "input_tokens": 1956,
+     "output_tokens": 944
+    },
+    "elapsed_ms": 170
+   },
+   "8": {
+    "case_id": "h_hard2",
+    "policy": "8",
+    "request_digest": "6826132589a56409e464d40f34654d60c16bd4950b30d1cf3079e358cb2bdb7d",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.36
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.2
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.35
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.2
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.36
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.25
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.41
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.24
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.35
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.24
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.35
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.21
+     },
+     "relevance:arena:text_style_control/hard_prompts": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.35
+     },
+     "basis:arena:text_style_control/hard_prompts": {
+      "type": "choice",
+      "choice": "difficulty:hard_prompts",
+      "confidence": 0.43
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.39
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "difficulty:hard_prompts",
+      "confidence": 0.45
+     },
+     "relevance:arena:text_style_control/industry_mathematical": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.33
+     },
+     "basis:arena:text_style_control/industry_mathematical": {
+      "type": "choice",
+      "choice": "domain:mathematical",
+      "confidence": 0.76
+     },
+     "relevance:arena:text_style_control/math": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.37
+     },
+     "basis:arena:text_style_control/math": {
+      "type": "choice",
+      "choice": "task:math",
+      "confidence": 0.93
+     }
+    },
+    "usage": {
+     "input_tokens": 3352,
+     "output_tokens": 1344
+    },
+    "elapsed_ms": 187
+   }
+  },
+  "h_swit2": {
+   "7": {
+    "case_id": "h_swit2",
+    "policy": "7",
+    "request_digest": "6a2077ac0ff7a47dadad4a627c99ba0424538502f84c8c84e78244e01f7b02e5",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.56
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.25
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.54
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.24
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.55
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.19
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.54
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.24
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.55
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.25
+     },
+     "relevance:arena:text_style_control/industry_software_and_it_services": {
+      "type": "noul",
+      "noul": 0.54
+     },
+     "basis:arena:text_style_control/industry_software_and_it_services": {
+      "type": "choice",
+      "choice": "domain:software_it",
+      "confidence": 0.4
+     },
+     "relevance:arena:text_style_control/korean": {
+      "type": "noul",
+      "noul": 0.55
+     },
+     "basis:arena:text_style_control/korean": {
+      "type": "choice",
+      "choice": "lang:ko",
+      "confidence": 0.29
+     }
+    },
+    "usage": {
+     "input_tokens": 1509,
+     "output_tokens": 653
+    },
+    "elapsed_ms": 229
+   },
+   "8": {
+    "case_id": "h_swit2",
+    "policy": "8",
+    "request_digest": "3c9c604210dfce69477b020e36feaa0f22a6c1d4754b498ae57b96b440441ab7",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.17
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.3
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.19
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.34
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.2
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.38
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.19
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.38
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.21
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.37
+     },
+     "relevance:arena:text_style_control/industry_software_and_it_services": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.24
+     },
+     "basis:arena:text_style_control/industry_software_and_it_services": {
+      "type": "choice",
+      "choice": "domain:software_it",
+      "confidence": 0.65
+     },
+     "relevance:arena:text_style_control/korean": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.2
+     },
+     "basis:arena:text_style_control/korean": {
+      "type": "choice",
+      "choice": "lang:ko",
+      "confidence": 0.4
+     }
+    },
+    "usage": {
+     "input_tokens": 2473,
+     "output_tokens": 930
+    },
+    "elapsed_ms": 173
+   }
+  },
+  "h_alt": {
+   "7": {
+    "case_id": "h_alt",
+    "policy": "7",
+    "request_digest": "1fe2710425748fc384cd0e6fa1e97fed49f5b8eba5a7d33084673da8842ddc16",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.56
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.18
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.56
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.2
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.56
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.18
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.56
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.18
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.55
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.24
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "noul",
+      "noul": 0.56
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.07
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "noul",
+      "noul": 0.56
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.08
+     },
+     "relevance:arena:vision_style_control/english": {
+      "type": "noul",
+      "noul": 0.55
+     },
+     "basis:arena:vision_style_control/english": {
+      "type": "choice",
+      "choice": "task:vision",
+      "confidence": 0.75
+     },
+     "relevance:arena:vision_style_control/overall": {
+      "type": "noul",
+      "noul": 0.56
+     },
+     "basis:arena:vision_style_control/overall": {
+      "type": "choice",
+      "choice": "task:vision",
+      "confidence": 0.67
+     }
+    },
+    "usage": {
+     "input_tokens": 1755,
+     "output_tokens": 844
+    },
+    "elapsed_ms": 166
+   },
+   "8": {
+    "case_id": "h_alt",
+    "policy": "8",
+    "request_digest": "b8c5f6bc1a53b298b48e6a251446812337b15540df9d06aa77f8747fd2aa09ef",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.35
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.33
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.33
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.34
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.35
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.34
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.37
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.34
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.32
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.37
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.36
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.17
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.32
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.13
+     },
+     "relevance:arena:vision_style_control/english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.36
+     },
+     "basis:arena:vision_style_control/english": {
+      "type": "choice",
+      "choice": "task:vision",
+      "confidence": 0.86
+     },
+     "relevance:arena:vision_style_control/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.29
+     },
+     "basis:arena:vision_style_control/overall": {
+      "type": "choice",
+      "choice": "task:vision",
+      "confidence": 0.85
+     }
+    },
+    "usage": {
+     "input_tokens": 3007,
+     "output_tokens": 1177
+    },
+    "elapsed_ms": 174
+   }
+  },
+  "h_fr": {
+   "7": {
+    "case_id": "h_fr",
+    "policy": "7",
+    "request_digest": "00722993c5e3b23f311b357bc4fcf61c20dfa8cd317f3072ee1ab4894aa90d73",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.7
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.46
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.69
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.48
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.71
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.43
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.7
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.46
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.7
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.48
+     },
+     "relevance:arena:text_style_control/french": {
+      "type": "noul",
+      "noul": 0.71
+     },
+     "basis:arena:text_style_control/french": {
+      "type": "choice",
+      "choice": "lang:fr",
+      "confidence": 0.87
+     },
+     "relevance:arena:text_style_control/industry_writing_and_literature_and_language": {
+      "type": "noul",
+      "noul": 0.7
+     },
+     "basis:arena:text_style_control/industry_writing_and_literature_and_language": {
+      "type": "choice",
+      "choice": "domain:writing_language",
+      "confidence": 0.37
+     }
+    },
+    "usage": {
+     "input_tokens": 1488,
+     "output_tokens": 657
+    },
+    "elapsed_ms": 168
+   },
+   "8": {
+    "case_id": "h_fr",
+    "policy": "8",
+    "request_digest": "454830f51727235475ce20c8f829b51b064505b821b896e999905f5d18f202dd",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.25
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.28
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.25
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.4
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.24
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.24
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:text_style_control/french": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.25
+     },
+     "basis:arena:text_style_control/french": {
+      "type": "choice",
+      "choice": "lang:fr",
+      "confidence": 0.92
+     },
+     "relevance:arena:text_style_control/industry_writing_and_literature_and_language": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.36
+     },
+     "basis:arena:text_style_control/industry_writing_and_literature_and_language": {
+      "type": "choice",
+      "choice": "domain:writing_language",
+      "confidence": 0.51
+     }
+    },
+    "usage": {
+     "input_tokens": 2452,
+     "output_tokens": 916
+    },
+    "elapsed_ms": 270
+   }
+  },
+  "h_zh": {
+   "7": {
+    "case_id": "h_zh",
+    "policy": "7",
+    "request_digest": "e9828dd331ca57264cb712d073200f791fb3f6d9d6cb941f533451ec8ab88218",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.7
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.46
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.7
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.71
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.71
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.43
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.7
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.43
+     },
+     "relevance:arena:text_style_control/chinese": {
+      "type": "noul",
+      "noul": 0.7
+     },
+     "basis:arena:text_style_control/chinese": {
+      "type": "choice",
+      "choice": "lang:zh",
+      "confidence": 0.79
+     },
+     "relevance:arena:text_style_control/industry_life_and_physical_and_social_science": {
+      "type": "noul",
+      "noul": 0.71
+     },
+     "basis:arena:text_style_control/industry_life_and_physical_and_social_science": {
+      "type": "choice",
+      "choice": "domain:science",
+      "confidence": 0.28
+     }
+    },
+    "usage": {
+     "input_tokens": 1499,
+     "output_tokens": 659
+    },
+    "elapsed_ms": 175
+   },
+   "8": {
+    "case_id": "h_zh",
+    "policy": "8",
+    "request_digest": "208cedfefe4516f937c0e5bc9522c3f945652deb3342484a31b98b077859f2fc",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.36
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.46
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.33
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.44
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.29
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.32
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.38
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.35
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.38
+     },
+     "relevance:arena:text_style_control/chinese": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.31
+     },
+     "basis:arena:text_style_control/chinese": {
+      "type": "choice",
+      "choice": "lang:zh",
+      "confidence": 0.89
+     },
+     "relevance:arena:text_style_control/industry_life_and_physical_and_social_science": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.28
+     },
+     "basis:arena:text_style_control/industry_life_and_physical_and_social_science": {
+      "type": "choice",
+      "choice": "domain:science",
+      "confidence": 0.51
+     }
+    },
+    "usage": {
+     "input_tokens": 2463,
+     "output_tokens": 918
+    },
+    "elapsed_ms": 171
+   }
+  },
+  "h_ru": {
+   "7": {
+    "case_id": "h_ru",
+    "policy": "7",
+    "request_digest": "214c41aa5054be3b654929c0c4b64e8b0a88c002799da4351b8479b6b68ecdfb",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.76
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.35
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.76
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.34
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.37
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.37
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.38
+     },
+     "relevance:arena:text_style_control/coding": {
+      "type": "noul",
+      "noul": 0.76
+     },
+     "basis:arena:text_style_control/coding": {
+      "type": "choice",
+      "choice": "task:coding",
+      "confidence": 0.89
+     },
+     "relevance:arena:text_style_control/russian": {
+      "type": "noul",
+      "noul": 0.75
+     },
+     "basis:arena:text_style_control/russian": {
+      "type": "choice",
+      "choice": "lang:ru",
+      "confidence": 0.23
+     },
+     "relevance:mg:deepswe/default": {
+      "type": "noul",
+      "noul": 0.76
+     },
+     "basis:mg:deepswe/default": {
+      "type": "choice",
+      "choice": "task:repo_coding",
+      "confidence": 0.96
+     }
+    },
+    "usage": {
+     "input_tokens": 1690,
+     "output_tokens": 725
+    },
+    "elapsed_ms": 174
+   },
+   "8": {
+    "case_id": "h_ru",
+    "policy": "8",
+    "request_digest": "4164608d45a6ae17c993373b08cd86495512edd62662033dc115cba61b6932ce",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.83
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.49
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.8
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.48
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.8
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.46
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.81
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.44
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.79
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.52
+     },
+     "relevance:arena:text_style_control/coding": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.79
+     },
+     "basis:arena:text_style_control/coding": {
+      "type": "choice",
+      "choice": "task:coding",
+      "confidence": 0.96
+     },
+     "relevance:arena:text_style_control/russian": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.83
+     },
+     "basis:arena:text_style_control/russian": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.2
+     },
+     "relevance:mg:deepswe/default": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.81
+     },
+     "basis:mg:deepswe/default": {
+      "type": "choice",
+      "choice": "task:repo_coding",
+      "confidence": 0.97
+     }
+    },
+    "usage": {
+     "input_tokens": 2798,
+     "output_tokens": 1023
+    },
+    "elapsed_ms": 170
+   }
+  },
+  "h_data": {
+   "7": {
+    "case_id": "h_data",
+    "policy": "7",
+    "request_digest": "33be79677787dd7c8b661d7a5b760cda69bbe93ecd00d5ca98ce91dff54911dd",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.65
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.09
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.65
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.18
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.64
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.11
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.65
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.16
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.66
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.1
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "noul",
+      "noul": 0.66
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.13
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "noul",
+      "noul": 0.64
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.09
+     },
+     "relevance:mg:aa-analyst-agent/default": {
+      "type": "noul",
+      "noul": 0.65
+     },
+     "basis:mg:aa-analyst-agent/default": {
+      "type": "choice",
+      "choice": "task:data_analysis",
+      "confidence": 0.92
+     }
+    },
+    "usage": {
+     "input_tokens": 1672,
+     "output_tokens": 733
+    },
+    "elapsed_ms": 176
+   },
+   "8": {
+    "case_id": "h_data",
+    "policy": "8",
+    "request_digest": "0a72224997f4f189dc7a48b200d4d6165eb1410d73ae858f4604fdea1d32f0ba",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.52
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.55
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.38
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.52
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.38
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.53
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.4
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.56
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.35
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.49
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.07
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.49
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.07
+     },
+     "relevance:mg:aa-analyst-agent/default": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.49
+     },
+     "basis:mg:aa-analyst-agent/default": {
+      "type": "choice",
+      "choice": "task:data_analysis",
+      "confidence": 0.93
+     }
+    },
+    "usage": {
+     "input_tokens": 2780,
+     "output_tokens": 1031
+    },
+    "elapsed_ms": 174
+   }
+  },
+  "h_html": {
+   "7": {
+    "case_id": "h_html",
+    "policy": "7",
+    "request_digest": "e6cb7cccc2c60644e92d611e5d41ef1fb1c6423dac3bdca2569352777190be52",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.78
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.34
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.37
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.78
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.35
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.37
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "noul",
+      "noul": 0.78
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.19
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.17
+     },
+     "relevance:arena:webdev/overall": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:webdev/overall": {
+      "type": "choice",
+      "choice": "task:webdev_html",
+      "confidence": 0.96
+     },
+     "relevance:arena:webdev/webdev-html": {
+      "type": "noul",
+      "noul": 0.78
+     },
+     "basis:arena:webdev/webdev-html": {
+      "type": "choice",
+      "choice": "task:webdev_html",
+      "confidence": 0.96
+     }
+    },
+    "usage": {
+     "input_tokens": 1751,
+     "output_tokens": 835
+    },
+    "elapsed_ms": 167
+   },
+   "8": {
+    "case_id": "h_html",
+    "policy": "8",
+    "request_digest": "757f97403ad173400399b687c687a4b203bf04ead5bbafb6f0dc342ae735557a",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.89
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.43
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.88
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.38
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.87
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.4
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.89
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.38
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.88
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.48
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.87
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.15
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.88
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.21
+     },
+     "relevance:arena:webdev/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.85
+     },
+     "basis:arena:webdev/overall": {
+      "type": "choice",
+      "choice": "task:webdev_html",
+      "confidence": 0.99
+     },
+     "relevance:arena:webdev/webdev-html": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.88
+     },
+     "basis:arena:webdev/webdev-html": {
+      "type": "choice",
+      "choice": "task:webdev_html",
+      "confidence": 0.97
+     }
+    },
+    "usage": {
+     "input_tokens": 3003,
+     "output_tokens": 1168
+    },
+    "elapsed_ms": 181
+   }
+  },
+  "h_sci": {
+   "7": {
+    "case_id": "h_sci",
+    "policy": "7",
+    "request_digest": "32fd6ddf9ed77f7050624a3ca78c4be7c5d3333d3cdb1f8de9436d2e45181fe4",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.13
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.13
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.61
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.1
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.13
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.62
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.11
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "noul",
+      "noul": 0.6
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.09
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "noul",
+      "noul": 0.6
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.08
+     },
+     "relevance:arena:text_style_control/industry_life_and_physical_and_social_science": {
+      "type": "noul",
+      "noul": 0.6
+     },
+     "basis:arena:text_style_control/industry_life_and_physical_and_social_science": {
+      "type": "choice",
+      "choice": "domain:science",
+      "confidence": 0.49
+     },
+     "relevance:mg:hle/no_tools": {
+      "type": "noul",
+      "noul": 0.61
+     },
+     "basis:mg:hle/no_tools": {
+      "type": "choice",
+      "choice": "task:science_reasoning",
+      "confidence": 0.83
+     }
+    },
+    "usage": {
+     "input_tokens": 1808,
+     "output_tokens": 851
+    },
+    "elapsed_ms": 183
+   },
+   "8": {
+    "case_id": "h_sci",
+    "policy": "8",
+    "request_digest": "9d927739805a8652a8d7871c4dfed49d540b038cc334b0e96d2b4bb7711b808e",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.27
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.2
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.23
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.19
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.25
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.19
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.24
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.18
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.24
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.16
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.25
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.23
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.25
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.24
+     },
+     "relevance:arena:text_style_control/industry_life_and_physical_and_social_science": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.28
+     },
+     "basis:arena:text_style_control/industry_life_and_physical_and_social_science": {
+      "type": "choice",
+      "choice": "domain:science",
+      "confidence": 0.77
+     },
+     "relevance:mg:hle/no_tools": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.23
+     },
+     "basis:mg:hle/no_tools": {
+      "type": "choice",
+      "choice": "task:science_reasoning",
+      "confidence": 0.89
+     }
+    },
+    "usage": {
+     "input_tokens": 3060,
+     "output_tokens": 1186
+    },
+    "elapsed_ms": 183
+   }
+  },
+  "h_legal": {
+   "7": {
+    "case_id": "h_legal",
+    "policy": "7",
+    "request_digest": "d95b0faeb4eb66e3e9581ca559f0adee65b581aa94154b2beecb83e08cf95064",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.57
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.11
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.58
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.1
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.57
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.14
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.57
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.1
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.57
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.1
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "noul",
+      "noul": 0.58
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.07
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "noul",
+      "noul": 0.58
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "lang:en",
+      "confidence": 0.09
+     },
+     "relevance:arena:text_style_control/industry_legal_and_government": {
+      "type": "noul",
+      "noul": 0.57
+     },
+     "basis:arena:text_style_control/industry_legal_and_government": {
+      "type": "choice",
+      "choice": "domain:legal_government",
+      "confidence": 0.57
+     }
+    },
+    "usage": {
+     "input_tokens": 1622,
+     "output_tokens": 741
+    },
+    "elapsed_ms": 170
+   },
+   "8": {
+    "case_id": "h_legal",
+    "policy": "8",
+    "request_digest": "6e2d0b72cee5b7b2200376393608aa0c6759b6a49ccc9f6f535a1d1bf8875790",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.35
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.3
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.35
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.26
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.29
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.3
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.31
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.25
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.29
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.28
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.29
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.17
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.31
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.17
+     },
+     "relevance:arena:text_style_control/industry_legal_and_government": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.31
+     },
+     "basis:arena:text_style_control/industry_legal_and_government": {
+      "type": "choice",
+      "choice": "domain:legal_government",
+      "confidence": 0.73
+     }
+    },
+    "usage": {
+     "input_tokens": 2730,
+     "output_tokens": 1061
+    },
+    "elapsed_ms": 181
+   }
+  },
+  "h_vd": {
+   "7": {
+    "case_id": "h_vd",
+    "policy": "7",
+    "request_digest": "7057519a122fc8a64573d4e9ddf8dece8e28372f5547f5a613003e3b996e1c18",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.59
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.16
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.6
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.11
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.59
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.13
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.59
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.11
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.59
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.1
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "noul",
+      "noul": 0.6
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.11
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "noul",
+      "noul": 0.59
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.15
+     },
+     "relevance:arena:vision_style_control/diagram": {
+      "type": "noul",
+      "noul": 0.6
+     },
+     "basis:arena:vision_style_control/diagram": {
+      "type": "choice",
+      "choice": "task:vision_diagram",
+      "confidence": 0.83
+     },
+     "relevance:arena:vision_style_control/english": {
+      "type": "noul",
+      "noul": 0.59
+     },
+     "basis:arena:vision_style_control/english": {
+      "type": "choice",
+      "choice": "task:vision",
+      "confidence": 0.71
+     },
+     "relevance:arena:vision_style_control/overall": {
+      "type": "noul",
+      "noul": 0.59
+     },
+     "basis:arena:vision_style_control/overall": {
+      "type": "choice",
+      "choice": "task:vision",
+      "confidence": 0.75
+     }
+    },
+    "usage": {
+     "input_tokens": 1922,
+     "output_tokens": 944
+    },
+    "elapsed_ms": 222
+   },
+   "8": {
+    "case_id": "h_vd",
+    "policy": "8",
+    "request_digest": "e9a8f3d1cf2e8e59cb8d6c0722805379f7bc56e235400f3d9fb667280351027f",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.33
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.4
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.42
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.39
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.43
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.37
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.4
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.39
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.4
+     },
+     "relevance:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.39
+     },
+     "basis:arena:text_style_control/english": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.25
+     },
+     "relevance:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.41
+     },
+     "basis:arena:text_style_control/hard_prompts_english": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.24
+     },
+     "relevance:arena:vision_style_control/diagram": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.35
+     },
+     "basis:arena:vision_style_control/diagram": {
+      "type": "choice",
+      "choice": "task:vision_diagram",
+      "confidence": 0.91
+     },
+     "relevance:arena:vision_style_control/english": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.36
+     },
+     "basis:arena:vision_style_control/english": {
+      "type": "choice",
+      "choice": "task:vision",
+      "confidence": 0.84
+     },
+     "relevance:arena:vision_style_control/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.39
+     },
+     "basis:arena:vision_style_control/overall": {
+      "type": "choice",
+      "choice": "task:vision",
+      "confidence": 0.85
+     }
+    },
+    "usage": {
+     "input_tokens": 3318,
+     "output_tokens": 1318
+    },
+    "elapsed_ms": 177
+   }
+  },
+  "h_cu": {
+   "7": {
+    "case_id": "h_cu",
+    "policy": "7",
+    "request_digest": "7e86754821541185a29891f809a17a91cbf55d12530fd36eaa531fd90c8b8468",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.36
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__unrelated__",
+      "confidence": 0.11
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.35
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__unrelated__",
+      "confidence": 0.11
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.37
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__unrelated__",
+      "confidence": 0.11
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.36
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__unrelated__",
+      "confidence": 0.09
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.36
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__unrelated__",
+      "confidence": 0.11
+     },
+     "relevance:arena:text_style_control/korean": {
+      "type": "noul",
+      "noul": 0.36
+     },
+     "basis:arena:text_style_control/korean": {
+      "type": "choice",
+      "choice": "lang:ko",
+      "confidence": 0.15
+     }
+    },
+    "usage": {
+     "input_tokens": 1364,
+     "output_tokens": 545
+    },
+    "elapsed_ms": 208
+   },
+   "8": {
+    "case_id": "h_cu",
+    "policy": "8",
+    "request_digest": "e83e99b7e29a558f3f7f26c9c170b3c49a6c147791def0bd1364d9f1dbf516a7",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.68
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.06
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.63
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.1
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.65
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.02
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.68
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__unknown__",
+      "confidence": 0.02
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.68
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.06
+     },
+     "relevance:arena:text_style_control/korean": {
+      "type": "choice",
+      "choice": "not_applicable",
+      "confidence": 0.67
+     },
+     "basis:arena:text_style_control/korean": {
+      "type": "choice",
+      "choice": "lang:ko",
+      "confidence": 0.28
+     }
+    },
+    "usage": {
+     "input_tokens": 2184,
+     "output_tokens": 781
+    },
+    "elapsed_ms": 175
+   }
+  },
+  "h_doc": {
+   "7": {
+    "case_id": "h_doc",
+    "policy": "7",
+    "request_digest": "481e22665e7227dcc8545cc4d1aaa2a377d1588323f93cbe02d54903460156b0",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.48
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "noul",
+      "noul": 0.79
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.46
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "noul",
+      "noul": 0.77
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.49
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "noul",
+      "noul": 0.78
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.48
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "noul",
+      "noul": 0.76
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.44
+     },
+     "relevance:arena:document_style_control/overall": {
+      "type": "noul",
+      "noul": 0.78
+     },
+     "basis:arena:document_style_control/overall": {
+      "type": "choice",
+      "choice": "task:document",
+      "confidence": 0.96
+     },
+     "relevance:arena:text_style_control/korean": {
+      "type": "noul",
+      "noul": 0.78
+     },
+     "basis:arena:text_style_control/korean": {
+      "type": "choice",
+      "choice": "lang:ko",
+      "confidence": 0.33
+     }
+    },
+    "usage": {
+     "input_tokens": 1476,
+     "output_tokens": 641
+    },
+    "elapsed_ms": 212
+   },
+   "8": {
+    "case_id": "h_doc",
+    "policy": "8",
+    "request_digest": "f00c2447371820535cc32c7c71da19c950d02f4c3095f420eed9f0f4f120ca6e",
+    "provider": "jev",
+    "model": "jev-1.13.0",
+    "answers": {
+     "relevance:arena:agent/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.67
+     },
+     "basis:arena:agent/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.56
+     },
+     "relevance:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.68
+     },
+     "basis:arena:agent_bash_reliability/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.56
+     },
+     "relevance:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.71
+     },
+     "basis:arena:agent_praise_complaint/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.56
+     },
+     "relevance:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.69
+     },
+     "basis:arena:agent_task_outcome_explicit/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.56
+     },
+     "relevance:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.68
+     },
+     "basis:arena:agent_tool_hallucination/overall": {
+      "type": "choice",
+      "choice": "__supporting__",
+      "confidence": 0.58
+     },
+     "relevance:arena:document_style_control/overall": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.67
+     },
+     "basis:arena:document_style_control/overall": {
+      "type": "choice",
+      "choice": "task:document",
+      "confidence": 0.99
+     },
+     "relevance:arena:text_style_control/korean": {
+      "type": "choice",
+      "choice": "direct",
+      "confidence": 0.69
+     },
+     "basis:arena:text_style_control/korean": {
+      "type": "choice",
+      "choice": "lang:ko",
+      "confidence": 0.29
+     }
+    },
+    "usage": {
+     "input_tokens": 2440,
+     "output_tokens": 900
+    },
+    "elapsed_ms": 168
+   }
+  }
+ },
+ "failures": []
+}
