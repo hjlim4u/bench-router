@@ -97,6 +97,8 @@ Each step cites the findings it rests on. `judgment` marks steps no source suppo
 
 ## Comparison with the current design
 
+Update 2026-12-03: steps 3–6 were implemented as policy 8 (directness grades, labelled indirect evidence, per-unit `comparison_details`, reported certainty), with one-level task parents. A holdout calibration against draft labels keeps a `not_applicable` answer whose basis names a matched requirement as `one_step_indirect` (`eval/results/NOTES-relevance-calibration.md`). Steps 2 (human label check), 7 and 8–9 remain open. The list below describes the code before that change.
+
 Code as of 2026-12-03:
 
 - **Retrieval.** `bench_router/evidence.py:218-253` collects units whose facets overlap the task's facets. It drops units of a different task type and withholds generic units when specific ones exist. It orders the rest by how many facets match. This is a coarse directness order and agrees with step 4's "most direct first." ^[extracted]

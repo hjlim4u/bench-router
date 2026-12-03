@@ -595,5 +595,24 @@ class ParentFallback(unittest.TestCase):
                                    **dict.fromkeys(["vision_ocr", "vision_diagram", "vision_homework", "gui_grounding"], "vision")})
 
 
+class GradeCalibration(unittest.TestCase):
+    def test_v09_calibration_rules_score_gradable_pairs(self):
+        from eval import relevance_calibration as cal
+        packets = [{"id": "c", "request": {"state": {"suites": {"s": {
+            "u/a": {"facets": {"task": ["coding"]}}, "u/b": {"facets": {"task": ["coding"]}},
+            "u/z": {"facets": {"task": ["coding"]}}, "u/sig": {"facets": {"agent_signal": ["overall"]}}}}}}}]
+        answers = {"c": {**{f"relevance:{u}": {"choice": g} for u, g in
+                            (("u/a", "direct"), ("u/b", "not_applicable"), ("u/z", "direct"), ("u/sig", "direct"))},
+                         **{f"basis:{u}": {"choice": b} for u, b in
+                            (("u/a", "task:coding"), ("u/b", "task:coding"), ("u/z", "__supporting__"), ("u/sig", "x"))}}}
+        rows = cal.pairs(packets, answers, {"c": {"u/a": 2, "u/b": 1, "u/sig": 1}})
+        self.assertEqual(sorted(rows), [(0, "direct", "__supporting__"), (1, "not_applicable", "task:coding"),
+                                        (2, "direct", "task:coding")])  # agent-signal unit is never graded
+        rules = cal.score_rows(rows)["rules"]
+        self.assertEqual((rules["policy8"]["kept"], rules["policy8"]["recall"]), (2, 0.5))
+        self.assertEqual((rules["grade_or_basis"]["kept"], rules["grade_or_basis"]["recall"]), (3, 1.0))
+        self.assertEqual(rules["basis_only"]["gain0_rejected"], "1/1")
+
+
 if __name__ == "__main__":
     unittest.main()

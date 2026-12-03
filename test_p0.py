@@ -98,8 +98,10 @@ def guided_reply(packet, chosen, **overrides):
         elif key.startswith("relevance:"):
             choice = "not_applicable"
         elif key.startswith("basis:"):
+            # A consistent decider gives a rejection reason for not_applicable (a requirement basis would be kept, v167).
             bases = [x for x in q["criteria"] if not x.startswith("__")]
-            choice = bases[0] if bases else "__unknown__"
+            graded = overrides.get("relevance:" + key[len("basis:"):], "not_applicable")
+            choice = "__unrelated__" if graded == "not_applicable" else bases[0] if bases else "__unknown__"
         answers[key] = {"type": "choice", "choice": overrides.get(key, choice)}
     response = {"request_digest": packet.get("decision", {}).get("request_digest") or packet["assessment_digest"],
                 "provider": "subagent", "model": "gpt-6-luna", "answers": answers}
@@ -1522,7 +1524,7 @@ class P0VendorGuidance(unittest.TestCase):
         idx = self.indexed()
         snap = self.exact({"light": {"u/coding": 0.9}, "strong": {"u/coding": 0.6}})
         packet = self.route(index=idx, snap=snap, response=guided_reply(self.fit_packet(index=idx, snap=snap), "__tie__"))
-        for basis in ("task:coding", "__supporting__", "__unknown__"):
+        for basis in ("__supporting__", "__unknown__"):  # a requirement basis with not_applicable: v167
             response = guided_reply(packet, "__tie__", **{"relevance:u/coding": "not_applicable", "basis:u/coding": basis})
             assessment = self.d.evaluate(self.task, self.cfg, MAPPING, snap, [], NOW, host="codex", env={}, index=idx, response=response)
             record = assessment["evidence"]["relevance"]["u/coding"]
@@ -2370,6 +2372,18 @@ class P0VendorGuidance(unittest.TestCase):
             self.d.validate_selection(selection)
         selection["assessment_digest"] = self.d.assessment_digest(selection["decision"])
         self.assertEqual(self.route(selection=selection, **kw)["status"], "stale_assessment")
+
+    def test_v167_requirement_basis_keeps_not_applicable_answer(self):
+        uid = "u/coding"
+        kw, packet = self.parent_benchmark_packet()
+        for basis, grade in (("task:coding", "one_step_indirect"), ("__unrelated__", "not_applicable")):
+            with self.subTest(basis=basis):
+                response = guided_reply(packet, "__tie__", **{f"relevance:{uid}": "not_applicable", f"basis:{uid}": basis})
+                record = self.route(response=response, **kw)["decision"]["evaluation"]["relevance"][uid]
+                self.assertEqual(record["grade"], grade)
+                self.assertEqual(record.get("answered_grade"), "not_applicable" if basis == "task:coding" else None)
+                if basis == "task:coding":
+                    self.assertIn("answered not applicable", record["reason"])
 
 
 if __name__ == "__main__":
