@@ -2273,6 +2273,104 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertEqual(evidence["relevance"][uid]["grade"], "two_steps_indirect")
         self.assertEqual(evidence["comparisons"][uid], ["light"])
 
+    def parent_index(self):
+        index = self.indexed()
+        index["facets"]["task"]["repo_coding"]["parent"] = "coding"
+        self.task["facets"] = {}
+        self.d.evidence._validate_index(index)
+        return index
+
+    def parent_benchmark_packet(self):
+        uid = "u/coding"
+        kw = {"index": self.parent_index(), "snap": self.exact({"light": {uid: 0.9}, "strong": {uid: 0.6}})}
+        analysis = guided_reply(self.route(**kw), "__tie__", **{"facet:task:repo_coding": 1.0})
+        guidance = self.route(response=analysis, **kw)
+        return kw, self.route(response=guided_reply(guidance, "__tie__"), **kw)
+
+    def test_v163_parent_backed_child_is_taggable_and_listed(self):
+        index = self.parent_index()
+        self.assertNotIn("task:repo_coding", index["postings"])
+        request = self.d.analysis_request(self.task, index, {})
+        self.assertIn("facet:task:repo_coding", request["questions"])
+        self.assertNotIn("facet:task:terminal_ops", request["questions"])
+        with mock.patch.object(self.d.evidence, "load_index", return_value=index):
+            result = cli._wiki(mock.Mock(action="facets"))
+        self.assertEqual(result["facets"]["task"]["repo_coding"], index["facets"]["task"]["repo_coding"]["desc"])
+        self.assertEqual(result["detection"]["task"]["repo_coding"], "self")
+        self.assertNotIn("terminal_ops", result["facets"]["task"])
+
+    def test_v164_parent_match_cannot_be_direct(self):
+        uid = "u/coding"
+        kw, packet = self.parent_benchmark_packet()
+        request = packet["decision_request"]
+        self.assertEqual(set(request["questions"]), {f"relevance:{uid}", f"basis:{uid}"})
+        description = request["state"]["suites"]["fixture"][uid]
+        self.assertIn("task:coding, one level above the requested task:repo_coding", description["hierarchy"])
+        self.assertEqual(set(description), {"desc", "metric", "facets", "hierarchy"})
+        for profile in self.ps:
+            self.assertNotIn(profile["model_id"], json.dumps(request))
+        response = guided_reply(packet, "__tie__", **{f"relevance:{uid}": "direct"})
+        record = self.route(response=response, **kw)["decision"]["evaluation"]["relevance"][uid]
+        self.assertEqual(record["grade"], "one_step_indirect")
+        self.assertEqual(record["basis"], "task:coding")
+        self.assertIn("one level above the requested task value", record["reason"])
+
+    def test_v165_parent_indirectness_is_counted_once(self):
+        uid = "u/coding"
+        kw, packet = self.parent_benchmark_packet()
+        for grade in ("one_step_indirect", "two_steps_indirect", "not_applicable"):
+            with self.subTest(grade=grade):
+                overrides = {f"relevance:{uid}": grade}
+                if grade == "not_applicable":
+                    overrides[f"basis:{uid}"] = "__unknown__"
+                response = guided_reply(packet, "__tie__", **overrides)
+                record = self.route(response=response, **kw)["decision"]["evaluation"]["relevance"][uid]
+                self.assertEqual(record["grade"], grade)
+                self.assertEqual(record["fallback"], [{"child": "repo_coding", "parent": "coding"}])
+                if grade == "not_applicable":
+                    self.assertEqual(record["reason"], self.d.RELEVANCE_BASES["__unknown__"])
+
+    def test_v166_parent_assessment_replays_and_rejects_tampering(self):
+        uid = "u/coding"
+        kw, packet = self.parent_benchmark_packet()
+        response = guided_reply(packet, "__tie__", **{f"relevance:{uid}": "direct"})
+        root = Path(self.tmp.name)
+        task_path, response_path = root / "task.json", root / "response.json"
+        task_path.write_text(json.dumps({"schema_version": "1.0", **self.task}))
+        response_path.write_text(json.dumps(response))
+        out = io.StringIO()
+        with mock.patch.object(cli, "_config", return_value=(self.cfg, MAPPING)), \
+                mock.patch.object(cli, "datetime", mock.Mock(now=mock.Mock(return_value=NOW))), \
+                mock.patch.object(r, "load_snapshot", return_value=(kw["snap"], [])), \
+                mock.patch.object(r, "env_with_dotenv", return_value={}), \
+                mock.patch.object(self.d.evidence, "load_index", return_value=kw["index"]), \
+                contextlib.redirect_stdout(out):
+            code = cli.main(["evaluate", "--format", "3", "--offline", "--host", "codex",
+                             "--task", str(task_path), "--decision-response", str(response_path)])
+        assessment = json.loads(out.getvalue())
+        self.assertEqual((code, assessment["status"]), (0, "ok"))
+        evidence = assessment["evidence"]
+        fallback = [{"child": "repo_coding", "parent": "coding"}]
+        self.assertEqual(set(evidence["units"]), {uid})
+        self.assertEqual(evidence["units"][uid]["fallback"], fallback)
+        self.assertEqual(evidence["relevance"][uid]["fallback"], fallback)
+        self.assertEqual(evidence["relevance"][uid]["grade"], "one_step_indirect")
+        self.assertEqual(evidence["comparisons"][uid], ["light"])
+        certainty = evidence["certainty"]
+        self.assertEqual(certainty, assessment["decision"]["evaluation"]["certainty"])
+        self.assertEqual(certainty["level"], "moderate")
+        self.assertEqual([reason["code"] for reason in certainty["reasons"]], ["no_direct_evidence"])
+
+        selection = self.d.bind(assessment, "light", {"id": "upstream", "version": "1"}, "reviewed")
+        replayed = self.route(selection=selection, **kw)
+        self.assertEqual(replayed["selected"]["profile"], "light")
+        self.assertEqual(replayed["selection"]["decision"]["evaluation"]["relevance"][uid], evidence["relevance"][uid])
+        selection["decision"]["evaluation"]["relevance"][uid]["fallback"] = []
+        with self.assertRaisesRegex(r.InputError, "decision digest mismatch"):
+            self.d.validate_selection(selection)
+        selection["assessment_digest"] = self.d.assessment_digest(selection["decision"])
+        self.assertEqual(self.route(selection=selection, **kw)["status"], "stale_assessment")
+
 
 if __name__ == "__main__":
     unittest.main()

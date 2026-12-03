@@ -209,10 +209,13 @@ def analysis_request(t, index, facts):
     known_keys = {f"{f['axis']}:{f['value']}" for f in known}
     questions = {name: {"type": "choice", "instructions": f"Describe the task's {name}; use unknown if unresolved.",
                         "criteria": choices} for name, choices in WORKLOADS.items()}
+    postings = (index or {}).get("postings", {})
     for axis, values in sorted((index or {}).get("facets", {}).items()):
         for value, f in sorted(values.items()):
             key = f"{axis}:{value}"
-            if (key in known_keys or key not in index["postings"] or f["detect"] == "rule:always"
+            parent = f.get("parent") if axis == "task" else None
+            if (key in known_keys or not (postings.get(key) or (parent and postings.get(f"task:{parent}")))
+                    or f["detect"] == "rule:always"
                     or f["detect"].startswith("rule:script(")):
                 continue
             questions[f"facet:{key}"] = {"type": "noul", "instructions":
@@ -430,7 +433,12 @@ def comparison_request(analysis, evaluation, index):
     for uid in sorted(evaluation["comparisons"]):
         unit = evaluation["units"][uid]
         suite = evaluation["observations"][unit["comparison_profiles"][0]][uid]["conditions"]["suite"]
-        suites.setdefault(suite, {})[uid] = {k: unit[k] for k in ("desc", "metric", "facets")}
+        description = {k: unit[k] for k in ("desc", "metric", "facets")}
+        if unit.get("fallback"):
+            description["hierarchy"] = " ".join(
+                f"This unit measures task:{pair['parent']}, one level above the requested task:{pair['child']}."
+                for pair in unit["fallback"])
+        suites.setdefault(suite, {})[uid] = description
         bases = {key: None for key in unit["matched_facets"]
                  if key != "task:general" and not key.startswith("agent_signal:")}
         for key in bases:
@@ -456,13 +464,21 @@ def relevance_records(request, answers, evaluation):
     records, digest = {}, r.canonical_hash(request)
     for uid in evaluation["comparisons"]:
         grade, basis = _choice(answers, f"relevance:{uid}"), _choice(answers, f"basis:{uid}")
+        unit = evaluation["units"][uid]
+        fallback = unit.get("fallback")
+        downgraded = fallback and grade == "direct"
+        if downgraded:
+            grade = "one_step_indirect"
         reason = RELEVANCE_BASES.get(
             basis, f"The unit was graded {grade.replace('_', ' ')} for the selected task requirement.")
+        if downgraded:
+            reason = "The unit measures a parent task value, one level above the requested task value. " + reason
         records[uid] = {"grade": grade, "basis": basis,
             "reason": reason, "task_requirement": request["state"]["requirement_definitions"].get(basis),
-            "matched_facets": evaluation["units"][uid]["matched_facets"],
+            "matched_facets": unit["matched_facets"],
             "comparison_scope": evaluation["comparison_scopes"][uid],
-            "source_page": evaluation["units"][uid]["page"], "request_digest": digest}
+            "source_page": unit["page"], "request_digest": digest,
+            **({"fallback": fallback} if fallback else {})}
     return records
 
 
