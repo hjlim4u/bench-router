@@ -20,6 +20,8 @@ Task type. LMArena category names are the base vocabulary; agentic task types th
 
 `detect`: `rule:*` is decided by the router deterministically (zero tokens); `self` is tagged by the Orchestrator in the task JSON `facets`. `evidence`: official (primary source text) | dataset (dataset card) | name_only (only the name is known).
 
+Provenance note: The eight `name_only` facets (`repo_coding`, `terminal_ops`, `multi_tool`, `computer_use`, `data_analysis`, `professional_work`, `science_reasoning`, `abstract_reasoning`) come from The Model Gap aggregator metadata (`wiki/_raw/web/modelgap-benchmarks.json`), and no primary definition is established.
+
 ## Index
 
 ```toml
@@ -113,49 +115,49 @@ evidence = "official"
 id = "repo_coding"
 desc = "Resolve an issue in an existing repository with a code patch"
 detect = "self"
-evidence = "official"
+evidence = "name_only"
 
 [[facet]]
 id = "terminal_ops"
 desc = "Multi-step command-line work: build, install, debug, administer"
 detect = "rule:kw(bash,shell,CI,docker)"
-evidence = "official"
+evidence = "name_only"
 
 [[facet]]
 id = "multi_tool"
 desc = "Long tasks that juggle many real software tools"
 detect = "self"
-evidence = "official"
+evidence = "name_only"
 
 [[facet]]
 id = "computer_use"
 desc = "Long multi-app workflows on a desktop GUI"
 detect = "self"
-evidence = "official"
+evidence = "name_only"
 
 [[facet]]
 id = "data_analysis"
 desc = "Answer quantitative questions from a folder of spreadsheets and documents"
 detect = "rule:ext(.csv,.xlsx,.ipynb)"
-evidence = "official"
+evidence = "name_only"
 
 [[facet]]
 id = "professional_work"
 desc = "Economically valuable professional work done end to end (e.g. video editing, CAD)"
 detect = "self"
-evidence = "official"
+evidence = "name_only"
 
 [[facet]]
 id = "science_reasoning"
 desc = "Expert-level science and academic questions"
 detect = "self"
-evidence = "official"
+evidence = "name_only"
 
 [[facet]]
 id = "abstract_reasoning"
 desc = "Infer a hidden rule from a few examples and apply it exactly"
 detect = "self"
-evidence = "official"
+evidence = "name_only"
 
 [[facet]]
 id = "legal"
@@ -181,6 +183,10 @@ desc = "Convert PDF, scanned, or photographed documents to structured text or JS
 detect = "rule:ext(.pdf)"
 evidence = "dataset"
 ```
+
+## Open Questions
+
+- Primary definitions are needed for the eight aggregator-derived facets (`repo_coding`, `terminal_ops`, `multi_tool`, `computer_use`, `data_analysis`, `professional_work`, `science_reasoning`, `abstract_reasoning`) currently sourced only from `wiki/_raw/web/modelgap-benchmarks.json` before upgrading their `evidence` grade from `name_only`.
 
 ## Other axes
 
