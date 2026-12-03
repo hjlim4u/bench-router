@@ -266,7 +266,8 @@ def parse_arena(payload):
         if len(dates) != 1 or not isinstance(next(iter(dates)), str):
             raise SourceError(f"Arena {subset}/{category}: expected one publish date, got {sorted(map(str, dates))}")
         date = next(iter(dates))[:10]
-        metric = "score" if "score" in rows[0] else "rating"  # agent_* config는 IPS score(τ̂), 나머지는 Bradley-Terry rating
+        # agent signal config는 IPS score(τ̂), 2026-11-18 이후 agent index config는 anchored index_score, 나머지는 Bradley-Terry rating
+        metric = next((k for k in ("score", "index_score") if k in rows[0]), "rating")
         # legacy evidence와 같은 (config, category)를 wiki unit이 다시 쓰면 cohort를 나눠 모집단을 두 번 세지 않는다
         cohort = f"arena:{subset}:{category}:{date}" if eid in ARENA_COHORTS else f"{eid}@{date}"
         names = [x.get("model_name") for x in rows]
