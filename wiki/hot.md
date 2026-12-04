@@ -1,6 +1,6 @@
 ---
 title: Hot Cache
-updated: 2026-12-03T01:20:25Z
+updated: 2026-12-04T00:04:16Z
 pages: 180
 generated_by: obsidian-wiki memory hot
 ---
@@ -11,18 +11,13 @@ generated_by: obsidian-wiki memory hot
 
 ## Recent Activity
 
-- [2026-12-02] WIKI_RESEARCH topic=benchmark wiki coverage audit (Dec 2026) rounds=2 sources_fetched=8 ...
-- [2026-12-03] WIKI_RESEARCH topic=Authoritative grounds for bench-router self-designed routin... rounds=2 sources_fetched=24 ...
-- [2026-12-03] WIKI_RESEARCH topic=Task-to-benchmark evidence mapping (open research) rounds=3 sources_fetched=41 ...
+- [2026-12-03] WIKI_UPDATE topic=t9 holdout label check result=second Claude label pass in place of human labels; weighted...
+- [2026-12-03] WIKI_UPDATE topic=t10 gold label gap result=30 labels added for units promoted after the 2026-10-18 dra...
+- [2026-12-04] WIKI_UPDATE topic=stale todo triage result=done t1 (vendor-guided policy 8 is the default; guidelines....
 
 ## Active Threads
 
-- **t1** Open design question: define representative quality evaluations and exact CLI model/effort mappings before ad... — projects/bench-router/synthesis/vendor-guided-routing-proposal.md (touched 2026-10-19)
-- **t2** Define representative task families and matched single-agent versus multi-agent workflow evaluations before e... — projects/bench-router/synthesis/multi-agent-pattern-selection.md (touched 2026-10-22)
-- **t3** Record benchmark uncertainty (stderr/CI) so the near-tie threshold that triggers collaboration reflects measu... — projects/bench-router/synthesis/multi-agent-pattern-selection.md (touched 2026-10-22)
-- **t4** Decide whether to accept the router/orchestration boundary; if so, allow repeated profiles in group 2.0 and d... — projects/bench-router/synthesis/router-orchestrator-boundary.md (touched 2026-10-22)
-- **t5** Wire vendor-CLI quota probes (agy /usage groups, Claude weekly_scoped + extra_usage for Fable, Codex rateLimi... — synthesis/research-per-model-quota-codeburn-replacement.md (touched 2026-11-08)
-- **t7** Decide promotion of Arena agent index units (anchored index vs IPS signal, not both) and review the 18 draft... — synthesis/Research: Benchmark Wiki Coverage Audit (Dec 2026).md (touched 2026-12-02)
+- **t11** Have a human review the dev and holdout gold labels (eval/retrieval_cases*.json); both label passes are by Cl... — synthesis/Research: Task-to-Benchmark Evidence Mapping.md (touched 2026-12-03)
 
 ## Key Takeaways
 
