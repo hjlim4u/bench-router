@@ -8,8 +8,8 @@ sources:
   - "url:https://aistudio.google.com/docs/models/gemini-4-neon.md"
 source_url: "https://aistudio.google.com/docs/choosing-a-model.md"
 created: 2026-11-19T08:02:38Z
-updated: 2026-11-26T00:32:19Z
-as_of: 2026-11-26
+updated: 2026-12-04T00:30:00Z
+as_of: 2026-12-04
 summary: >-
   Official Google AI Studio model selection guide comparing Gemini 4 Carbon, Neon, Hydrogen, and 3.5 Flash-Lite, thinking levels, and multi-step model pairing.
 provenance:
@@ -24,6 +24,7 @@ snapshots:
   - "[[_raw/_archived/2026-11-19-google-gemini-choosing-a-model|2026-11-19-google-gemini-choosing-a-model]]"
   - "[[_raw/_archived/2026-11-19-google-gemini-4-neon-model-page|2026-11-19-google-gemini-4-neon-model-page]]"
   - "[[_raw/_archived/2026-11-26-google-gemini-choosing-a-model|2026-11-26-google-gemini-choosing-a-model]]"
+  - "[[_raw/_archived/2026-12-04-google-gemini-choosing-a-model|2026-12-04-google-gemini-choosing-a-model]]"
 ---
 
 # Google AI Studio: Choosing a Gemini model
@@ -34,7 +35,7 @@ Google's official selection guide (`aistudio.google.com/docs/choosing-a-model.md
 
 | Model | Speed | Thinking levels | Price per 1M tokens (input / output) | Tier & Role |
 |---|---|---|---|---|
-| `gemini-4-carbon` | Deliberate | `low`, `medium` (default), `high` | $2.00 / $10.00 (intro thru Nov 30, 2026; $4.00 / $20.00 from Dec 1, 2026) | Hardest architecture, multi-file debugging, science, security audits; paid tier only |
+| `gemini-4-carbon` | Deliberate | `low`, `medium` (default), `high` | $4.00 / $20.00 (the 2026-11-26 page showed $2.00 / $10.00 as promotional pricing through Nov 30, 2026) | Hardest architecture, multi-file debugging, science, security audits; paid tier only |
 | `gemini-4-neon` | Moderate | `low`, `medium`, `high` (default), `xhigh` | $3.00 / $15.00 | Complex high-frequency engineering, knowledge work, science; paid tier only |
 | `gemini-4-hydrogen` | Fast | `low`, `medium`, `high` (default), `xhigh` | $1.50 / $7.50 | Default for everyday coding, interactive apps, parallel workers; free & paid tiers |
 | `gemini-3.5-flash-lite` | Fastest | `minimal` (default), `low`, `medium`, `high` | $0.30 / $2.50 | High-volume extraction, translation, summarization, sub-second targets; free & paid tiers |
@@ -53,10 +54,15 @@ Google's official selection guide (`aistudio.google.com/docs/choosing-a-model.md
 
 Vendor selection guidance reflects Google's recommended defaults and pricing tiers as of 2026-11-26 (updated from 2026-11-19: Carbon's $2/$10 rate through 2026-11-30 is labeled promotional pricing, and Google AI Studio plan access is clarified — Hydrogen and Flash-Lite are free on all plans, Neon on AI Pro/Ultra, Carbon on AI Ultra, while Carbon and Neon require the paid API tier). It does not establish cross-provider rankings or local CLI quota availability.
 
+## Update — checked 2026-12-04
+
+The 2026-12-04 capture (`_raw/_archived/2026-12-04-google-gemini-choosing-a-model.md`) lists Carbon at $4.00 / $20.00 and drops the promotional-pricing note. Its upgrade table now sends `gemini-4-argon` to `gemini-4-carbon` (or `gemini-4-neon` for faster responses), and real-time voice moves to `gemini-4-live` and `gemini-4-live-translate`. Model roles and thinking levels are unchanged. ^[extracted]
+
 ## Sources
 
 - [[_raw/_archived/2026-11-19-google-gemini-choosing-a-model]]
 - [[_raw/_archived/2026-11-26-google-gemini-choosing-a-model]]
+- [[_raw/_archived/2026-12-04-google-gemini-choosing-a-model]] — 2026-12-04 full Markdown capture: Carbon price $4.00 / $20.00, Argon migration row.
 
 ## Related
 

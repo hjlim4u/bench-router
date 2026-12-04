@@ -5,8 +5,8 @@ category: references
 tags: [source, agentic, reasoning]
 sources: ["url:https://developers.openai.com/api/docs/guides/model-selection"]
 created: 2026-10-19T01:52:29Z
-updated: 2026-11-26T00:49:17Z
-as_of: 2026-11-26
+updated: 2026-12-04T00:30:00Z
+as_of: 2026-12-04
 summary: >-
   Official OpenAI starting combinations (updated 2026-11-18 for GPT-6.2 Astra and Sol), Terra workload guidance, and task-based comparisons.
 provenance:
@@ -25,6 +25,7 @@ snapshots:
   - "[[_raw/_archived/2026-11-18-openai-model-selection|2026-11-18-openai-model-selection]]"
   - "[[_raw/_archived/2026-11-26-openai-model-selection|2026-11-26-openai-model-selection]]"
   - "[[_raw/_archived/2026-11-26-openai-codex-models|2026-11-26-openai-codex-models]]"
+  - "[[_raw/_archived/2026-12-04-openai-codex-models|2026-12-04-openai-codex-models]]"
 ---
 
 # OpenAI model and reasoning-effort selection
@@ -69,6 +70,10 @@ These are dated starting points. The page distinguishes product/version availabi
 - [[synthesis/vendor-guided-model-selection]]
 - [[concepts/facets/task]]
 
+## Current guidance — checked 2026-12-04
+
+The 2026-12-04 Codex models capture (`_raw/_archived/2026-12-04-openai-codex-models.md`) adds a retirement notice. On December 2, 2026, Codex removed GPT-5.6 Sol and GPT-5.6 Terra from the model picker for most users. From December 23 it switches affected threads automatically: GPT-5.6 Sol to GPT-6.2 Sol, and GPT-5.6 Terra to GPT-6.1 Terra. The Max and Ultra guidance is unchanged. The model-selection guide itself is byte-identical to the 2026-11-26 capture. ^[extracted]
+
 ## Current guidance — checked 2026-11-13
 
 The seven documented Luna/Sol/Astra starting combinations remain unchanged. Terra is recommended for concise writing from supplied material, defined-outcome computer use and scoped code fixes; the captured page does not prescribe a fixed Terra effort. Compare Terra and Sol with the same inputs and effort. Define acceptance criteria first; check writing quality, saved computer-use results and regression tests. Evaluate completion time including review and repair, then vary effort with the model and inputs held fixed. Interactive recommendations were not fully captured. Earlier interactive examples below remain dated historical evidence, not a fresh verification.
@@ -108,6 +113,7 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 ## Sources
 
 - [[_raw/_archived/2026-11-26-openai-model-selection]] — 2026-11-26 full Markdown capture confirming GPT-6.2 Sol medium API default.
+- [[_raw/_archived/2026-12-04-openai-codex-models]] — 2026-12-04 full Markdown capture adding the GPT-5.6 Sol and Terra retirement.
 - [[_raw/_archived/2026-11-26-openai-codex-models]] — 2026-11-26 full Markdown capture of Codex Max/Ultra rules, context defaults, and retirements.
 - [[_raw/_archived/2026-11-18-openai-model-selection]] — 2026-11-18 bounded text excerpt of the updated guide with GPT-6.2 Astra and Sol.
 - [[_raw/_archived/2026-10-27-openai-model-selection]] — defuddle markdown capture of updated guide including GPT-6.1 Terra.
