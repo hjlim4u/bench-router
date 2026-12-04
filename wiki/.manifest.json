@@ -389,6 +389,13 @@
       "pages_produced": [
         "references/sources/google-gemini-thinking.md"
       ]
+    },
+    "_raw/_archived/2026-11-27-shepherdr-3-2-switch-stale-card-gotchas.md": {
+      "content_hash": "7ea75ff5d36b761056e3daacaf68d01898585d0e3afbe0217691c5725c3edd96",
+      "last_ingested": "2026-11-27T11:45:49.803711+00:00",
+      "pages_produced": [
+        "projects/bench-router/synthesis/shepherdr-3-2-switch-gotchas.md"
+      ]
     }
   },
   "research": [
