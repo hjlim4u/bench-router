@@ -1,7 +1,7 @@
 ---
 title: Hot Cache
-updated: 2026-12-04T12:56:26Z
-pages: 181
+updated: 2026-12-04T12:57:33Z
+pages: 188
 generated_by: obsidian-wiki memory hot
 ---
 
@@ -11,9 +11,9 @@ generated_by: obsidian-wiki memory hot
 
 ## Recent Activity
 
-- [2026-11-27] INGEST source=_raw/_archived/2026-11-27-shepherdr-3-2-switch-stale-card-g... pages_created=1 pages_updated=0 ...
 - [2026-12-04] STAGE_COMMIT accepted=1 rejected=0
-- [2026-12-04] STAGE_COMMIT accepted=0 rejected=1
+- [2026-12-04] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-04] STAGE_COMMIT accepted=1 rejected=0
 
 ## Active Threads
 

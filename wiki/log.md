@@ -47,3 +47,10 @@
 - [2026-11-27T11:45:49Z] INGEST source=_raw/_archived/2026-11-27-shepherdr-3-2-switch-stale-card-gotchas.md pages_created=1 pages_updated=0 mode=raw staged=2
 - [2026-12-04T12:56:21Z] STAGE_COMMIT accepted=1 rejected=0
 - [2026-12-04T12:56:26Z] STAGE_COMMIT accepted=0 rejected=1
+- [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
