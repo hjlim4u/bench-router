@@ -2385,6 +2385,151 @@ class P0VendorGuidance(unittest.TestCase):
                 if basis == "task:coding":
                     self.assertIn("answered not applicable", record["reason"])
 
+    def state_setup(self):
+        """Benchmark-stage fixture, task file and an empty working folder path."""
+        uid = "u/coding"
+        kw = {"index": self.indexed(), "snap": self.exact({"light": {uid: 0.9}, "strong": {uid: 0.6}})}
+        root = Path(self.tmp.name)
+        task_path = root / "task.json"
+        task_path.write_text(json.dumps({"schema_version": "1.0", **self.task}))
+        return kw, task_path, root / "w"
+
+    def cli_run(self, kw, *argv):
+        out = io.StringIO()
+        with mock.patch.object(cli, "_config", return_value=(self.cfg, MAPPING)), \
+                mock.patch.object(cli, "datetime", mock.Mock(now=mock.Mock(return_value=NOW))), \
+                mock.patch.object(r, "load_snapshot", return_value=(kw["snap"], [])), \
+                mock.patch.object(r, "env_with_dotenv", return_value={}), \
+                mock.patch.object(self.d.evidence, "load_index", return_value=kw["index"]), \
+                contextlib.redirect_stdout(out):
+            code = cli.main(list(argv))
+        return code, out.getvalue()
+
+    def state_eval(self, kw, task_path, folder, *extra):
+        code, out = self.cli_run(kw, "evaluate", "--format", "3", "--offline", "--host", "codex",
+                                 "--task", str(task_path), "--state-dir", str(folder), *extra)
+        return code, json.loads(out), len(out)
+
+    def state_answers(self, view, folder, only=None):
+        """--answer arguments for the pending requests, written as a native decider returns them."""
+        args = []
+        for p in view["pending"]:
+            if only is not None and p["index"] not in only:
+                continue
+            request = json.loads(Path(p["request_path"]).read_text())
+            grades = {k: "direct" for k in request["questions"] if k.startswith("relevance:")}
+            packet = {"decision_request": request, "decision": {"request_digest": p["request_digest"]},
+                      "fit_profiles": [x["id"] for x in self.ps]}
+            path = Path(folder) / f"answer-{p['index']}.json"
+            path.write_text(json.dumps({"answers": guided_reply(packet, "__tie__", **grades)["stages"][-1]["answers"]}))
+            args += ["--answer", f"{p['index']}={path}"]
+        return args
+
+    def state_finish(self, kw, task_path, folder, view=None):
+        code, view = (17, view) if view else self.state_eval(kw, task_path, folder)[:2]
+        while code == 17:
+            code, view, _ = self.state_eval(kw, task_path, folder, *self.state_answers(view, folder),
+                                            "--decider-model", "gpt-6-luna")
+        return code, view
+
+    def test_v168_state_dir_keeps_default_output_and_stores_it_whole(self):
+        kw, task_path, folder = self.state_setup()
+        code, plain = self.cli_run(kw, "evaluate", "--format", "3", "--offline", "--host", "codex", "--task", str(task_path))
+        self.assertEqual(code, 17)
+        self.assertFalse(folder.exists())
+        code, view, size = self.state_eval(kw, task_path, folder)
+        self.assertEqual(code, 17)
+        self.assertEqual(json.loads((folder / "assessment.json").read_text()), json.loads(plain))
+        self.assertEqual([p["stage"] for p in view["pending"]], ["analysis"])
+        self.assertNotIn("candidates", view)
+        self.assertLess(size, 2000)
+
+    def test_v169_state_dir_flow_matches_hand_built_responses(self):
+        kw, task_path, folder = self.state_setup()
+        code, view = self.state_finish(kw, task_path, folder)
+        self.assertEqual((code, view["status"]), (0, "ok"))
+        assessment = json.loads((folder / "assessment.json").read_text())
+        self.assertEqual([s["stage"] for s in assessment["decision"]["stages"]],
+                         ["analysis", "guidance", "guidance", "benchmark"])
+        response = guided_responses(self.route(**kw), lambda x: self.route(response=x, **kw), "__tie__")
+        expected = self.d.evaluate(self.task, self.cfg, MAPPING, kw["snap"], [], NOW, host="codex", env={},
+                                   index=kw["index"], response=response)
+        self.assertEqual(assessment["assessment_digest"], expected["assessment_digest"])
+        self.assertEqual(view["comparisons"]["u/coding"]["winners"], ["light"])
+        code, out = self.cli_run(kw, "select", "--state-dir", str(folder), "--profile", "light", "--policy-id", "t",
+                                 "--policy-version", "1", "--reason", "test", "--accept-provisional")
+        self.assertEqual((code, json.loads(out)["profile"]), (0, "light"))
+        code, out = self.cli_run(kw, "route", "--task", str(task_path), "--state-dir", str(folder), "--dry-run")
+        self.assertEqual((code, json.loads(out)["selected"]), (0, "light"))
+
+    def test_v170_state_dir_refuses_another_task_reruns_and_stale_selection(self):
+        kw, task_path, folder = self.state_setup()
+        _, first, _ = self.state_eval(kw, task_path, folder)
+        before = {p.name: p.read_bytes() for p in folder.iterdir()}
+        other = Path(self.tmp.name) / "other.json"
+        for change in ({"prompt": "Another prompt."}, {"round": 2}, {"facets": {}}):
+            other.write_text(json.dumps({"schema_version": "1.0", **self.task, **change}))
+            with self.subTest(change=change):
+                self.assertEqual(self.state_eval(kw, other, folder)[0], 2)
+        code, out = self.cli_run(kw, "evaluate", "--format", "3", "--offline", "--host", "claude",
+                                 "--task", str(task_path), "--state-dir", str(folder))
+        self.assertEqual(code, 2)
+        code, view, _ = self.state_eval(kw, task_path, folder)  # a rerun without answers would discard progress
+        self.assertEqual((code, view["status"]), (2, "error"))
+        self.assertEqual({p.name: p.read_bytes() for p in folder.iterdir()}, before)
+        self.state_finish(kw, task_path, folder, first)
+        self.cli_run(kw, "select", "--state-dir", str(folder), "--profile", "light", "--policy-id", "t",
+                     "--policy-version", "1", "--reason", "test", "--accept-provisional")
+        stored = json.loads((folder / "select.json").read_text())
+        stored["selection"]["assessment_digest"] = "0" * 64
+        (folder / "select.json").write_text(json.dumps(stored))
+        code, out = self.cli_run(kw, "route", "--task", str(task_path), "--state-dir", str(folder), "--dry-run")
+        self.assertEqual(code, 2)
+        self.assertIn("does not match the current assessment", out)
+
+    def test_v171_state_dir_answer_errors_and_model_retry(self):
+        kw, task_path, folder = self.state_setup()
+        _, view, _ = self.state_eval(kw, task_path, folder)
+        answer = self.state_answers(view, folder)
+        model = ["--decider-model", "gpt-6-luna"]
+        bad_digest = Path(self.tmp.name) / "bad.json"
+        bad_digest.write_text(json.dumps({**json.loads((folder / "answer-0.json").read_text()), "request_digest": "0" * 64}))
+        for extra in (answer, [*answer, *answer, *model], ["--answer", f"1={folder / 'answer-0.json'}", *model],
+                      ["--answer", f"0={bad_digest}", *model]):
+            with self.subTest(extra=extra):
+                self.assertEqual(self.state_eval(kw, task_path, folder, *extra)[0], 2)
+        stored = (folder / "assessment.json").read_bytes()
+        code, view, _ = self.state_eval(kw, task_path, folder, *answer, "--decider-model", "haiku")
+        self.assertEqual((code, view["status"], view["reason"]), (17, "decision_unavailable", "native_model_unverified"))
+        self.assertEqual((folder / "assessment.json").read_bytes(), stored)  # kept for a retry
+        code, view, _ = self.state_eval(kw, task_path, folder, *answer, *model)
+        self.assertEqual((code, [p["stage"] for p in view["pending"]]), (17, ["guidance", "guidance"]))
+        wrong_stage = ["--answer", f"0={folder / 'answer-0.json'}", *model]  # an analysis reply to a guidance request
+        self.assertEqual(self.state_eval(kw, task_path, folder, *wrong_stage)[0], 2)
+
+    def test_v172_state_dir_partial_guidance_keeps_missing_vendor_pending(self):
+        kw, task_path, folder = self.state_setup()
+        _, view, _ = self.state_eval(kw, task_path, folder)
+        model = ["--decider-model", "gpt-6-luna"]
+        _, view, _ = self.state_eval(kw, task_path, folder, *self.state_answers(view, folder), *model)
+        missing = view["pending"][1]["request_digest"]
+        code, view, _ = self.state_eval(kw, task_path, folder, *self.state_answers(view, folder, only={0}), *model)
+        self.assertEqual((code, [p["request_digest"] for p in view["pending"]]), (17, [missing]))
+        while code == 17:
+            code, view, _ = self.state_eval(kw, task_path, folder, *self.state_answers(view, folder), *model)
+        self.assertEqual((code, view["status"]), (0, "ok"))
+
+    def test_v173_state_dir_route_view_keeps_recovery_fields_only(self):
+        from bench_router import state_dir
+        res = {"status": "handed_off", "run_id": "r1", "receipt_cwd": "/x", "invocation": {"prompt_path": "p"},
+               "selected": {"profile": "light"}, "selection": {"decision": {"big": "x" * 1000}},
+               "warnings": [r.warn("dirty_base", "uncommitted changes")]}
+        view = state_dir.view("route", res, "/tmp/w", False)
+        self.assertEqual(view["invocation"], {"prompt_path": "p"})
+        self.assertEqual((view["run_id"], view["selected"], view["warnings"][0]["code"]), ("r1", "light", "dirty_base"))
+        self.assertNotIn("selection", view)
+        self.assertFalse(state_dir.save("route", res, "/nonexistent-folder"))
+
 
 if __name__ == "__main__":
     unittest.main()
