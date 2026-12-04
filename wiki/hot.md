@@ -1,6 +1,6 @@
 ---
 title: Hot Cache
-updated: 2026-12-04T00:04:16Z
+updated: 2026-12-04T00:06:42Z
 pages: 180
 generated_by: obsidian-wiki memory hot
 ---
@@ -11,13 +11,13 @@ generated_by: obsidian-wiki memory hot
 
 ## Recent Activity
 
-- [2026-12-03] WIKI_UPDATE topic=t9 holdout label check result=second Claude label pass in place of human labels; weighted...
 - [2026-12-03] WIKI_UPDATE topic=t10 gold label gap result=30 labels added for units promoted after the 2026-10-18 dra...
 - [2026-12-04] WIKI_UPDATE topic=stale todo triage result=done t1 (vendor-guided policy 8 is the default; guidelines....
+- [2026-12-04] WIKI_UPDATE topic=t11 deciding pair result=user judged hard_prompts_english on h_swit1 as 1; requireme...
 
 ## Active Threads
 
-- **t11** Have a human review the dev and holdout gold labels (eval/retrieval_cases*.json); both label passes are by Cl... — synthesis/Research: Task-to-Benchmark Evidence Mapping.md (touched 2026-12-03)
+*No open threads.*
 
 ## Key Takeaways
 

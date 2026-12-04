@@ -1,5 +1,5 @@
 {
- "_note": "보류 검증 세트(2026-10-18). decision.md 경계 사례를 만든 뒤 Claude가 작성하고 Jev 실행 전에 고정했다. 라벨 규칙은 retrieval_cases.json과 같다. 경계 사례의 과잉 교정(진짜 instruction_following·hard_prompts·software_it·math)과 기존 세트에 없던 de/fr/es/ja/zh/pl/ru를 포함한다. 사람 검토 전. 2026-12-03(위키 todo t10): 초안 이후 active가 된 unit(arena:agent_capability/code, mg:deepswe/default, terminal_proxy)의 라벨을 추가했다. 0은 명시적으로 무관이라는 뜻이다.",
+ "_note": "보류 검증 세트(2026-10-18). decision.md 경계 사례를 만든 뒤 Claude가 작성하고 Jev 실행 전에 고정했다. 라벨 규칙은 retrieval_cases.json과 같다. 경계 사례의 과잉 교정(진짜 instruction_following·hard_prompts·software_it·math)과 기존 세트에 없던 de/fr/es/ja/zh/pl/ru를 포함한다. 사람 검토 전. 2026-12-03(위키 todo t10): 초안 이후 active가 된 unit(arena:agent_capability/code, mg:deepswe/default, terminal_proxy)의 라벨을 추가했다. 0은 명시적으로 무관이라는 뜻이다. 2026-12-04(위키 todo t11): 사용자가 h_swit1의 arena:text_style_control/hard_prompts_english를 1로 판정했다(두 Claude 라벨이 갈린 유일한 결정 쌍). 나머지 라벨은 사람 검토 전이다.",
  "cases": [
   {
    "id": "h_if1",
@@ -151,7 +151,8 @@
     "arena:agent_tool_hallucination/overall": 1,
     "arena:text_style_control/english": 1,
     "arena:text_style_control/industry_software_and_it_services": 2,
-    "arena:text_style_control/overall": 1
+    "arena:text_style_control/overall": 1,
+    "arena:text_style_control/hard_prompts_english": 1
    }
   },
   {

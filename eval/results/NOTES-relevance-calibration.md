@@ -87,3 +87,19 @@ The draft labels now match the second row of the adoption table above (precision
 Agreement with the draft is now weighted kappa 0.726 and exact 0.815 on all 92 pairs. 17 pairs differ, all of them a 1 against a 0 or a 2.
 
 Implemented in `bench_router/decision.py` (`relevance_records`, `answered_grade`), test `test_p0` v167. Human labels (synthesis step 2) and a different decider model were not tried.
+
+## User verdict on the deciding pair (2026-12-04, wiki todo t11)
+
+The user judged `arena:text_style_control/hard_prompts_english` on `h_swit1` as 1 (reference), the same as the second pass. The holdout gold now carries that label.
+
+On the draft labels, the odd half then gives:
+
+| Rule | Precision | Recall |
+|---|---:|---:|
+| policy 8 | 0.900 | 0.878 |
+| grade_or_basis | 0.889 | 0.976 |
+
+- **Result:** the precision cost is 0.011 and recall rises, so `scores.json` reports `adopt_grade_or_basis: true` on both label sets.
+- **Decision:** the requirement-basis rule from #35 stays, and its criterion is now met without a disputed pair.
+- **Agreement between the two label passes:** weighted kappa 0.739 and exact agreement 0.826, with 16 pairs differing.
+- **Not reviewed:** a human has reviewed only this one pair; every other label is by Claude.
