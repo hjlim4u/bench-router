@@ -67,6 +67,7 @@ Pass `--state-dir DIR` to `evaluate --format 3`, `select` and `route` (one new f
 
 - Pending view: each `pending` entry has `index`, `stage`, `model` and `request_path`; the file content is that subagent's whole task. Save each subagent's JSON reply (`{"answers": {...}}`) to a file of your own and rerun with `--answer N=FILE` per reply and `--decider-model MODEL`, the actual model from host metadata. Unanswered packets stay pending.
 - A folder that holds an assessment accepts only answers to its pending requests; a failed replay (wrong model, wrong answers) leaves it unchanged for a retry. Start over in a new folder.
+- Every evaluate view has `excluded`: per exclusion code, the profiles when five or fewer, else their count (the full list is in `DIR/assessment.json`).
 - `ok` view: `recommendation`, `certainty`, `comparisons` (winners, comparison status, relevance grade, scope), candidates grouped by suitability and diagnostics with `needs_accept_provisional`, and `preflight` grouped by shared observation. Observations and full evidence stay in `DIR/assessment.json`.
 - `select --state-dir DIR` writes `DIR/select.json`; `route --state-dir DIR` uses it only while it matches the current assessment and prints `status`, `run_id`, `receipt_cwd`, result and recovery fields, warnings and any `invocation`.
 - Without `--state-dir`, every command prints its full JSON as before; then save `{"stages": [...]}` yourself (completed entries may drop `request`).

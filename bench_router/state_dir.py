@@ -132,7 +132,8 @@ def view(cmd, res, d, saved):
     for c in res.get("candidates") or []:
         for code in {x.get("code") for x in c.get("constraints") or [] if not x.get("passed")}:
             excluded.setdefault(code, []).append(c.get("profile"))
-    out["excluded"] = excluded
+    # Name the few profiles a code excludes (e.g. one quota-low profile); only count bulk exclusions.
+    out["excluded"] = {code: ps if len(ps) <= 5 else len(ps) for code, ps in excluded.items()}
     if status == "decision_required":
         out["pending"] = [{"index": i, **{k: p.get(k) for k in ("stage", "request_digest", "provider", "agent", "model", "reason")},
                            "request_path": str(d / f"request-{i}.json")} for i, p in enumerate(pending(res))]
