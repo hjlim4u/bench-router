@@ -53,6 +53,10 @@ def _init(args):
     return {"schema_version": r.SCHEMA_VERSION, "status": "ok", "created": created, "kept": kept}
 
 
+STATE_HELP = ("working folder (opt-in): keep full JSON there and print a compact view; one folder per task and round; "
+              "see the command help below")
+
+
 def _load(args):
     if getattr(args, "notify_codex", False) and args.dry_run:
         raise r.InputError("--notify-codex requires a live local route")
@@ -64,6 +68,22 @@ def _load(args):
                  if getattr(args, "selection", None) else None)
     response = (r.load_json_strict(args.decision_response, r.SNAPSHOT_MAX_BYTES)
                 if getattr(args, "decision_response", None) else None)
+    state = getattr(args, "state_dir", None)
+    if state is None and (getattr(args, "answer", None) or getattr(args, "decider_model", None)):
+        raise r.InputError("--answer and --decider-model require --state-dir")
+    if state is not None:
+        from . import state_dir
+        if args.cmd == "evaluate":
+            if args.format != "3" or response is not None:
+                raise r.InputError("--state-dir: evaluate needs --format 3 and replaces --decision-response")
+            state_dir.bind(state, task, args.host, create=True)
+            response = state_dir.response(state, args.answer, args.decider_model)
+        else:
+            if selection or args.profile or response is not None:
+                raise r.InputError("--state-dir: route takes its selection from the folder; "
+                                   "drop --selection, --profile and --decision-response")
+            state_dir.bind(state, task)
+            selection = r.validate_selection(state_dir.selection(state))
     from . import evidence
     options = {"host": getattr(args, "host", None),
                "response": response, "index": evidence.load_index(args.cache_dir),
@@ -136,8 +156,11 @@ def _prompt_guidance(args):
 
 
 def _select(args):
-    from . import decision
-    assessment = r.load_json_strict(args.assessment, r.SNAPSHOT_MAX_BYTES)
+    from . import decision, state_dir
+    if (args.assessment is None) == (args.state_dir is None):
+        raise r.InputError("select: give exactly one of --assessment or --state-dir")
+    assessment = (state_dir.read(Path(args.state_dir) / "assessment.json", "assessment") if args.state_dir
+                  else r.load_json_strict(args.assessment, r.SNAPSHOT_MAX_BYTES))
     selection = decision.bind(assessment, args.profile, {"id": args.policy_id, "version": args.policy_version},
                               args.reason, args.accept_provisional)
     return {"schema_version": r.SCHEMA_VERSION, "status": "ok", "selection": selection}
@@ -424,7 +447,7 @@ DECISION_EPILOG = """decision responses (offline calls may return exit 17; this 
   provider is subagent or jev. Keep decision.completed entries (their request field
   may be dropped; the router regenerates it and checks request_digest) and
   append the new response in RESPONSE.json as {"stages":[<completed>,<response>]}.
-  Redirect outputs to files and read only the fields a step needs (decision.md).
+  evaluate/select/route --state-dir DIR does this for you (see evaluate --help).
   Rerun the same command with --decision-response RESPONSE.json. Repeat for each
   analysis, vendor guidance and benchmark stage until no request remains.
   Do not invent model metadata, digests or future stages. For provider setup and
@@ -493,7 +516,9 @@ legacy explicit pin that bypasses the staged vendor-guided selection workflow.
 --decision-response cannot be combined with --selection or --profile.
 Example: bench-router route --task task.json --selection selection.json --dry-run
 Then omit --dry-run to execute; --wait-ms 0 returns immediately after submission.
-The JSON candidate list is capped at three; use explain to inspect all.""",
+The JSON candidate list is capped at three; use explain to inspect all.
+--state-dir DIR takes the selection from DIR/select.json (only while it matches
+DIR/assessment.json) and prints a compact view; full output stays in the run receipt.""",
     "evaluate": """Start with format 3 for caller-owned profile selection:
   bench-router evaluate --preflight --task task.json --format 3 --host codex > assessment.json
   # After resolving the current decision request and saving responses.json:
@@ -506,7 +531,14 @@ Format 3 calls Jev for decisions when TYPESAFE_API_KEY or JEV_API_KEY is set;
 offline unless --refresh or --preflight is supplied.
 --preflight filters static constraints, then checks CodexBar quotas/credits before decision
 requests; keep it on response replays. It never dispatches. External runners
-leave availability to the caller. Live route checks availability again.""",
+leave availability to the caller. Live route checks availability again.
+Working folder (opt-in; keeps full JSON in DIR, prints a compact view):
+  bench-router evaluate --preflight --format 3 --host claude --task task.json --state-dir DIR
+  # send each pending request_path to its decider; save each JSON reply, then:
+  bench-router evaluate --preflight --format 3 --host claude --task task.json --state-dir DIR \
+      --answer 0=reply0.json [--answer 1=reply1.json ...] --decider-model haiku
+Repeat until status is ok. One folder per task and round; a folder that holds an
+assessment accepts only answers to its pending requests; failures keep it as is.""",
     "select": """Example (replace PROFILE with a candidate ID from the completed assessment):
   bench-router select --assessment assessment.json --profile PROFILE --policy-id caller --policy-version 1 --reason "Fits task requirements" > choice.json
 Save only the output's selection object as selection.json, then:
@@ -514,7 +546,9 @@ Save only the output's selection object as selection.json, then:
 The assessment_digest binds the record to its evidence; preserve the entire
 selection object. Changed inputs may require a new assessment.
 provisional means vendor guidance is missing; alternative means the vendor's
-other configurations. Either requires explicit --accept-provisional.""",
+other configurations. Either requires explicit --accept-provisional.
+With a working folder: bench-router select --state-dir DIR --profile PROFILE ...
+then bench-router route --task task.json --state-dir DIR [--dry-run].""",
     "explain": """Example: bench-router explain --task task.json --host codex
 Prints all candidates, evidence, constraints and any pending decision as text.
 Use evaluate --format 3 for a machine-readable assessment to pass to select.
@@ -648,6 +682,7 @@ def main(argv=None):
     rp.add_argument("--dry-run", action="store_true", help="select only; no network, herdr or file writes")
     rp.add_argument("--notify-codex", action="store_true",
                     help="notify the calling Codex CLI thread when a live local headless run settles")
+    rp.add_argument("--state-dir", help=STATE_HELP + "; route uses the folder's selection and writes nothing there")
     rp.add_argument("--wait-ms", type=_wait_ms, help="nonnegative milliseconds to wait after submission; default: task deadline (constraints.timeout_ms, default 900000); 0: return at once, collect later; unused with --dry-run")
     vp = sub.add_parser("evaluate", help="report facts, constraint results and evaluations for every profile; no selection")
     vp.add_argument("--task", required=True, help=TASK_HELP)
@@ -657,8 +692,13 @@ def main(argv=None):
     vp.add_argument("--format", choices=["1", "2", "3"], default="2",
                     help="output format: 1 = legacy candidate evidence; 2 = facts, constraints and benchmark evaluations (default); 3 = staged vendor-guided assessment for select; calls Jev when a key is set unless --offline")
     vp.add_argument("--offline", action="store_true", help="format 3: never call Jev; unresolved decisions return native bench-decider packets")
+    vp.add_argument("--state-dir", help=STATE_HELP + "; format 3 only; writes request-N.json for pending requests")
+    vp.add_argument("--answer", action="append", metavar="N=FILE",
+                    help="with --state-dir: the decider's JSON reply to pending request N; repeatable, each N once")
+    vp.add_argument("--decider-model", help="with --answer: the decider's actual model from host metadata (e.g. haiku)")
     selp = sub.add_parser("select", help="record an upstream choice from an evaluate --format 3 assessment; no dispatch")
-    selp.add_argument("--assessment", required=True, help="saved output of evaluate --format 3 (status ok)")
+    selp.add_argument("--assessment", help="saved output of evaluate --format 3 (status ok); or use --state-dir")
+    selp.add_argument("--state-dir", help=STATE_HELP + "; reads assessment.json, writes select.json")
     selp.add_argument("--profile", required=True, help="the chosen profile ID from the assessment")
     selp.add_argument("--policy-id", required=True, help="name of the caller's selection policy")
     selp.add_argument("--policy-version", required=True, help="version of that policy")
@@ -768,6 +808,16 @@ def main(argv=None):
         return 0
     if args.cmd == "explain":
         print(explain_text(res))
+        return EXIT[res["status"]]
+    if getattr(args, "state_dir", None) is not None:
+        from . import state_dir
+        try:  # evaluate and select only write; a live route has already recorded everything in its receipt
+            saved = state_dir.save(args.cmd, res, args.state_dir)
+        except OSError as e:
+            print(json.dumps({"schema_version": r.SCHEMA_VERSION, "status": "error",
+                              "error": {"code": "io", "message": str(e)}}, ensure_ascii=False))
+            return 15
+        print(json.dumps(state_dir.view(args.cmd, res, args.state_dir, saved), ensure_ascii=False))
         return EXIT[res["status"]]
     if args.cmd == "route":
         res["candidates_total"] = len(res["candidates"])
