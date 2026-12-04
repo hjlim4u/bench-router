@@ -2530,6 +2530,14 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertNotIn("selection", view)
         self.assertFalse(state_dir.save("route", res, "/nonexistent-folder"))
 
+    def test_v174_state_dir_view_counts_bulk_exclusions(self):
+        from bench_router import state_dir
+        fail = lambda code: [{"passed": False, "code": code}]
+        candidates = ([{"profile": f"off{i}", "eligible": False, "constraints": fail("disabled")} for i in range(6)]
+                      + [{"profile": "low", "eligible": False, "constraints": fail("codexbar_quota_low")}])
+        view = state_dir.view("evaluate", {"status": "no_eligible_profile", "candidates": candidates}, "/tmp/w", True)
+        self.assertEqual(view["excluded"], {"disabled": 6, "codexbar_quota_low": ["low"]})
+
 
 if __name__ == "__main__":
     unittest.main()
