@@ -78,18 +78,18 @@
  "adopt_grade_or_basis": true,
  "agreement": {
   "pairs": 92,
-  "exact": 0.815,
-  "weighted_kappa": 0.726,
-  "relevant_or_not_kappa": 0.753,
+  "exact": 0.826,
+  "weighted_kappa": 0.739,
+  "relevant_or_not_kappa": 0.794,
   "draft_rows_by_second_columns": [
    [
     9,
-    5,
+    4,
     0
    ],
    [
     0,
-    41,
+    42,
     0
    ],
    [
@@ -102,7 +102,6 @@
    "h_hard1 arena:text_style_control/hard_prompts: draft 2, second 1",
    "h_hard1 arena:text_style_control/hard_prompts_english: draft 2, second 1",
    "h_hard2 arena:text_style_control/industry_mathematical: draft 2, second 1",
-   "h_swit1 arena:text_style_control/hard_prompts_english: draft 0, second 1",
    "h_swit1 arena:text_style_control/industry_software_and_it_services: draft 2, second 1",
    "h_swit2 arena:text_style_control/industry_software_and_it_services: draft 2, second 1",
    "h_alt arena:vision_style_control/overall: draft 2, second 1",
