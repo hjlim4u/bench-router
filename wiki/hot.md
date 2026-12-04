@@ -1,7 +1,7 @@
 ---
 title: Hot Cache
-updated: 2026-12-04T00:11:55Z
-pages: 180
+updated: 2026-12-04T12:56:26Z
+pages: 181
 generated_by: obsidian-wiki memory hot
 ---
 
@@ -11,9 +11,9 @@ generated_by: obsidian-wiki memory hot
 
 ## Recent Activity
 
-- [2026-12-04] WIKI_UPDATE topic=stale todo triage result=done t1 (vendor-guided policy 8 is the default; guidelines....
-- [2026-12-04] WIKI_UPDATE topic=t11 deciding pair result=user judged hard_prompts_english on h_swit1 as 1; requireme...
-- [2026-12-04] WIKI_UPDATE topic=catalog refresh 2026-12-04 result=recaptured Codex models and three Gemini pages; Gemini 4 Ar...
+- [2026-11-27] INGEST source=_raw/_archived/2026-11-27-shepherdr-3-2-switch-stale-card-g... pages_created=1 pages_updated=0 ...
+- [2026-12-04] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-04] STAGE_COMMIT accepted=0 rejected=1
 
 ## Active Threads
 
