@@ -1,0 +1,68 @@
+[
+ {
+  "rank": 1,
+  "filename": ".eval_results/Menlo__asimov-locomotion-bench.yaml",
+  "value": 0.7671,
+  "verified": false,
+  "modelId": "Menlo/asimov1-locomotion-26-10-17-upper-body-blind",
+  "author": {
+   "_id": "669df02b872b454b9ff3802c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/643b63fea856622f978fdc35/c8ZIKZbg-Y4ZxkUgMLV8q.png",
+   "fullname": "Menlo Research",
+   "name": "Menlo",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 733,
+   "isUserFollowing": false
+  },
+  "notes": "metric=survival_rate@2 tests=65 runs=322 95%CI=[0.6717, 0.8626] cyclotron@d808296d632a humanoid-policy-viewer@2f203df4b2da protocol=2 policy@27459ac89c0e asimov-1@35ae7b3581ce",
+  "lower_is_better": false
+ },
+ {
+  "rank": 2,
+  "filename": ".eval_results/Menlo__asimov-locomotion-bench.yaml",
+  "value": 0.7194,
+  "verified": false,
+  "modelId": "Menlo/asimov1-locomotion-26-09-24",
+  "author": {
+   "_id": "669df02b872b454b9ff3802c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/643b63fea856622f978fdc35/c8ZIKZbg-Y4ZxkUgMLV8q.png",
+   "fullname": "Menlo Research",
+   "name": "Menlo",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 733,
+   "isUserFollowing": false
+  },
+  "notes": "metric=survival_rate@2 tests=65 runs=322 95%CI=[0.6239, 0.8149] cyclotron@7bc2743308ad humanoid-policy-viewer@8b766909daee protocol=2 policy@fd55ba701bfb asimov-1@35ae7b3581ce",
+  "lower_is_better": false
+ },
+ {
+  "rank": 3,
+  "filename": ".eval_results/Menlo__asimov-locomotion-bench.yaml",
+  "value": 0.6559,
+  "verified": false,
+  "modelId": "Menlo/asimov1-locomotion-0818",
+  "author": {
+   "_id": "669df02b872b454b9ff3802c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/643b63fea856622f978fdc35/c8ZIKZbg-Y4ZxkUgMLV8q.png",
+   "fullname": "Menlo Research",
+   "name": "Menlo",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 733,
+   "isUserFollowing": false
+  },
+  "notes": "metric=survival_rate@2 tests=65 runs=322 95%CI=[0.5598, 0.7519] cyclotron@ec2e99c93f74 humanoid-policy-viewer@5c4e24efae72 protocol=2 policy@e73c1970f03c asimov-1@35ae7b3581ce",
+  "lower_is_better": false
+ }
+]

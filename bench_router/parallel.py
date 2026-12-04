@@ -198,12 +198,14 @@ def prune(cwd, dry_run=False, now=None):
         p = Path(path)
         merged = subprocess.run(["git", "-C", str(cwd), "merge-base", "--is-ancestor", branch, head],
                                 capture_output=True).returncode == 0
+        # squash·rebase 병합: 커밋은 남아도 HEAD에 병합해 봤을 때 tree가 그대로면 더할 내용이 없다
+        squashed = not merged and _merge_adds_nothing(cwd, branch, head)
         why = (None if not p.exists() else
                "recent" if now - p.stat().st_mtime < PRUNE_MIN_AGE_S else
                "holds run receipts" if any(p.glob(".bench-router/runs/*/receipt.json")) else
                "contains a kept worktree" if any(k["worktree"].startswith(path + os.sep) for k in out["kept"]) else
                "uncommitted changes" if _git(p, "status", "--porcelain") else None)
-        why = why or (None if merged else "commits not in HEAD")
+        why = why or (None if merged or squashed else "commits not in HEAD")
         item = {"worktree": path, "branch": branch}
         if why:
             out["kept"].append({**item, "reason": why})
@@ -212,9 +214,16 @@ def prune(cwd, dry_run=False, now=None):
             if p.exists():
                 _git(cwd, "worktree", "remove", path)
             _git(cwd, "worktree", "prune")
-            _git(cwd, "branch", "-d", branch)
+            _git(cwd, "branch", "-D" if squashed else "-d", branch)  # -d는 조상이 아닌 squash 브랜치를 거부한다
         out["removed"].append(item)
     return out
+
+
+def _merge_adds_nothing(cwd, branch, head):
+    """True when merging branch into head leaves head's tree unchanged; conflicts or old git count as False."""
+    res = subprocess.run(["git", "-C", str(cwd), "merge-tree", "--write-tree", head, branch],
+                         capture_output=True, text=True)
+    return res.returncode == 0 and res.stdout.split()[:1] == [_git(cwd, "rev-parse", f"{head}^{{tree}}")]
 
 
 def _auto_prune(cwd):

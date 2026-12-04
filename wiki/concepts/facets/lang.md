@@ -20,6 +20,8 @@ Prompt language. LMArena tags each prompt with a language using Polyglot.
 
 `detect`: `rule:*` is decided by the router deterministically (zero tokens); `self` is tagged by the Orchestrator in the task JSON `facets`. `evidence`: official (primary source text) | dataset (dataset card) | name_only (only the name is known).
 
+`ru` is `self`, not a Cyrillic script rule, because Cyrillic is also written for Ukrainian, Bulgarian, Serbian and other languages (rule audit R3).
+
 ## Index
 
 ```toml
@@ -47,7 +49,7 @@ evidence = "official"
 [[facet]]
 id = "ru"
 desc = "Russian prompts"
-detect = "rule:script(cyrillic)"
+detect = "self"
 arena_rule = "Polyglot language tag"
 evidence = "official"
 

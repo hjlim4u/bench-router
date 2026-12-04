@@ -17,6 +17,96 @@ context_tokens = 1000000
 capabilities = ["filesystem_write"]
 
 [[profile]]
+id = "claude-sonnet-high"
+enabled = true
+kind = "claude"
+executable = "claude"
+args = ["--model", "claude-sonnet-5-5", "--effort", "high"]
+model_id = "claude-sonnet-5-5"
+harness_id = "claude-code"
+reasoning_effort = "high"
+config_revision = "2026-12-04"
+cost_tier = "medium"
+inference_local = false
+context_tokens = 1000000
+capabilities = ["filesystem_write"]
+
+[[profile]]
+id = "claude-sonnet-medium"
+enabled = true
+kind = "claude"
+executable = "claude"
+args = ["--model", "claude-sonnet-5-5", "--effort", "medium"]
+model_id = "claude-sonnet-5-5"
+harness_id = "claude-code"
+reasoning_effort = "medium"
+config_revision = "2026-12-04"
+cost_tier = "medium"
+inference_local = false
+context_tokens = 1000000
+capabilities = ["filesystem_write"]
+
+[[profile]]
+id = "claude-haiku-medium"
+enabled = true
+kind = "claude"
+executable = "claude"
+args = ["--model", "claude-haiku-5-5", "--effort", "medium"]
+model_id = "claude-haiku-5-5"
+harness_id = "claude-code"
+reasoning_effort = "medium"
+config_revision = "2026-12-04"
+cost_tier = "low"
+inference_local = false
+context_tokens = 1000000
+capabilities = ["filesystem_write"]
+
+[[profile]]
+id = "claude-fable-high"
+enabled = true
+kind = "claude"
+executable = "claude"
+args = ["--model", "claude-fable-5-2", "--effort", "high"]
+model_id = "claude-fable-5-2"
+harness_id = "claude-code"
+reasoning_effort = "high"
+config_revision = "2026-12-04"
+cost_tier = "high"
+inference_local = false
+context_tokens = 1000000
+capabilities = ["filesystem_write"]
+
+[[profile]]
+id = "codex-astra-medium"
+enabled = true
+kind = "codex"
+executable = "codex"
+args = ["-m", "gpt-6.2-astra", "-c", "model_reasoning_effort=\"medium\""]
+model_id = "gpt-6.2-astra"
+harness_id = "codex-cli"
+reasoning_effort = "medium"
+config_revision = "2026-12-04"
+cost_tier = "high"
+inference_local = false
+context_tokens = 1000000
+capabilities = ["filesystem_write"]
+
+[[profile]]
+id = "codex-luna-medium"
+enabled = true
+kind = "codex"
+executable = "codex"
+args = ["-m", "gpt-6-luna", "-c", "model_reasoning_effort=\"medium\""]
+model_id = "gpt-6-luna"
+harness_id = "codex-cli"
+reasoning_effort = "medium"
+config_revision = "2026-12-04"
+cost_tier = "low"
+inference_local = false
+context_tokens = 1000000
+capabilities = ["filesystem_write"]
+
+[[profile]]
 id = "codex-sol-medium"
 enabled = true
 kind = "codex"
@@ -28,7 +118,7 @@ reasoning_effort = "medium"
 config_revision = "2026-11-26"
 cost_tier = "medium"
 inference_local = false
-context_tokens = 1000000
+context_tokens = 500000
 capabilities = ["filesystem_write"]
 
 [[profile]]
@@ -62,6 +152,21 @@ context_tokens = 1000000
 capabilities = ["filesystem_write"]
 
 [[profile]]
+id = "agy-carbon-high"
+enabled = true
+kind = "agy"
+executable = "agy"
+args = ["--model", "gemini-4-carbon-high"]
+model_id = "gemini-4-carbon"
+harness_id = "antigravity-cli"
+reasoning_effort = "high"
+config_revision = "2026-12-04"
+cost_tier = "high"
+inference_local = false
+context_tokens = 1000000
+capabilities = ["filesystem_write"]
+
+[[profile]]
 id = "codex-terra-medium"
 enabled = true
 kind = "codex"
@@ -73,5 +178,5 @@ reasoning_effort = "medium"
 config_revision = "2026-11-26"
 cost_tier = "medium"
 inference_local = false
-context_tokens = 1000000
+context_tokens = 500000
 capabilities = ["filesystem_write"]

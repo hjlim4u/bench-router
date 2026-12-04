@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import routing as r
 from .data import EVIDENCE_IDS
-from .evidence import INDEX_SCHEMA_VERSION, load_index  # noqa: F401  (load_index is re-exported for cli)
+from .evidence import INDEX_SCHEMA_VERSION, _validate_task_parents, load_index  # noqa: F401  (load_index is re-exported for cli)
 
 AXES = ("task", "lang", "domain", "difficulty", "shape", "agent_signal")
 COMPILED_LIFECYCLES = ("reviewed", "verified")
@@ -15,7 +15,7 @@ METRICS = ("elo", "ips", "pass_pct", "index")
 STATUSES = ("current", "saturated", "contaminated")
 ADOPTIONS = ("active", "candidate", "archive", "excluded")
 EVIDENCE = ("official", "dataset", "name_only")
-FACET_KEYS = ({"id", "desc", "detect", "evidence"}, {"arena_rule"})
+FACET_KEYS = ({"id", "desc", "detect", "evidence"}, {"arena_rule", "parent"})
 UNIT_KEYS = ({"id", "desc", "metric", "status", "adoption", "facets"}, {"reason", "evidence", "meaningful_gap", "trust_grade"})
 UNIT_ID = re.compile(r"(?:arena|arena-web|mg|hf|or):[\w.-]+/[\w.-]+")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
@@ -81,7 +81,13 @@ def compile_wiki(vault):
                 raise r.InputError(f"{where}: duplicate facet {axis}:{f['id']}")
             if f["evidence"] not in EVIDENCE or not (f["detect"] == "self" or f["detect"].startswith("rule:")):
                 raise r.InputError(f"{where}: evidence must be one of {list(EVIDENCE)}, detect 'self' or 'rule:...'")
-            facets[axis][f["id"]] = {"desc": f["desc"], "detect": f["detect"], "evidence": f["evidence"]}
+            entry = {"desc": f["desc"], "detect": f["detect"], "evidence": f["evidence"]}
+            if "parent" in f:
+                if axis != "task":
+                    raise r.InputError(f"{where}: parent is only allowed on task facets")
+                entry["parent"] = r._str(f["parent"], f"{where}.parent")
+            facets[axis][f["id"]] = entry
+    _validate_task_parents(facets, "wiki")
 
     for rel, text in _pages(vault, "entities"):
         digest[rel] = hashlib.sha256(text.encode("utf-8")).hexdigest()

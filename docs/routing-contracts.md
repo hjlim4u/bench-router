@@ -1,12 +1,12 @@
 # Multi-Criteria Routing Contracts
 
-Updated: 2026-10-24. Implementation: `routing.py`, `decision.py`, `cli.py`, `herdr.py`, `parallel.py`. Preserves candidate evaluation, metrics, and constraint boundaries from the initial 2026-10-13 design; removed legacy automatic selection procedures are excluded from the current contract.
+Updated: 2026-12-03. Implementation: `routing.py`, `decision.py`, `cli.py`, `herdr.py`, `parallel.py`. Preserves candidate evaluation, metrics, and constraint boundaries from the initial 2026-10-13 design; removed legacy automatic selection procedures are excluded from the current contract.
 
 ## 0. Goals and Responsibilities
 
 The Router provides facts collation, hard constraint checking, official guide suitability, comparable evaluations, selection records, and execution dispatch. The upstream Orchestrator decides task decomposition, team formation, final selection, global budget allocation, and result adoption. There is no general-purpose plugin loader, rule engine, unit-conversion DSL, or workflow scheduler.
 
-The default selection policy is [Vendor-guided Policy 7](vendor-guided-routing.md). Multiple viable candidates require upstream selection and are never reduced via weighted sums, near-tie logic, or default/fallback priorities.
+The default selection policy is [Vendor-guided Policy 8](vendor-guided-routing.md). Multiple viable candidates require upstream selection and are never reduced via weighted sums, near-tie logic, or default/fallback priorities.
 
 ## 1. Contract A — Separation of Candidate Assessment and Selection
 
@@ -17,9 +17,9 @@ The default selection policy is [Vendor-guided Policy 7](vendor-guided-routing.m
 | `routing.assess()` | Facts, constraints, and optional benchmark evaluation for all profiles in ID order. Does not select. |
 | `routing.evaluate()` / `evaluate --format 2` | Default schema 2.0 facts, constraints, and category benchmark quality/coverage. |
 | `routing.evaluate_v1()` / `evaluate --format 1` | Schema 1.0 candidates/excluded compatibility format. |
-| `decision.evaluate()` / `evaluate --format 3` | Schema 4.0 phased semantic judgments, candidate suitability, observations, comparisons, and diagnostics. |
+| `decision.evaluate()` / `evaluate --format 3` | Schema 4.0 phased semantic judgments, candidate suitability, observations, comparisons, `comparison_details`, relevance grades, reported-only `certainty`, and diagnostics. |
 | `decision.bind()` / `select` | Generates upstream selection record 6.0 from a completed format 3 assessment. |
-| `routing.route()` → `decision.route()` | Policy 7 decision packets, bounded single-candidate selection 5.0, and selection replay. |
+| `routing.route()` → `decision.route()` | Policy 8 decision packets, bounded single-candidate selection 5.0, and selection replay. |
 | `routing.apply_selection()` | Explicit override for selection 2.0 or `--profile`; checks current constraints. |
 
 CLI `--format 3` is distinct from JSON schema version `4.0`. `select` does not accept format 1 or 2 results. All evaluate formats run offline by default without executing workers, writing files, or calling external decision APIs. Initial `evaluate --refresh` explicitly checks due benchmark sources and publishes the resulting snapshot before assessment, reporting source failures in `benchmark_refresh`. It cannot be combined with `--decision-response`; replay uses the already checked snapshot.
@@ -46,7 +46,7 @@ Coverage indicates benchmark evidence completeness, not the overall confidence o
 
 Format 3 replays `analysis → eligible vendor guidance → benchmark (when comparisons exist)`. Incomplete decisions return `decision_required` (17); completed evaluations return `status: ok`. The final `assessment_digest` of pending responses is null, and the current request digest is `decision.request_digest`.
 
-Completed schema 4.0 provides hard eligibility, suitability, facts, sparse observations/missing data, and candidate diagnostics across all profiles. Shared `evidence` contains unit definitions, comparisons, comparison_scopes, relevance, prefiltered_units, and auxiliary_units. Retrieval for selection is not subject to the 12-unit table display limit. `decision` contains replay data, while `recommendation` contains a bounded single-candidate recommendation or abstention. For detailed field specifications and response formatting, see [Upstream Integration](orchestrator.md#vendor-guided-candidate-assessments-and-upstream-choices).
+Completed schema 4.0 provides hard eligibility, suitability, facts, sparse observations/missing data, and candidate diagnostics across all profiles. Shared `evidence` contains unit definitions, `comparisons`, `comparison_details` (`separated`, `insufficient_evidence` inside `meaningful_gap` (or sharing the best score when no gap is defined), or `single_observation`, with `reasons`), `comparison_scopes`, `relevance` (ordinal `grade`, `basis`, `reason`, and optional `fallback`; no numeric relevance score or acceptance flag), reported-only `certainty` (`level`: `high|moderate|low|very_low`, `reasons`, `notes`, projected from `decision.evaluation.certainty`), `prefiltered_units` (including `benchmark_not_current`), and `auxiliary_units`. Retrieval for selection is not subject to the 12-unit table display limit and supports one-level `parent` fallback on `task` facets when a child task has no active postings (capped at `one_step_indirect`). `decision` contains replay data, while `recommendation` contains a bounded single-candidate recommendation or abstention. For detailed field specifications and response formatting, see [Upstream Integration](orchestrator.md#vendor-guided-candidate-assessments-and-upstream-choices).
 
 ## 2. Contract B — Facts Semantics and Validity
 
@@ -114,19 +114,19 @@ Estimated tokens represent cost inputs for this invocation, while profile.contex
 
 The format 1/2 digest binds task_hash, config_hash, snapshot_id, context_hash, router_policy_version, and metric_registry_version. Timestamps, availability, and freshness are excluded from the digest and re-verified immediately prior to dispatch.
 
-The format 3 schema 4.0 digest is `canonical_hash({"schema_version":"4.0", "decision":...})`. The decision encapsulates the task, static inputs, ordered request/digest/answers per stage, observations, relevance, and diagnostics. Stage request digests bind only the concrete dependencies of that stage. Historical elapsed time metrics are excluded, but freshness shifts due to expiration trigger re-verification. The contract does not hash raw file contents.
+The format 3 schema 4.0 digest is `canonical_hash({"schema_version":"4.0", "decision":...})`. The decision encapsulates the task, static inputs, ordered request/digest/answers per stage, observations, `comparison_details`, `relevance`, `certainty`, and diagnostics. Stage request digests bind only the concrete dependencies of that stage. Historical elapsed time metrics are excluded, but freshness shifts due to expiration trigger re-verification. The contract does not hash raw file contents.
 
 ### 4.2 Selection Input
 
 | Schema | Generation and Verification |
 |---|---|
 | 2.0 | Format 1/2 digest + profile, external policy, and reason. Overrides semantic decisions with a `selection_legacy` warning. |
-| 5.0 | Policy 6 automated single candidate + full decision. Locked to recommended profile. |
+| 5.0 | Policy 8 automated single candidate + full decision. Locked to recommended profile. |
 | 6.0 | Produced via `select` from completed format 3 evaluation. External policy, reason, accept_provisional, and full decision. |
 
 Schema 6.0 selects documented candidates or provisional/alternative candidates accompanied by explicit acceptance. Unsuitable, unassessed, or constraint-failed candidates are rejected. Acceptance does not resolve pending conditions. The output of `select` wraps the `selection` object inside a schema 1.0 envelope; store only the inner object in the `--selection` file.
 
-`--selection` and `--profile` are mutually exclusive and cannot be combined with `--decision-response`. `--profile` constitutes an unrecorded override, emitting `selection_unrecorded`. Historical vendor-guided schema 3.0/4.0 and Policy 1–5 records cannot be reused for new decisions.
+`--selection` and `--profile` are mutually exclusive and cannot be combined with `--decision-response`. `--profile` constitutes an unrecorded override, emitting `selection_unrecorded`. Historical vendor-guided schema 3.0/4.0 and Policy 1–7 records (including policy-7 selections) are rejected as validation errors and cannot be reused for new decisions; repeat the assessment.
 
 Executions using 5.0 or 6.0 replay stored stages without invoking providers, validating current constraints and availability. Altered evidence inputs trigger `stale_assessment` (14); malformed input formats or unsupported schemas trigger validation errors (2). Altering only the profile ID of a 5.0 record is rejected.
 
@@ -140,7 +140,7 @@ A run's `decision.json` augments the route response with selection and default e
 
 ## 5. Contract E — Parallel Execution
 
-Group 1.0 repeats Policy 6 across task × fanout, excluding previously selected profiles from subsequent comparisons. Viable candidates trigger decision requests and upstream selection without defaulting to fallback profiles.
+Group 1.0 repeats Policy 8 across task × fanout, excluding previously selected profiles from subsequent comparisons. Viable candidates trigger decision requests and upstream selection without defaulting to fallback profiles.
 
 Group 2.0 accepts an ordered execution list of task-specific `context` and `selections`. Selections can use schema 2.0, 5.0, or 6.0 and may repeat identical profiles. Supports 1–8 tasks per group, up to 16 items total; the `fanout` key is prohibited. `max_parallel` ranges from 1 to 4, matching the shared pool of 4 active execution slots.
 
@@ -156,7 +156,7 @@ Identical groups are recovered using frozen plans and receipts. Altered inputs o
 | context / group | 2.0 (accepts 1.0 input) |
 | evaluate default / compatibility | schema 2.0 / 1.0 |
 | evaluate `--format 3` | schema 4.0 |
-| vendor-guided policy / selection | policy 6 / automatic 5.0, external 6.0 |
+| vendor-guided policy / selection | policy 8 / automatic 5.0, external 6.0 |
 | default evaluation, snapshot policy / metric registry | routing.POLICY_VERSION 1.0 / METRIC_REGISTRY_VERSION 1 |
 
 Policy versions, CLI format numbers, and JSON schema versions are independent. Official vendor guidelines are pinned to distinct versions and verbatim text in `guidelines.toml`. For operational examples, see [Reference](reference.md); for verification status, see [Implementation Status](implementation-status.md); for upstream usage, see [Orchestrator Integration](orchestrator.md).
@@ -165,4 +165,4 @@ Policy versions, CLI format numbers, and JSON schema versions are independent. O
 
 Namespaced metrics passed through transparently require no registry modifications. Adding formal types, units, or lifetimes requires updating `METRICS`; adding filter constraints requires implementing functions, limits, and focused test fixtures in `CONSTRAINTS`. Illustrative latency caps must not be documented as active inputs. Ranking policies belong to upstream implementation.
 
-The complete verification command is `python3 -m unittest test_p0 test_p1 test_p2 test_p3 test_coordination test_codexbar`. Verification standards for selection, staleness, replay, partial failure, and deduplication reside in [Validation Documentation](../06_VALIDATION_AND_OPEN_ITEMS.md). Live Projects dispatch, workflow quality, and team budget validation remain separate from offline contract testing.
+The complete verification command is `python3 -m unittest test_p0 test_p1 test_p2 test_p3 test_coordination test_codexbar test_usage test_evidence_policy test_board`. Verification standards for selection, staleness, replay, partial failure, and deduplication reside in [Validation Documentation](../06_VALIDATION_AND_OPEN_ITEMS.md). Live Projects dispatch, workflow quality, and team budget validation remain separate from offline contract testing.

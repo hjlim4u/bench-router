@@ -53,9 +53,9 @@ The Skill invokes the shared `bench-router` and `bench-router-decide` commands. 
 - The checkout is older than an hour and clean (`git status --porcelain`).
 - It holds no run receipts (old-layout parallel members keep theirs inside).
 - It contains no kept worktree.
-- The branch has no commits outside `HEAD`.
+- The branch has no commits outside `HEAD`, or merging it into `HEAD` would leave `HEAD`'s tree unchanged (work merged by squash or rebase; `git merge-tree --write-tree`, Git 2.38+).
 
-Everything else is reported under `kept` with a reason. Ignored files go with a removed checkout. A `completed` run's result is copied next to its receipt first, but the rejected result files of a `result_invalid` or `execution_failed` run are not. Work merged by squash or rebase keeps its own commits, so it stays `commits not in HEAD` until it is reviewed by hand, as described below.
+Everything else is reported under `kept` with a reason. Ignored files go with a removed checkout. A `completed` run's result is copied next to its receipt first, but the rejected result files of a `result_invalid` or `execution_failed` run are not. Uncommitted changes are never compared with `HEAD`: such a checkout stays `uncommitted changes` until it is reviewed by hand, as described below.
 
 The router preserves worktrees, branches, receipts, and results for review and recovery; completion does not mean the changes were accepted. Start with `git -C REPO worktree list --porcelain` and the run or group records under `REPO/.bench-router/`. Match each worktree to its runner and receipt, and use `collect` or the Herdr board to establish that the worker has stopped. A missing or uncertain receipt is not proof it is safe to remove.
 
@@ -186,6 +186,8 @@ All commands emit a **single JSON object** to stdout (except `explain` and `evid
 | `explain --task FILE [--context FILE]` | Outputs human-readable candidate rationale, evidence, disqualifications, constraint results, and metrics |
 | `evaluate --task FILE [--context FILE] [--format 1\|2\|3] [--preflight]` | Evaluates facts (schema 2.0 default) / format 3 evaluates phased suitability and evidence (schema 4.0; no selection); opt-in preflight filters unavailable profiles before decision requests |
 | `select --assessment FILE --profile ID --policy-id ID --policy-version V --reason TEXT [--accept-provisional]` | Produces selection 6.0 from a completed format 3 assessment; save only the inner `selection` object |
+| `evaluate --format 3 --task FILE --state-dir DIR [--answer N=FILE ... --decider-model MODEL]` | Opt-in working folder: stores the full assessment in `DIR/assessment.json`, writes pending requests to `DIR/request-N.json`, builds the next decision response from the stored completed stages plus each decider reply, and prints a compact view. One folder per task and round; a folder with an assessment accepts only answers to its pending requests; failed replays leave it unchanged |
+| `select --state-dir DIR --profile ID ...` / `route --task FILE --state-dir DIR [--dry-run]` | Select from `DIR/assessment.json` into `DIR/select.json`; route uses that selection only while it matches the current assessment and prints a compact view (writes nothing to the folder) |
 | `route --task FILE --selection FILE` | Dispatches the profile chosen by the Orchestrator with selection evidence; returns `stale_assessment` if inputs changed |
 | `route --task FILE [--wait-ms N]` | Selects profile, delegates via Herdr, and waits/collects within timeout budget; `--wait-ms 0` returns immediately after dispatch |
 | `route --task FILE --selection FILE --wait-ms 0 --notify-codex` | Single local headless run only; an observer queues a completion message to the calling Codex CLI thread (`CODEX_THREAD_ID`) when the run settles |

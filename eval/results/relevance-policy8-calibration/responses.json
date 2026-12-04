@@ -1,0 +1,637 @@
+{
+ "h_if2": {
+  "request_digest": "3bf8899c6d1c3fd64a68fbb36b6a9f244977bbe8ab4176a760061285f30c85f0",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/instruction_following": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.75
+   },
+   "basis:arena:text_style_control/instruction_following": {
+    "type": "choice",
+    "choice": "task:instruction_following",
+    "confidence": 1.0
+   },
+   "relevance:arena:text_style_control/korean": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.79
+   },
+   "basis:arena:text_style_control/korean": {
+    "type": "choice",
+    "choice": "lang:ko",
+    "confidence": 0.53
+   }
+  },
+  "usage": {
+   "input_tokens": 1153,
+   "output_tokens": 277
+  }
+ },
+ "h_hard1": {
+  "request_digest": "39c35ba90f6a1fe37bcf9cc4d7f5ebbdf357a97ac7ab1f5d3bc8cde165385214",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:agent_capability/code": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.59
+   },
+   "basis:arena:agent_capability/code": {
+    "type": "choice",
+    "choice": "task:coding",
+    "confidence": 0.96
+   },
+   "relevance:arena:text_style_control/coding": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.59
+   },
+   "basis:arena:text_style_control/coding": {
+    "type": "choice",
+    "choice": "task:coding",
+    "confidence": 0.96
+   },
+   "relevance:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.64
+   },
+   "basis:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "__supporting__",
+    "confidence": 0.47
+   },
+   "relevance:arena:text_style_control/hard_prompts": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.61
+   },
+   "basis:arena:text_style_control/hard_prompts": {
+    "type": "choice",
+    "choice": "difficulty:hard_prompts",
+    "confidence": 0.52
+   },
+   "relevance:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.63
+   },
+   "basis:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "difficulty:hard_prompts",
+    "confidence": 0.57
+   }
+  },
+  "usage": {
+   "input_tokens": 1981,
+   "output_tokens": 663
+  }
+ },
+ "h_swit1": {
+  "request_digest": "ab6071af36b42a00e1b7d81fab6c031e5b3c2e60d5b5c0cb5bb04f9c6a884612",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "not_applicable",
+    "confidence": 0.49
+   },
+   "basis:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "lang:en",
+    "confidence": 0.24
+   },
+   "relevance:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "not_applicable",
+    "confidence": 0.49
+   },
+   "basis:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "lang:en",
+    "confidence": 0.24
+   },
+   "relevance:arena:text_style_control/industry_software_and_it_services": {
+    "type": "choice",
+    "choice": "not_applicable",
+    "confidence": 0.41
+   },
+   "basis:arena:text_style_control/industry_software_and_it_services": {
+    "type": "choice",
+    "choice": "domain:software_it",
+    "confidence": 0.51
+   }
+  },
+  "usage": {
+   "input_tokens": 1393,
+   "output_tokens": 417
+  }
+ },
+ "h_arith": {
+  "request_digest": "49a077efd81e364cd39f4777d1418f882905b95972bff17e463c3e65848efd77",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:agent_capability/code": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.63
+   },
+   "basis:arena:agent_capability/code": {
+    "type": "choice",
+    "choice": "task:coding",
+    "confidence": 0.97
+   },
+   "relevance:arena:text_style_control/coding": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.63
+   },
+   "basis:arena:text_style_control/coding": {
+    "type": "choice",
+    "choice": "task:coding",
+    "confidence": 0.97
+   },
+   "relevance:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.64
+   },
+   "basis:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "__supporting__",
+    "confidence": 0.41
+   },
+   "relevance:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.6
+   },
+   "basis:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "__supporting__",
+    "confidence": 0.36
+   }
+  },
+  "usage": {
+   "input_tokens": 1653,
+   "output_tokens": 519
+  }
+ },
+ "h_ocr": {
+  "request_digest": "70c16f5cc780b51cf1456d21ff4f8fc91137a3f3b47fe393cd6192bdb44e38d3",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/japanese": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.49
+   },
+   "basis:arena:text_style_control/japanese": {
+    "type": "choice",
+    "choice": "lang:ja",
+    "confidence": 0.44
+   },
+   "relevance:arena:vision_style_control/english": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.44
+   },
+   "basis:arena:vision_style_control/english": {
+    "type": "choice",
+    "choice": "task:vision",
+    "confidence": 0.75
+   },
+   "relevance:arena:vision_style_control/ocr": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.43
+   },
+   "basis:arena:vision_style_control/ocr": {
+    "type": "choice",
+    "choice": "task:vision_ocr",
+    "confidence": 0.96
+   },
+   "relevance:arena:vision_style_control/overall": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.43
+   },
+   "basis:arena:vision_style_control/overall": {
+    "type": "choice",
+    "choice": "task:vision",
+    "confidence": 0.77
+   }
+  },
+  "usage": {
+   "input_tokens": 1700,
+   "output_tokens": 531
+  }
+ },
+ "h_es": {
+  "request_digest": "13de7534aa1c5e4a77f7ab5a0a26ad01ca0a270af165c07e737733f401d4c0a8",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/spanish": {
+    "type": "choice",
+    "choice": "one_step_indirect",
+    "confidence": 0.44
+   },
+   "basis:arena:text_style_control/spanish": {
+    "type": "choice",
+    "choice": "lang:es",
+    "confidence": 0.79
+   }
+  },
+  "usage": {
+   "input_tokens": 809,
+   "output_tokens": 134
+  }
+ },
+ "h_pl": {
+  "request_digest": "9ecca40c5d99401574970d49872b32bf37d319bdaf4066a78c1eca3dd7c774d0",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/polish": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.59
+   },
+   "basis:arena:text_style_control/polish": {
+    "type": "choice",
+    "choice": "lang:pl",
+    "confidence": 0.55
+   },
+   "relevance:mg:terminal-bench-4-0/max": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.57
+   },
+   "basis:mg:terminal-bench-4-0/max": {
+    "type": "choice",
+    "choice": "task:terminal_ops",
+    "confidence": 0.89
+   },
+   "relevance:terminal_exact": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.55
+   },
+   "basis:terminal_exact": {
+    "type": "choice",
+    "choice": "task:terminal_ops",
+    "confidence": 0.88
+   },
+   "relevance:terminal_proxy": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.55
+   },
+   "basis:terminal_proxy": {
+    "type": "choice",
+    "choice": "task:terminal_ops",
+    "confidence": 0.88
+   }
+  },
+  "usage": {
+   "input_tokens": 1702,
+   "output_tokens": 515
+  }
+ },
+ "h_term": {
+  "request_digest": "c2149fda8da473a407098b4da4448025cbe30c02ee169648de9fa68f0b650f78",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.71
+   },
+   "basis:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "__supporting__",
+    "confidence": 0.16
+   },
+   "relevance:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.73
+   },
+   "basis:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "lang:en",
+    "confidence": 0.16
+   },
+   "relevance:mg:terminal-bench-4-0/max": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.72
+   },
+   "basis:mg:terminal-bench-4-0/max": {
+    "type": "choice",
+    "choice": "task:terminal_ops",
+    "confidence": 0.95
+   },
+   "relevance:terminal_exact": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.71
+   },
+   "basis:terminal_exact": {
+    "type": "choice",
+    "choice": "task:terminal_ops",
+    "confidence": 0.95
+   },
+   "relevance:terminal_proxy": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.71
+   },
+   "basis:terminal_proxy": {
+    "type": "choice",
+    "choice": "task:terminal_ops",
+    "confidence": 0.95
+   }
+  },
+  "usage": {
+   "input_tokens": 1970,
+   "output_tokens": 650
+  }
+ },
+ "h_react": {
+  "request_digest": "9834b87d413bdab9e824274c41fa7c60e417ef17ac778da5adc6a992b0d6a4cf",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/korean": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.59
+   },
+   "basis:arena:text_style_control/korean": {
+    "type": "choice",
+    "choice": "lang:ko",
+    "confidence": 0.53
+   },
+   "relevance:arena:webdev/overall": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.57
+   },
+   "basis:arena:webdev/overall": {
+    "type": "choice",
+    "choice": "task:webdev_react",
+    "confidence": 0.97
+   },
+   "relevance:arena:webdev/webdev-react": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.56
+   },
+   "basis:arena:webdev/webdev-react": {
+    "type": "choice",
+    "choice": "task:webdev_react",
+    "confidence": 0.97
+   }
+  },
+  "usage": {
+   "input_tokens": 1394,
+   "output_tokens": 394
+  }
+ },
+ "h_search": {
+  "request_digest": "9019719824ca20c48b07dcc6ccd65ea1dfc26d08def8f1989ab436fa446204c9",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:search_factuality/overall": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.72
+   },
+   "basis:arena:search_factuality/overall": {
+    "type": "choice",
+    "choice": "task:search",
+    "confidence": 0.97
+   },
+   "relevance:arena:search_style_control/overall": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.73
+   },
+   "basis:arena:search_style_control/overall": {
+    "type": "choice",
+    "choice": "task:search",
+    "confidence": 0.97
+   },
+   "relevance:arena:text_style_control/korean": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.76
+   },
+   "basis:arena:text_style_control/korean": {
+    "type": "choice",
+    "choice": "lang:ko",
+    "confidence": 0.64
+   }
+  },
+  "usage": {
+   "input_tokens": 1371,
+   "output_tokens": 396
+  }
+ },
+ "h_med": {
+  "request_digest": "8fb8bd96c75ef4805d22ec6372c92db7e8b521eba0247730c12b6b7a142a9f82",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/industry_medicine_and_healthcare": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.28
+   },
+   "basis:arena:text_style_control/industry_medicine_and_healthcare": {
+    "type": "choice",
+    "choice": "domain:medicine_healthcare",
+    "confidence": 0.89
+   },
+   "relevance:arena:text_style_control/korean": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.25
+   },
+   "basis:arena:text_style_control/korean": {
+    "type": "choice",
+    "choice": "lang:ko",
+    "confidence": 0.61
+   }
+  },
+  "usage": {
+   "input_tokens": 1127,
+   "output_tokens": 277
+  }
+ },
+ "h_cw": {
+  "request_digest": "7443188914ca401fccf8c29cf627f80b6c39567ab5c375725277f2f2f0019afb",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/creative_writing": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.55
+   },
+   "basis:arena:text_style_control/creative_writing": {
+    "type": "choice",
+    "choice": "task:creative_writing",
+    "confidence": 0.97
+   },
+   "relevance:arena:text_style_control/japanese": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.51
+   },
+   "basis:arena:text_style_control/japanese": {
+    "type": "choice",
+    "choice": "lang:ja",
+    "confidence": 0.67
+   }
+  },
+  "usage": {
+   "input_tokens": 1108,
+   "output_tokens": 271
+  }
+ },
+ "h_mt": {
+  "request_digest": "1fb605b7f6d6f59d295c8b0fc0e65d2ec88b36e874e4db0857a24c1f6e50de2f",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "not_applicable",
+    "confidence": 0.89
+   },
+   "basis:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "__unrelated__",
+    "confidence": 0.28
+   },
+   "relevance:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "not_applicable",
+    "confidence": 0.89
+   },
+   "basis:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "__unrelated__",
+    "confidence": 0.27
+   }
+  },
+  "usage": {
+   "input_tokens": 1097,
+   "output_tokens": 273
+  }
+ },
+ "h_long": {
+  "request_digest": "1797904c27e87d0445c6ba9d98cd3a4e573078676bb0625edab966a0c64b9166",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:agent_capability/code": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.47
+   },
+   "basis:arena:agent_capability/code": {
+    "type": "choice",
+    "choice": "task:coding",
+    "confidence": 0.91
+   },
+   "relevance:arena:text_style_control/coding": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.48
+   },
+   "basis:arena:text_style_control/coding": {
+    "type": "choice",
+    "choice": "task:coding",
+    "confidence": 0.91
+   },
+   "relevance:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.48
+   },
+   "basis:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "__supporting__",
+    "confidence": 0.31
+   },
+   "relevance:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.51
+   },
+   "basis:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "__supporting__",
+    "confidence": 0.31
+   },
+   "relevance:mg:deepswe/default": {
+    "type": "choice",
+    "choice": "direct",
+    "confidence": 0.49
+   },
+   "basis:mg:deepswe/default": {
+    "type": "choice",
+    "choice": "task:repo_coding",
+    "confidence": 0.46
+   }
+  },
+  "usage": {
+   "input_tokens": 2007,
+   "output_tokens": 660
+  }
+ },
+ "h_none": {
+  "request_digest": "b0426b44658023071878900a433bc7a1db79abea696dc6188ab8fd5afe88bab6",
+  "provider": "jev",
+  "model": "jev-1.13.0",
+  "answers": {
+   "relevance:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "not_applicable",
+    "confidence": 0.27
+   },
+   "basis:arena:text_style_control/english": {
+    "type": "choice",
+    "choice": "lang:en",
+    "confidence": 0.24
+   },
+   "relevance:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "not_applicable",
+    "confidence": 0.24
+   },
+   "basis:arena:text_style_control/hard_prompts_english": {
+    "type": "choice",
+    "choice": "lang:en",
+    "confidence": 0.25
+   }
+  },
+  "usage": {
+   "input_tokens": 1078,
+   "output_tokens": 269
+  }
+ }
+}

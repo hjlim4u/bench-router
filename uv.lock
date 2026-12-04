@@ -6,6 +6,9 @@ requires-python = ">=3.11"
 name = "bench-router"
 version = "0.0.0"
 source = { editable = "." }
+dependencies = [
+    { name = "pyarrow" },
+]
 
 [package.optional-dependencies]
 arena = [
@@ -13,7 +16,10 @@ arena = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pyarrow", marker = "extra == 'arena'" }]
+requires-dist = [
+    { name = "pyarrow" },
+    { name = "pyarrow", marker = "extra == 'arena'" },
+]
 provides-extras = ["arena"]
 
 [[package]]

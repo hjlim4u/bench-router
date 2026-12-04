@@ -1,0 +1,234 @@
+[
+ {
+  "rank": 1,
+  "filename": ".eval_results/multiloko_1.yaml",
+  "value": 34.31,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/facebook/multiloko",
+   "name": "MultiLoKo",
+   "isExternal": true
+  },
+  "pullRequest": 40,
+  "modelId": "meta-llama/Llama-3.1-405B",
+  "author": {
+   "_id": "64aa62fec05da19ca8539776",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/646cf8084eefb026fb8fd8bc/oCTqufkdTkjyGodsx1vo1.png",
+   "fullname": "Meta Llama",
+   "name": "meta-llama",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "enterprise",
+   "followerCount": 89994,
+   "isUserFollowing": false
+  },
+  "notes": "5-shot; dev split; temperature 0",
+  "lower_is_better": false,
+  "num_parameters": 405853388800
+ },
+ {
+  "rank": 2,
+  "filename": ".eval_results/multiloko_1.yaml",
+  "value": 26.92,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/facebook/multiloko",
+   "name": "MultiLoKo",
+   "isExternal": true
+  },
+  "pullRequest": 36,
+  "modelId": "meta-llama/Llama-3.1-70B",
+  "author": {
+   "_id": "64aa62fec05da19ca8539776",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/646cf8084eefb026fb8fd8bc/oCTqufkdTkjyGodsx1vo1.png",
+   "fullname": "Meta Llama",
+   "name": "meta-llama",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "enterprise",
+   "followerCount": 89994,
+   "isUserFollowing": false
+  },
+  "notes": "5-shot; dev split; temperature 0",
+  "lower_is_better": false,
+  "num_parameters": 70553706496
+ },
+ {
+  "rank": 3,
+  "filename": ".eval_results/multiloko_1.yaml",
+  "value": 25.87,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/facebook/multiloko",
+   "name": "MultiLoKo",
+   "isExternal": true
+  },
+  "pullRequest": 72,
+  "modelId": "meta-models/Muse-Glimmer-30B",
+  "author": {
+   "_id": "6a4fa9d6b2a34f879a85b1ce",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/64c115d1f661ace7c4022432/EbzfQisFJBEcKWDWLyV5O.png",
+   "fullname": "Meta Inc.",
+   "name": "meta-models",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "plus",
+   "followerCount": 3210,
+   "isUserFollowing": false
+  },
+  "notes": "0-shot; dev split; reasoning strength high; temperature 1.0, top_p 0.95, top_k 64; max_tokens 16384",
+  "lower_is_better": false,
+  "num_parameters": 29776626688
+ },
+ {
+  "rank": 4,
+  "filename": ".eval_results/multiloko_1.yaml",
+  "value": 21.64,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/facebook/multiloko",
+   "name": "MultiLoKo",
+   "isExternal": true
+  },
+  "pullRequest": 15,
+  "modelId": "mistralai/Mixtral-8x22B-v0.1",
+  "author": {
+   "_id": "64edf4004f42c35eea1b1632",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/634c17653d11eaedd88b314d/9OgyfKstSZtbmsmuG8MbU.png",
+   "fullname": "Mistral",
+   "name": "mistralai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 21473,
+   "isUserFollowing": false
+  },
+  "notes": "5-shot; dev split; temperature 0",
+  "lower_is_better": false,
+  "num_parameters": 140620634112
+ },
+ {
+  "rank": 5,
+  "filename": ".eval_results/multiloko_1.yaml",
+  "value": 19.66,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/facebook/multiloko",
+   "name": "MultiLoKo",
+   "isExternal": true
+  },
+  "pullRequest": 5,
+  "modelId": "Qwen/Qwen2.5-72B",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "notes": "5-shot; dev split; temperature 0",
+  "lower_is_better": false,
+  "num_parameters": 72706203648
+ },
+ {
+  "rank": 6,
+  "filename": ".eval_results/multiloko_1.yaml",
+  "value": 19.14,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/facebook/multiloko",
+   "name": "MultiLoKo",
+   "isExternal": true
+  },
+  "pullRequest": 239,
+  "modelId": "Qwen/Qwen3.8-27B",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "notes": "0-shot; dev split; thinking mode; temperature 1.0, top_p 0.95, top_k 20; max_tokens 30000",
+  "lower_is_better": false,
+  "num_parameters": 27781427952
+ },
+ {
+  "rank": 7,
+  "filename": ".eval_results/multiloko_5.yaml",
+  "value": 17.37,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/facebook/multiloko",
+   "name": "MultiLoKo",
+   "isExternal": true
+  },
+  "pullRequest": 60,
+  "modelId": "Qwen/Qwen3.6-27B",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "notes": "0-shot; dev split; non-thinking; temperature 0, min_p 0; max_tokens 128; Q8",
+  "lower_is_better": false,
+  "num_parameters": 27781427952
+ },
+ {
+  "rank": 8,
+  "filename": ".eval_results/multiloko_5.yaml",
+  "value": 17.23,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/datasets/facebook/multiloko",
+   "name": "MultiLoKo",
+   "isExternal": true
+  },
+  "pullRequest": 85,
+  "modelId": "Qwen/Qwen3.6-35B-A3B",
+  "author": {
+   "_id": "64c8b5837fe12ecd0a7e92eb",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg",
+   "fullname": "Qwen",
+   "name": "Qwen",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 119107,
+   "isUserFollowing": false
+  },
+  "notes": "0-shot; dev split; non-thinking; temperature 0, min_p 0; max_tokens 128; Q8",
+  "lower_is_better": false,
+  "num_parameters": 35951822704
+ }
+]

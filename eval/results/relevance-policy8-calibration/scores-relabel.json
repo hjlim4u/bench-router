@@ -1,0 +1,120 @@
+{
+ "disclaimer": "Second label pass for wiki todo t9 (2026-12-03). Claude labelled the 92 gradable holdout pairs again, at the user's request in place of human labels, from the task summary, prompt and unit description only, and fixed the labels before comparing them with the draft labels or the decider answers. Same scale as retrieval_cases.json: 2 measures the task type itself, 1 reference (language, industry, overall, difficulty), 0 unrelated. Rules applied: a slice defined by two attributes needs both (English Hard Prompts on an easy English task is 0; English image questions on a Japanese prompt is 0); Hard Prompts is 1 only when the task needs expert multi-step reasoning, design or diagnosis; an arena with no task slices (search, document) is 2. Not a human review: both passes are by Claude.",
+ "model": [
+  "jev-1.13.0"
+ ],
+ "skipped_no_gradable_units": [],
+ "calls": 15,
+ "usage": {
+  "input_tokens": 21543,
+  "output_tokens": 6246
+ },
+ "even_dev": {
+  "pairs": 45,
+  "rules": {
+   "keep_all": {
+    "kept": 45,
+    "precision": 0.889,
+    "recall": 1.0,
+    "gain2_recall": 1.0,
+    "gain0_rejected": "0/5"
+   },
+   "policy8": {
+    "kept": 34,
+    "precision": 0.853,
+    "recall": 0.725,
+    "gain2_recall": 0.889,
+    "gain0_rejected": "0/5"
+   },
+   "grade_or_basis": {
+    "kept": 42,
+    "precision": 0.881,
+    "recall": 0.925,
+    "gain2_recall": 1.0,
+    "gain0_rejected": "0/5"
+   },
+   "basis_only": {
+    "kept": 37,
+    "precision": 0.919,
+    "recall": 0.85,
+    "gain2_recall": 1.0,
+    "gain0_rejected": "2/5"
+   }
+  }
+ },
+ "odd_validation": {
+  "pairs": 47,
+  "rules": {
+   "keep_all": {
+    "kept": 47,
+    "precision": 0.915,
+    "recall": 1.0,
+    "gain2_recall": 1.0,
+    "gain0_rejected": "0/4"
+   },
+   "policy8": {
+    "kept": 40,
+    "precision": 0.95,
+    "recall": 0.884,
+    "gain2_recall": 1.0,
+    "gain0_rejected": "2/4"
+   },
+   "grade_or_basis": {
+    "kept": 45,
+    "precision": 0.933,
+    "recall": 0.977,
+    "gain2_recall": 1.0,
+    "gain0_rejected": "1/4"
+   },
+   "basis_only": {
+    "kept": 39,
+    "precision": 0.949,
+    "recall": 0.86,
+    "gain2_recall": 1.0,
+    "gain0_rejected": "2/4"
+   }
+  }
+ },
+ "adopt_grade_or_basis": true,
+ "agreement": {
+  "pairs": 92,
+  "exact": 0.826,
+  "weighted_kappa": 0.739,
+  "relevant_or_not_kappa": 0.794,
+  "draft_rows_by_second_columns": [
+   [
+    9,
+    4,
+    0
+   ],
+   [
+    0,
+    42,
+    0
+   ],
+   [
+    0,
+    12,
+    25
+   ]
+  ],
+  "disagreements": [
+   "h_hard1 arena:text_style_control/hard_prompts: draft 2, second 1",
+   "h_hard1 arena:text_style_control/hard_prompts_english: draft 2, second 1",
+   "h_hard2 arena:text_style_control/industry_mathematical: draft 2, second 1",
+   "h_swit1 arena:text_style_control/industry_software_and_it_services: draft 2, second 1",
+   "h_swit2 arena:text_style_control/industry_software_and_it_services: draft 2, second 1",
+   "h_alt arena:vision_style_control/overall: draft 2, second 1",
+   "h_zh arena:text_style_control/industry_life_and_physical_and_social_science: draft 2, second 1",
+   "h_pl mg:terminal-bench-4-0/max: draft 2, second 1",
+   "h_pl terminal_exact: draft 2, second 1",
+   "h_term arena:text_style_control/hard_prompts_english: draft 0, second 1",
+   "h_sci arena:text_style_control/hard_prompts_english: draft 0, second 1",
+   "h_sci arena:text_style_control/industry_life_and_physical_and_social_science: draft 2, second 1",
+   "h_med arena:text_style_control/industry_medicine_and_healthcare: draft 2, second 1",
+   "h_legal arena:text_style_control/hard_prompts_english: draft 0, second 1",
+   "h_legal arena:text_style_control/industry_legal_and_government: draft 2, second 1",
+   "h_long arena:text_style_control/hard_prompts_english: draft 0, second 1"
+  ]
+ }
+}

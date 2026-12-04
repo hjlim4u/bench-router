@@ -3,7 +3,7 @@
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Core Dependencies](https://img.shields.io/badge/Core-stdlib%20only-2ea44f)
 ![Platform](https://img.shields.io/badge/Live%20Dispatch-Linux%20%7C%20WSL2-FCC624?logo=linux&logoColor=black)
-![Policy](https://img.shields.io/badge/Vendor%20Guided%20Policy-6-6f42c1)
+![Policy](https://img.shields.io/badge/Vendor%20Guided%20Policy-8-6f42c1)
 
 **A router that assists in selecting and executing AI Agent profiles tailored to delegated tasks, guided by official vendor documentation and public benchmarks.**
 
@@ -74,7 +74,7 @@ flowchart TD
     F --> A["2. Understand the task (what kind of work, how hard, how long)"]
     A --> G["3. Ask each vendor's official guide which model and effort to start with"]
     G --> E["4. Look up benchmarks that measured this kind of work"]
-    E --> V["5. Keep only benchmarks that really match the task"]
+    E --> V["5. Grade how directly each benchmark matches the task"]
     V --> C{"6. How many good candidates are left?"}
     C -- "exactly one" --> R["bench-router picks it and runs it"]
     C -- "several" --> U["Orchestrator compares the evidence and picks one"]
@@ -86,8 +86,8 @@ flowchart TD
 1. **Drop agents that can't do the job.** Each agent you configure (a *profile*, e.g. Claude Code + Opus + high effort) has a cost tier, context size and capabilities. Any profile that breaks a hard limit in the task — too expensive, too small, can't write files, disabled, out of quota — is removed before anything else happens.
 2. **Understand the task.** A small, cheap model reads the task description and answers a few fixed questions: what kind of work it is (coding, writing, math…), which language, whether the request is clear or vague, how much reasoning it needs, and how polished the result must be. Guesses from keywords or file extensions are only hints; the model can reject them.
 3. **Ask each vendor's guide.** Anthropic, OpenAI and Google each publish advice on which model and effort level to use for which kind of work. bench-router quotes that advice word for word and asks, once per vendor, which starting point fits this task. Agents that match the advice become the main candidates; the vendor's other settings stay available as alternatives, and models the guides don't mention yet are kept but flagged as uncertain.
-4. **Look up benchmarks.** bench-router searches its local benchmark copy for scores that measured this kind of work. Scores are only compared when they were measured the same way; a missing score is reported as missing, never as zero.
-5. **Keep only benchmarks that really match.** The cheap model sees just the task and what each benchmark measures — not model names or scores, so it can't play favorites — and keeps only benchmarks that directly test what the task needs.
+4. **Look up benchmarks.** bench-router searches its local benchmark copy for scores that measured this kind of work (falling back one level up the task hierarchy when a specific `task` facet has no active units). Scores are only compared when they were measured the same way; a missing score is reported as missing, never as zero.
+5. **Grade how directly benchmarks match.** The cheap model sees just the task and what each benchmark measures — not model names or scores, so it can't play favorites — and assigns a four-way directness grade (`direct`, `one_step_indirect`, `two_steps_indirect`, or `not_applicable`) plus a basis. Applicable indirect units still count as evidence, parent-fallback units are capped at `one_step_indirect`, and `not_applicable` units keep their reason without counting as evidence. bench-router also reports an overall `certainty` level (`high` to `very_low`) for context only.
 6. **Choose.** If exactly one good candidate is left and nothing is uncertain, bench-router picks it and runs it. If several are left, it does not guess by price or list order: it hands the side-by-side evidence to the Orchestrator, who picks one (`bench-router evaluate --format 3` → `bench-router select` → `bench-router route --selection`).
 
 Steps 2, 3 and 5 need short answers from a model. bench-router does not call one on its own: it returns the question (exit code 17) and the caller answers it, automatically when you use the Agent Skill. You can also skip routing and name a profile yourself with `--profile`.
@@ -103,8 +103,8 @@ Steps 2, 3 and 5 need short answers from a model. bench-router does not call one
 | 1 | hard constraints: `enabled`, `exclude_profiles`, `max_cost_tier`, `min_context_tokens`, `required_capabilities`, `local_only`, `max_estimated_cost_usd` |
 | 2 | `analysis` stage: facets such as `task:repo_coding`, `lang:ko`; workload `clarity`, `reasoning`, `autonomy`, `deliverable`; keyword guesses are `rule_hints` |
 | 3 | one `guidance` stage containing independent `guidance:<vendor>` questions; candidates are `documented`, `alternative` (needs `select --accept-provisional`) or `provisional` (`guidance_missing`) |
-| 4 | snapshot `snapshot.json` + facet index `index.json`; exact protocol match or `model_proxy_comparison` |
-| 5 | `benchmark` stage; a unit is `accepted` at relevance ≥ 0.8 tied to a core requirement |
+| 4 | snapshot `snapshot.json` + facet index `index.json` (with optional one-level `parent` fallback on `task` facets); exact protocol match or `model_proxy_comparison`, plus `comparison_details` (`separated`, `insufficient_evidence`, `single_observation`) |
+| 5 | `benchmark` stage; two `choice` questions per unit: `relevance:<unit>` (`direct`, `one_step_indirect`, `two_steps_indirect`, `not_applicable`; parent fallbacks capped at `one_step_indirect`) and `basis:<unit>`; reported-only `certainty` (`high|moderate|low|very_low`) |
 | 6 | pending answer: `decision_required`; several candidates: `upstream_selection_required` (both exit 17); decision models configurable with `BENCH_ROUTER_DECISION_MODEL` |
 
 </details>
@@ -326,7 +326,7 @@ Displays benchmark values, percentiles (`p90`), and recorded evaluation efforts 
 ```text
 task synthetic-smoke-001 r1 · snapshot 3fbd7f55 · wiki 9a1c4e20
 facets: agent_signal:bash_reliability(rule), lang:ko(rule), task:coding(orchestrator)
-units (order = task type matches, then other facet matches, then profiles with a score; not a ranking):
+units (order = exact matches before parent fallback, then task type matches, then other facet matches, then profiles with a score; not a ranking):
  1 mg:swe_bench_verified [pass@1, verified meaningful_gap=True trust_grade=A] Gives an agent a real closed GitHub issue · task:coding · entities/benchmarks/mg/swe-bench-verified.md
  2 arena:text_style_control/coding [bt_score, verified] Coding prompts in Text Arena · task:coding · entities/benchmarks/lmarena-text.md
 profiles (raw pPERCENTILE effort; effort≠profile effort means a different effort was measured; — none; * stale source):
@@ -398,7 +398,7 @@ bench-router feedback --run-id <RUN_ID> --cwd "$PWD" --outcome success          
 - **Per-Facet Benchmark Evidence Tables (`evidence` & `wiki facets`)**:
   - `evidence --task task.json --format table` displays benchmark observations matching detected or tagged facets (language, task type, agent signal) per profile without composite scores (differences in evaluated effort appear as `max≠high`).
   - Bundles a pre-compiled index (`bench_router/index.json`) for immediate use without wiki setup (run `wiki compile` only when modifying `wiki/` files).
-  - Explicit task facets (math, creative, web search) not covered by automatic filename/extension heuristics can be tagged in `task.json` using vocabulary from `wiki facets`.
+  - Explicit task facets (math, creative, web search) not covered by automatic filename/extension heuristics can be tagged in `task.json` using vocabulary from `wiki facets` (which also lists child `task` facets backed by a parent task's active units).
 - **Post-Execution Session Resumption and Slot Management (`resume` & `coordination`)**:
   - With the `herdr` runner, completed idle agent programs end automatically to release system resources. Reopen the conversation context using `resume --run-id <RUN_ID> --cwd <DIR>` (not available for `local`/`external` runs).
   - When failed or uncertain executions occupy shared concurrency slots (limit 4), verify process termination and release manually via `coordination release --key <KEY> --confirmed-stopped --note "..."`.
@@ -429,7 +429,7 @@ python3 -m unittest test_p0 test_p1 test_p2 test_p3 test_coordination test_codex
 | Document | Language | Contents |
 |---|---|---|
 | [docs/reference.md](docs/reference.md) | EN | Configuration formats, complete CLI reference, exit codes, evaluation pathways, data refresh, result contracts, test guides |
-| [docs/vendor-guided-routing.md](docs/vendor-guided-routing.md) | EN | Vendor-guided routing policy (Policy 6), phased decision packets, and selection rules |
+| [docs/vendor-guided-routing.md](docs/vendor-guided-routing.md) | EN | Vendor-guided routing policy (Policy 8), phased decision packets, relevance grades, certainty, and selection rules |
 | [docs/projects.md](docs/projects.md) | EN | Live execution setup (Shepherdr 3.x), permissions, collection, and session resumption contracts |
 | [docs/orchestrator.md](docs/orchestrator.md) · [docs/routing-contracts.md](docs/routing-contracts.md) | EN | Orchestrator integration (`evaluate`, `context.json`, `selection.json`) and I/O contracts |
 | [docs/execution-boundary.md](docs/execution-boundary.md) | KO | Herdr-optional execution boundary: selection-only use, caller-owned profiles, local/external runners and auto detection (implemented), external availability (proposed) |

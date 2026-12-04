@@ -1,0 +1,204 @@
+[
+ {
+  "rank": 1,
+  "filename": ".eval_results/cwe-bench.yaml",
+  "value": 63.8,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard",
+   "name": "CWE-bench leaderboard (Collinear AI)",
+   "isExternal": true
+  },
+  "pullRequest": 3,
+  "modelId": "tencent/Hy4",
+  "author": {
+   "_id": "66543b6e420092799d2f625c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Lp3m-XLpjQGwBItlvn69q.png",
+   "fullname": "Tencent",
+   "name": "tencent",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 14302,
+   "isUserFollowing": false
+  },
+  "notes": "Claude Code harness, 4 rollouts per task, 1-hour agent limit",
+  "lower_is_better": false,
+  "num_parameters": 774434002142
+ },
+ {
+  "rank": 2,
+  "filename": ".eval_results/cwe-bench.yaml",
+  "value": 57,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard",
+   "name": "CWE-bench leaderboard (Collinear AI)",
+   "isExternal": true
+  },
+  "pullRequest": 76,
+  "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "author": {
+   "_id": "652faff917096ceb6bf53f3f",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6538815d1bdb3c40db94fbfa/xMBly9PUMphrFVMxLX4kq.png",
+   "fullname": "DeepSeek",
+   "name": "deepseek-ai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "enterprise",
+   "followerCount": 155961,
+   "isUserFollowing": false
+  },
+  "notes": "OpenCode harness, 4 rollouts per task, 1-hour agent limit",
+  "lower_is_better": false,
+  "num_parameters": 763205315794
+ },
+ {
+  "rank": 3,
+  "filename": ".eval_results/cwe-bench.yaml",
+  "value": 52,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard",
+   "name": "CWE-bench leaderboard (Collinear AI)",
+   "isExternal": true
+  },
+  "pullRequest": 15,
+  "modelId": "tencent/Hy4-preview",
+  "author": {
+   "_id": "66543b6e420092799d2f625c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413/Lp3m-XLpjQGwBItlvn69q.png",
+   "fullname": "Tencent",
+   "name": "tencent",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 14302,
+   "isUserFollowing": false
+  },
+  "notes": "OpenCode harness, 4 rollouts per task, 1-hour agent limit",
+  "lower_is_better": false,
+  "num_parameters": 779960992733
+ },
+ {
+  "rank": 4,
+  "filename": ".eval_results/cwe-bench.yaml",
+  "value": 47.8,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard",
+   "name": "CWE-bench leaderboard (Collinear AI)",
+   "isExternal": true
+  },
+  "pullRequest": 18,
+  "modelId": "MiniMaxAI/MiniMax-M3.1-Flash",
+  "author": {
+   "_id": "6778fc29920093dbc0c24917",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/676e38ad04af5bec20bc9faf/dUd-LsZEX0H_d4qefO_g6.jpeg",
+   "fullname": "MiniMax",
+   "name": "MiniMaxAI",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 12818,
+   "isUserFollowing": false
+  },
+  "notes": "Claude Code harness (MiniMax Anthropic-compatible endpoint), effort max, 4 rollouts per task, 1-hour agent limit",
+  "lower_is_better": false,
+  "num_parameters": 220490854016
+ },
+ {
+  "rank": 5,
+  "filename": ".eval_results/cwe-bench.yaml",
+  "value": 46.3,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard",
+   "name": "CWE-bench leaderboard (Collinear AI)",
+   "isExternal": true
+  },
+  "pullRequest": 15,
+  "modelId": "mistralai/Mistral-Large-4-1T-A52B",
+  "author": {
+   "_id": "64edf4004f42c35eea1b1632",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/634c17653d11eaedd88b314d/9OgyfKstSZtbmsmuG8MbU.png",
+   "fullname": "Mistral",
+   "name": "mistralai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 21473,
+   "isUserFollowing": false
+  },
+  "notes": "OpenCode harness, 4 rollouts per task, 1-hour agent limit",
+  "lower_is_better": false
+ },
+ {
+  "rank": 6,
+  "filename": ".eval_results/cwe-bench.yaml",
+  "value": 44,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard",
+   "name": "CWE-bench leaderboard (Collinear AI)",
+   "isExternal": true
+  },
+  "pullRequest": 33,
+  "modelId": "zai-org/GLM-5.3",
+  "author": {
+   "_id": "62ad27f19096e7f9ecb1853a",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/62dc173789b4cf157d36ebee/i_pxzM2ZDo3Ub-BEgIkE9.png",
+   "fullname": "Z.ai",
+   "name": "zai-org",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 23993,
+   "isUserFollowing": false
+  },
+  "notes": "OpenCode harness, 4 rollouts per task, 1-hour agent limit",
+  "lower_is_better": false,
+  "num_parameters": 753329940480
+ },
+ {
+  "rank": 7,
+  "filename": ".eval_results/cwe-bench.yaml",
+  "value": 41.5,
+  "verified": false,
+  "source": {
+   "url": "https://huggingface.co/spaces/collinear-ai/cwe-bench-leaderboard",
+   "name": "CWE-bench leaderboard (Collinear AI)",
+   "isExternal": true
+  },
+  "pullRequest": 21,
+  "modelId": "moonshotai/Kimi-K3.1-Pro",
+  "author": {
+   "_id": "6425a114812813f8f4a9b02c",
+   "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/641c1e77c3983aa9490f8121/X1yT2rsaIbR9cdYGEVu0X.jpeg",
+   "fullname": "Moonshot AI",
+   "name": "moonshotai",
+   "type": "org",
+   "isHf": false,
+   "isHfAdmin": false,
+   "isMod": false,
+   "plan": "team",
+   "followerCount": 21499,
+   "isUserFollowing": false
+  },
+  "notes": "OpenCode harness, 4 rollouts per task, 1-hour agent limit",
+  "lower_is_better": false,
+  "num_parameters": 2780110363392
+ }
+]
