@@ -45,3 +45,5 @@
 - [2026-12-04T00:06:42Z] WIKI_UPDATE topic="t11 deciding pair" result="user judged hard_prompts_english on h_swit1 as 1; requirement-basis rule meets its 0.02 criterion on both label sets (cost 0.011); other labels remain Claude-only"
 - [2026-12-04T00:11:55Z] WIKI_UPDATE topic="catalog refresh 2026-12-04" result="recaptured Codex models and three Gemini pages; Gemini 4 Argon deprecated (routes to Carbon 2026-12-15), Carbon price 4/20, GPT-5.6 Sol/Terra retired in Codex 2026-12-02; Anthropic and OpenAI model-selection unchanged"
 - [2026-11-27T11:45:49Z] INGEST source=_raw/_archived/2026-11-27-shepherdr-3-2-switch-stale-card-gotchas.md pages_created=1 pages_updated=0 mode=raw staged=2
+- [2026-12-04T12:56:21Z] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-04T12:56:26Z] STAGE_COMMIT accepted=0 rejected=1
