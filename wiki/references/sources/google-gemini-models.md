@@ -5,8 +5,8 @@ category: references
 tags: [source, agentic, coding]
 sources: ["url:https://ai.google.dev/gemini-api/docs/models"]
 created: 2026-10-19T01:52:29Z
-updated: 2026-11-26T00:32:19Z
-as_of: 2026-11-26
+updated: 2026-12-04T00:30:00Z
+as_of: 2026-12-04
 summary: >-
   Gemini 4 Carbon, Neon, Hydrogen, and Argon roles; Helium remains unconfirmed/unreleased; dated descriptions of earlier models.
 provenance:
@@ -22,6 +22,7 @@ snapshots:
   - "[[_raw/_archived/2026-10-24-google-gemini-models|2026-10-24-google-gemini-models]]"
   - "[[_raw/_archived/2026-11-13-google-gemini-models|2026-11-13-google-gemini-models]]"
   - "[[_raw/_archived/2026-11-26-google-gemini-models|2026-11-26-google-gemini-models]]"
+  - "[[_raw/_archived/2026-12-04-google-gemini-models|2026-12-04-google-gemini-models]]"
 ---
 
 # Google Gemini model roles
@@ -51,6 +52,12 @@ A family label does not establish task success, actual spend, or availability in
 - [[synthesis/vendor-guided-model-selection]]
 - [[concepts/facets/task]]
 
+## Current guidance — checked 2026-12-04
+
+The 2026-12-04 capture (`_raw/_archived/2026-12-04-google-gemini-models.md`) marks `gemini-4-argon` as deprecated. The catalog states that from December 15, 2026 it can no longer be selected in Google AI Studio and API requests route automatically to `gemini-4-carbon` at Carbon rates, and it points to `gemini-4-carbon` or `gemini-4-neon` as replacements. The Argon description card is gone from the page. It also lists two new real-time audio models, `gemini-4-live` and `gemini-4-live-translate`, and relabels `gemini-3.8-live` and `gemini-3.5-live-translate-preview` as previous generation. The `gemini-2.5-flash` and `gemini-2.5-pro` entries are gone. None of these are coding-agent models. ^[extracted]
+
+The Argon role row in `guidelines.toml` keeps the text of its last card (2026-11-26) because no passage withdraws it, and profiles for the model still exist until the cutoff. Review those profiles after December 15. ^[inferred]
+
 ## Current guidance — checked 2026-11-26
 
 The official catalog (`aistudio.google.com/docs/models.md`) now lists four Gemini 4 models — `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, and `gemini-4-argon` — all with 1M context and `64K / 1M tokens` max output. **Gemini 4 Helium (`gemini-4-helium`) is not officially released**: `aistudio.google.com/docs/models/gemini-4-helium.md` returns HTTP 404, and it does not appear in `llms.txt`, `models.md`, or `choosing-a-model.md`; only unconfirmed community leaks/UI sightings exist. ^[extracted]
@@ -71,4 +78,5 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 - [[_raw/_archived/2026-10-19-google-gemini-models]] — earlier bounded excerpt and canonical origin.
 
 - [[_raw/_archived/2026-11-13-google-gemini-models]] — 2026-11-13 capture; extraction limitations are recorded in its frontmatter.
+- [[_raw/_archived/2026-12-04-google-gemini-models]] — 2026-12-04 full Markdown capture: Argon deprecated, Gemini 4 Live models added.
 - [[_raw/_archived/2026-11-26-google-gemini-models]] — 2026-11-26 full Markdown capture adding `gemini-4-neon` card and `64K / 1M` output notation.

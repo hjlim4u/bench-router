@@ -1,6 +1,6 @@
 ---
 title: Hot Cache
-updated: 2026-12-04T00:06:42Z
+updated: 2026-12-04T00:11:55Z
 pages: 180
 generated_by: obsidian-wiki memory hot
 ---
@@ -11,9 +11,9 @@ generated_by: obsidian-wiki memory hot
 
 ## Recent Activity
 
-- [2026-12-03] WIKI_UPDATE topic=t10 gold label gap result=30 labels added for units promoted after the 2026-10-18 dra...
 - [2026-12-04] WIKI_UPDATE topic=stale todo triage result=done t1 (vendor-guided policy 8 is the default; guidelines....
 - [2026-12-04] WIKI_UPDATE topic=t11 deciding pair result=user judged hard_prompts_english on h_swit1 as 1; requireme...
+- [2026-12-04] WIKI_UPDATE topic=catalog refresh 2026-12-04 result=recaptured Codex models and three Gemini pages; Gemini 4 Ar...
 
 ## Active Threads
 
