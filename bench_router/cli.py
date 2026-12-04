@@ -421,8 +421,10 @@ DECISION_EPILOG = """decision responses (offline calls may return exit 17; this 
      "model":"<actual model from host metadata>","answers":{...}}
   Answer shapes: {"type":"choice","choice":"<one supplied criteria key>"}
   or {"type":"noul","noul":0.9} (number 0..1), matching the question's type.
-  provider is subagent or jev. Preserve decision.completed entries unchanged;
+  provider is subagent or jev. Keep decision.completed entries (their request field
+  may be dropped; the router regenerates it and checks request_digest) and
   append the new response in RESPONSE.json as {"stages":[<completed>,<response>]}.
+  Redirect outputs to files and read only the fields a step needs (decision.md).
   Rerun the same command with --decision-response RESPONSE.json. Repeat for each
   analysis, vendor guidance and benchmark stage until no request remains.
   Do not invent model metadata, digests or future stages. For provider setup and
