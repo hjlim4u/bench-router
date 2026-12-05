@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .bench-router/
+.archify/
 eval/results/retrieval/
 .env
 .venv/
