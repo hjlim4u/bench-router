@@ -58,41 +58,41 @@
     <circle cx="20" cy="18" r="6" fill="#ff5f56"/>
     <circle cx="40" cy="18" r="6" fill="#ffbd2e"/>
     <circle cx="60" cy="18" r="6" fill="#27c93f"/>
-    <text class="title" x="430" y="22">vendor-guided policy 6 · synthetic summary</text>
+    <text class="title" x="430" y="22">vendor-guided policy 8 · --state-dir workflow</text>
 
     <!-- Step 1: evaluate command -->
     <g class="step1">
       <text class="code" x="24" y="68">
         <tspan class="prompt">$</tspan>
-        <tspan class="cmd"> bench-router evaluate --format 3 --task task.json --host codex --decision-response responses.json</tspan>
+        <tspan class="cmd"> bench-router evaluate --preflight --format 3 --task task.json --host codex --state-dir state/</tspan>
       </text>
     </g>
 
     <!-- Step 2: evaluate output -->
     <g class="step2">
-      <text class="code dim" x="24" y="94">completed analysis → vendor guidance → benchmark relevance · schema 4.0 · status ok</text>
+      <text class="code dim" x="24" y="94">completed analysis → vendor guidance → benchmark grading · schema 4.0 · status ok</text>
       <text class="code" x="24" y="116">
         <tspan class="dim">recommendation:</tspan> <tspan class="cyan">abstained</tspan> <tspan class="dim">· upstream_selection_required</tspan>
       </text>
       <text class="code" x="24" y="138">
-        <tspan class="dim">evidence:</tspan> <tspan class="green">comparable raw observations</tspan> <tspan class="purple">· no combined ranking</tspan>
+        <tspan class="dim">evidence:</tspan> <tspan class="green">4-way relevance · raw observations</tspan> <tspan class="purple">· no composite score</tspan>
       </text>
       <text class="code dim" x="24" y="162">candidates:</text>
       <text class="code" x="24" y="184">
-        <tspan class="cyan">    claude-opus-high</tspan><tspan>: eligible=true · suitability=documented</tspan>
+        <tspan class="cyan">    claude-opus-medium</tspan><tspan>: eligible=true · suitability=documented</tspan>
       </text>
-      <text class="code dim" x="24" y="204">      observations · missing · diagnostics preserved per candidate</text>
+      <text class="code dim" x="24" y="204">      observations · certainty · quota reserve preserved in state/assessment.json</text>
       <text class="code" x="24" y="226">
-        <tspan class="green">    codex-sol-high</tspan><tspan>: eligible=true · suitability=documented</tspan>
+        <tspan class="green">    codex-astra-medium</tspan><tspan>: eligible=true · suitability=documented</tspan>
       </text>
-      <text class="code dim" x="24" y="246">upstream choice → select (policy + reason) → selection.json (schema 6.0)</text>
+      <text class="code dim" x="24" y="246">upstream choice → select --state-dir state/ → state/select.json (schema 6.0)</text>
     </g>
 
     <!-- Step 3: route command -->
     <g class="step3">
       <text class="code" x="24" y="286">
         <tspan class="prompt">$</tspan>
-        <tspan class="cmd"> bench-router --herdr-session work route --task task.json --selection selection.json</tspan>
+        <tspan class="cmd"> bench-router --herdr-space work route --task task.json --state-dir state/</tspan>
       </text>
     </g>
 
@@ -101,10 +101,11 @@
       <text class="code" x="24" y="314">{</text>
       <text class="code" x="40" y="334">
         <tspan class="cyan">"status"</tspan>: <tspan class="green">"completed"</tspan>,
-        <tspan class="cyan">"selection_mode"</tspan>: <tspan class="purple">"orchestrator_assessed"</tspan>,
+        <tspan class="cyan">"selected"</tspan>: <tspan class="purple">"codex-astra-medium"</tspan>,
       </text>
       <text class="code" x="40" y="354">
-        <tspan class="cyan">"selected"</tspan>: { <tspan class="cyan">"profile"</tspan>: <tspan class="green">"codex-sol-high"</tspan>, … },
+        <tspan class="cyan">"task_outcome"</tspan>: <tspan class="green">"success"</tspan>,
+        <tspan class="cyan">"delivery_state"</tspan>: <tspan class="cyan">"activity_observed"</tspan>,
       </text>
       <text class="code" x="40" y="374">
         <tspan class="cyan">"run_id"</tspan>: <tspan class="yellow">"r-synthetic-001"</tspan>,
