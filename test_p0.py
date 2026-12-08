@@ -927,12 +927,22 @@ class P0Decision(unittest.TestCase):
     def test_v260_bench_decider_tools_stay_narrow(self):
         root = Path(__file__).resolve().parent
         claude = (root / ".claude/agents/bench-decider.md").read_text("utf-8")
-        self.assertEqual(re.search(r'(?m)^tools:\s*(.+?)\s*$', claude).group(1), "Read")  # reads only its request path
+        tools = re.search(r'(?m)^tools:\s*(.+?)\s*$', claude).group(1)
+        self.assertEqual(tools, "Read, ToolSearch, mcp__qmd__*, mcp__lean-ctx__ctx_read, mcp__lean-ctx__ctx_search, "
+                                "mcp__lean-ctx__ctx_glob, mcp__lean-ctx__ctx_tree, mcp__lean-ctx__ctx_compose")  # lookups only
+        for banned in ("Bash", "Edit", "Write", "Agent", "ctx_shell", "ctx_execute", "ctx_patch"):
+            self.assertNotIn(banned, tools)
         antigravity = (root / ".agents/agents/bench-decider.md").read_text("utf-8")
         self.assertEqual(re.search(r'(?m)^tools:\s*(.+?)\s*$', antigravity).group(1), "[read_file]")
         self.assertRegex(antigravity, r'(?m)^commandExecutionPolicy:\s*"off"\s*$')
         codex = (root / ".codex/agents/bench-decider.toml").read_text("utf-8")
         self.assertRegex(codex, r'(?m)^shell_tool\s*=\s*false\s*$')
+        line = ("When the task is a path to a request file, read that file: its content is the request. When the request "
+                "alone is not enough, you may use read-only lookup tools (file reads, searches, qmd or lean-ctx lookups); "
+                "do not look up benchmark scores or model rankings. Never run commands, change files, delegate, or perform "
+                "the underlying task. Return no commentary.")
+        for text in (claude, antigravity, codex):
+            self.assertIn("\n" + line + "\n", text)
 
     def test_v65_host_specific_native_handoff_and_reply_validation(self):
         from unittest.mock import patch
