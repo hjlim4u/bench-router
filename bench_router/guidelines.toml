@@ -9,7 +9,7 @@
 # Gemini gives model roles and a model-independent thinking rule (`effort_class`), resolved per model from
 # that page's `default`/`supported` levels.
 # Optional `retired = [model IDs]` on a model-list source (never `*_prompting_*`) records that source's official deprecation/retirement notice; `refresh` then disables matching user profiles.
-version = "2026-12-04.1"
+version = "2026-12-08.1"
 as_of = "2026-12-04"
 
 [sources.openai]
@@ -24,6 +24,8 @@ capture = "_raw/_archived/2026-11-13-openai-model-selection.md"
 url = "https://developers.openai.com/codex/models"
 wiki = "references/sources/openai-model-selection.md"
 capture = "_raw/_archived/2026-12-04-openai-codex-models.md"
+# "GPT-5.6 Sol and Terra retirement" and "Deprecated Codex models" (Codex with ChatGPT sign-in); display names map to the page's own slug form.
+retired = ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "gpt-5.3-codex-spark", "gpt-5.3-codex", "gpt-5.2"]
 [sources.claude_models]
 url = "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
 wiki = "references/sources/anthropic-model-selection.md"
@@ -33,6 +35,8 @@ capture = "_raw/_archived/2026-11-26-anthropic-model-selection.md"
 url = "https://platform.claude.com/docs/en/build-with-claude/effort"
 wiki = "references/sources/anthropic-effort.md"
 capture = "_raw/_archived/2026-11-26-anthropic-effort.md"
+# "Claude Opus 4.5 is deprecated on Anthropic-operated platforms".
+retired = ["claude-opus-4-5"]
 
 [sources.claude_prompting_fable_5_1]
 url = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1"
@@ -66,6 +70,8 @@ capture = "_raw/_archived/2026-10-24-google-gemini-prompting-strategies.md"
 url = "https://ai.google.dev/gemini-api/docs/models"
 wiki = "references/sources/google-gemini-models.md"
 capture = "_raw/_archived/2026-12-04-google-gemini-models.md"
+# Deprecation callouts (Gemini 4 Argon, 2.5 Flash, 2.5 Pro) and the "Previous models" table (deprecated, shut down).
+retired = ["gemini-4-argon", "gemini-2.5-flash", "gemini-2.5-pro", "gemini-robotics-er-1.6-preview", "gemini-2.5-computer-use-preview-10-2025", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-3.1-flash-lite-preview", "gemini-3-pro-preview"]
 
 [sources.gemini_thinking]
 url = "https://ai.google.dev/gemini-api/docs/thinking"
