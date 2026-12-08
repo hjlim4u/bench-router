@@ -322,6 +322,12 @@ class P3(unittest.TestCase):
         with self.assertRaisesRegex(r.InputError, "total agents"):
             self.group(schema_version="2.0", tasks=entries)
 
+    def test_v36_board_members_are_not_told_to_leave_work_uncommitted(self):
+        # Shepherdr's ready refuses a worktree with uncommitted changes, so only Herdr-free members keep theirs uncommitted.
+        g, m = {"group_id": "g", "isolation": "isolated"}, {"label": "a"}
+        self.assertIn("커밋하지 말고", pl.collab_text(g, m, ["a"], "/s", board=False))
+        self.assertNotIn("커밋하지", pl.collab_text(g, m, ["a"], "/s", board=True))
+
     def test_v35_prune_removes_only_merged_clean_router_worktrees(self):
         git = ["git", "-C", self.cwd, "-c", "user.name=t", "-c", "user.email=t@t"]
         pl.prepare_repo(self.cwd)

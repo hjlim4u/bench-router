@@ -1681,6 +1681,15 @@ class P2(unittest.TestCase):
         self.assertEqual((got["status"], coordination.load(out["coordination_key"])["active"]), ("timed_out", True))
         self.assertFalse(self.receipt(got).get("process_exited"))
 
+    def test_board_stopped_after_clean_exit_settles_while_terminal_is_live(self):
+        # Shepherdr marks a finished headless card needs=stopped; a process the agent left behind can keep its terminal live.
+        fake = FakeSessionProjects(board_session="shepherdr", after_status="working")
+        fake.on_run = headless_cli(exit_code=0, result=True)
+        out = self.run_(fake, self.task(execution="headless"), wait_ms=0)
+        fake.stopped.add(out["thread_id"])
+        got = hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)
+        self.assertEqual((got["status"], self.receipt(got).get("exit_code")), ("completed", "0"))
+
     def test_finished_fixture_ends_headless_run_and_allows_cleanup(self):
         fake = FakeProjects(after_status="working")
         out = self.run_(fake, self.task(execution="headless"), wait_ms=0)
