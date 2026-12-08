@@ -155,11 +155,7 @@ def _cell(p, uid, snap, sources, warned):
     if stale_cfg or (snap and sp is None):
         warned.add(("stale_config" if stale_cfg else "profile_not_in_snapshot", p["id"]))
     e = sp.get("evidence", {}).get(uid) if sp and not stale_cfg else None
-    reason = ("no_snapshot" if snap is None else "profile_not_in_snapshot" if sp is None
-              else "stale_config" if stale_cfg else r.unobserved_reason(snap, p["id"], uid) if e is None
-              else "null_value" if e.get("normalized") is None
-              else "missing_conditions" if e.get("scope") == "exact_profile" and not e.get("conditions")
-              else "max_stale_exceeded" if sources[e["source_id"]]["excluded"] else None)
+    reason = r.missing_reason(snap, sources, sp, stale_cfg, p["id"], uid, e)
     if reason:
         return {"raw": None, "normalized": None, "missing_reason": reason}
     effort = (e.get("conditions") or {}).get("reasoning_effort")
@@ -231,11 +227,7 @@ def build(t, cfg, snap, snap_warnings, index, now, max_units=12, profile_ids=Non
     if not index["units"]:
         warnings.append(r.warn("wiki_index_empty", "index.json has no units; wiki pages are not reviewed yet"))
     sources = r.source_status(snap, now) if snap else {}
-    for sid, s in sources.items():
-        if s["excluded"]:
-            warnings.append(r.warn("source_too_stale", "older than max_stale; observations excluded", sid))
-        elif s["stale"]:
-            warnings.append(r.warn("source_stale", "older than TTL; using last-good", sid))
+    warnings += r.source_warnings(sources)
 
     matched = {}
     for f in res["facets"]:

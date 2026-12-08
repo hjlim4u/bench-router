@@ -1855,6 +1855,23 @@ class P0VendorGuidance(unittest.TestCase):
             with self.assertRaises(r.InputError):
                 self.filtered(**bad)
 
+    def test_v230_profile_filter_loads_guidelines_once_per_assessment(self):
+        self.filtered(exclude={"vendor": ["claude"]})
+        def loads(call):
+            with mock.patch.object(self.d, "load_guidelines", wraps=self.d.load_guidelines) as load:
+                call()
+            return load.call_count
+        evaluate = lambda: self.d.evaluate(self.task, self.cfg, MAPPING, None, [], NOW, host="codex", env={})
+        few = loads(evaluate)
+        self.ps += [profile(f"extra-{i}", model_id="gpt-6-luna", reasoning_effort="high") for i in range(8)]
+        self.ps.append(profile("unguided", model_id="vendorless-1", reasoning_effort="low"))
+        self.cfg = config(self.ps)
+        self.assertEqual(loads(evaluate), few)  # no longer one parse per profile
+        self.assertEqual(loads(lambda: r.assess(self.task, self.cfg, MAPPING, None, [], NOW)), 1)
+        cands = {c["profile"]: c for c in r.assess(self.task, self.cfg, MAPPING, None, [], NOW)["candidates"]}
+        self.assertFalse(cands["unguided"]["eligible"])  # a model without guidance still fails a vendor rule
+        self.assertTrue(cands["extra-0"]["eligible"])
+
     def test_v117_named_model_asks_only_its_vendor_for_effort(self):
         self.ps.append(profile("light-xhigh", model_id="gpt-6-luna", reasoning_effort="xhigh"))
         self.cfg = config(self.ps)
