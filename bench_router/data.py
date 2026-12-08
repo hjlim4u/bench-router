@@ -616,7 +616,7 @@ def refresh_source(db, sid, now, force=False, import_doc=None, get_json=None, en
     src = db.execute("SELECT * FROM sources WHERE id=?", (sid,)).fetchone()
     if import_doc is None and not force and src["last_success_at"]:
         age_h = (now - datetime.fromisoformat(src["last_success_at"])).total_seconds() / 3600
-        if age_h <= meta["ttl_hours"]:
+        if age_h <= meta["ttl_hours"] - 1:
             return {"result": "skipped_fresh", "requests": 0}
     max_s = meta.get("max_seconds", SOURCE_MAX_SECONDS)
     budget = {"used": 0, "max": meta.get("max_requests", 0), "max_seconds": max_s, "deadline": time.monotonic() + max_s}
@@ -702,11 +702,21 @@ def nearest_effort(found, effort):
     return best[0] if len(best) == 1 else None
 
 
+EFFORT_TAIL = re.compile(rf"(?i)(?:\s*\(\s*({EFFORT_WORDS})\s*\)|[-\s]({EFFORT_WORDS}))$")
+
+
+def _model_key_parts(name):
+    norm = lambda x: re.sub(r"[^a-z0-9]+", "-", x.lower()).strip("-")
+    text = name.strip()
+    m = EFFORT_TAIL.search(text)
+    if m:
+        return norm(text), norm(text[:m.start()]), (m.group(1) or m.group(2)).lower()
+    return norm(text), norm(text), None
+
+
 def model_key(name):
     """'Claude Opus 5.5 (High)', 'claude-opus-5.5-high', 'claude-opus-5-5' → 'claude-opus-5-5'. 구두점·대소문자를 같게 보고 effort 꼬리를 뗀다."""
-    norm = lambda x: re.sub(r"[^a-z0-9]+", "-", x.lower()).strip("-")
-    bare = re.sub(rf"(?i)(\s*\(\s*{EFFORT_WORDS}\s*\)|[-\s]{EFFORT_WORDS})$", "", name.strip())
-    return norm(name), norm(bare)
+    return _model_key_parts(name)[:2]
 
 
 def auto_canonical(cfg):
@@ -763,8 +773,10 @@ def build_snapshot(db, cfg, mapping, aliases, now):
             if o["scope"] == "exact_profile":
                 canonical = o["source_model"]  # 수동 import는 canonical ID로 작성
             else:
-                canonical = aliases.get(x["id"], {}).get(o["source_model"]) or next(
-                    (auto[k] for k in model_key(o["source_model"]) if k in auto), None)  # 명시 alias가 우선
+                full, bare, tail = _model_key_parts(o["source_model"])
+                canonical = (aliases.get(x["id"], {}).get(o["source_model"])
+                             or auto.get(full)
+                             or (auto.get(bare) if tail and tail == o["reasoning_effort"] else None))  # 명시 alias가 우선
                 if canonical is None:
                     unmatched.setdefault(x["id"], set()).add(o["source_model"])
                     continue
@@ -802,24 +814,37 @@ def build_snapshot(db, cfg, mapping, aliases, now):
     return r.validate_snapshot(snap)
 
 
+def _snapshot_content(snap):
+    return {k: v for k, v in snap.items() if k not in ("generated_at", "snapshot_id")}
+
+
 def publish(cache_dir, snap, now):
-    """현재 유효본 → last-good, 새 snapshot → snapshot.json (각각 원자 교체). 재현본은 ARCHIVE_DAYS 보관."""
+    """현재 유효본 → last-good, 새 snapshot → snapshot.json (각각 원자 교체). 재현본은 ARCHIVE_DAYS 보관.
+    현재 snapshot.json이 유효하고 generated_at·snapshot_id 외 내용이 같으면 쓰기를 건너뛴다."""
     cache_dir = Path(cache_dir)
-    data = json.dumps(snap, ensure_ascii=False, sort_keys=True).encode("utf-8")
     cur = cache_dir / "snapshot.json"
+    archive = cache_dir / "snapshots"
+    current = None
     try:
-        r.validate_snapshot(r.load_json_strict(cur, r.SNAPSHOT_MAX_BYTES))
-        r.atomic_write(cache_dir / "snapshot.last-good.json", cur.read_bytes())
+        current = r.validate_snapshot(r.load_json_strict(cur, r.SNAPSHOT_MAX_BYTES))
     except r.InputError:
         pass  # 없거나 손상된 현재본은 last-good으로 승격하지 않음
-    r.atomic_write(cur, data)
-    archive = cache_dir / "snapshots"
-    archive.mkdir(exist_ok=True)
-    r.atomic_write(archive / f"{snap['snapshot_id']}.json", data)
-    cutoff = now.timestamp() - ARCHIVE_DAYS * 86400
-    for f in archive.glob("*.json"):
-        if f.stat().st_mtime < cutoff:
-            f.unlink(missing_ok=True)
+    if current is not None and r.canonical_hash(_snapshot_content(current)) == r.canonical_hash(_snapshot_content(snap)):
+        published, snapshot_id = False, current["snapshot_id"]
+    else:
+        data = json.dumps(snap, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        if current is not None:
+            r.atomic_write(cache_dir / "snapshot.last-good.json", cur.read_bytes())
+        r.atomic_write(cur, data)
+        archive.mkdir(exist_ok=True)
+        r.atomic_write(archive / f"{snap['snapshot_id']}.json", data)
+        published, snapshot_id = True, snap["snapshot_id"]
+    if archive.is_dir():
+        cutoff = now.timestamp() - ARCHIVE_DAYS * 86400
+        for f in archive.glob("*.json"):
+            if f.stat().st_mtime < cutoff:
+                f.unlink(missing_ok=True)
+    return published, snapshot_id
 
 
 def arena_spec(index):
@@ -841,7 +866,7 @@ def refresh(cache_dir, cfg, mapping, aliases, now, only=None, force=False, impor
             results = {sid: refresh_source(db, sid, now, force, import_doc, get_json, env, arena_spec(index))
                        for sid in ([only] if only else AUTO_SOURCES)}
             snap = build_snapshot(db, cfg, mapping, aliases, now)
-            publish(cache_dir, snap, now)
+            published, snapshot_id = publish(cache_dir, snap, now)
         finally:
             db.close()
     failed = [s for s, x in results.items() if x["result"] == "failed"]
@@ -851,7 +876,8 @@ def refresh(cache_dir, cfg, mapping, aliases, now, only=None, force=False, impor
     else:
         status = "partial_failure" if failed or skipped_units else "ok"
     return {"schema_version": r.SCHEMA_VERSION, "status": status, "sources": results,
-            "snapshot_id": snap["snapshot_id"], "unmatched_counts": {k: len(v) for k, v in snap["unmatched"].items()},
+            "snapshot_id": snapshot_id, "snapshot_published": published,
+            "unmatched_counts": {k: len(v) for k, v in snap["unmatched"].items()},
             "ambiguous": snap["ambiguous"]}
 
 

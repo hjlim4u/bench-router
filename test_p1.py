@@ -597,6 +597,248 @@ class P1(unittest.TestCase):
         self.assertEqual(old_terminal["missing_reason"], "missing_conditions")
         self.assertEqual(d.status(self.cache, NOW, r.config_hash(self.cfg, MAPPING))["snapshot"]["config_matches"], True)
 
+    def test_v212_ttl_refresh_slack_boundary(self):
+        self.refresh(now=NOW)
+        # 24h source: skipped at ttl-1 (23h), refreshed after ttl-1 (23h+1s), stale boundary stays at 24h.
+        http = FakeHTTP()
+        res = self.refresh(http, now=NOW + timedelta(hours=23))
+        self.assertEqual((res["sources"]["aa"]["result"], len(http.calls)), ("skipped_fresh", 0))
+        self.assertFalse(d.status(self.cache, NOW + timedelta(hours=24))["sources"]["aa"]["stale"])
+        self.assertTrue(d.status(self.cache, NOW + timedelta(hours=24, seconds=1))["sources"]["aa"]["stale"])
+        http = FakeHTTP()
+        res = self.refresh(http, now=NOW + timedelta(hours=23, seconds=1))
+        self.assertEqual((res["sources"]["aa"]["result"], len(http.calls)), ("unchanged", 2))
+
+        # 168h source: skipped at 167h, refreshed after 167h, stale boundary stays at 168h.
+        row = {"metadata": {"model_display": {"label": "Model A"}, "agent_display": {"label": "Codex"},
+                            "reasoning_effort": "high"}, "metrics": {"accuracy": 60}, "n_trials": 330}
+        data = {"leaderboard": {"name": "4-0-0", "id": "board"}, "rows": [row]}
+        tree = [None, None, None, {"state": {"queries": [{"state": {"data": data}}]}}]
+        html = "<script>self.__next_f.push(" + json.dumps([1, "1:" + json.dumps(tree)]) + ")</script>"
+        with mock.patch.object(d, "http_get_text", return_value=html) as fetch:
+            res = d.refresh(self.cache, self.cfg, MAPPING, {}, NOW, only="tb_auto")
+            self.assertEqual((res["sources"]["tb_auto"]["result"], fetch.call_count), ("updated", 1))
+            res = d.refresh(self.cache, self.cfg, MAPPING, {}, NOW + timedelta(hours=167), only="tb_auto")
+            self.assertEqual((res["sources"]["tb_auto"]["result"], fetch.call_count), ("skipped_fresh", 1))
+            self.assertFalse(d.status(self.cache, NOW + timedelta(hours=168))["sources"]["tb_auto"]["stale"])
+            self.assertTrue(d.status(self.cache, NOW + timedelta(hours=168, seconds=1))["sources"]["tb_auto"]["stale"])
+            res = d.refresh(self.cache, self.cfg, MAPPING, {}, NOW + timedelta(hours=167, seconds=1), only="tb_auto")
+            self.assertEqual((res["sources"]["tb_auto"]["result"], fetch.call_count), ("unchanged", 2))
+
+    def test_v213_unchanged_refresh_skips_snapshot_writes_and_expires_archives(self):
+        first = self.refresh(now=NOW)
+        self.assertTrue(first["snapshot_published"])
+        snap_path = self.cache / "snapshot.json"
+        snap_bytes = snap_path.read_bytes()
+        archive = self.cache / "snapshots"
+        expired = archive / "expired.json"
+        recent = archive / "recent.json"
+        expired.write_text("{}", "utf-8")
+        recent.write_text("{}", "utf-8")
+        old_ts = (NOW - timedelta(days=d.ARCHIVE_DAYS + 1)).timestamp()
+        os.utime(expired, (old_ts, old_ts))
+        os.utime(recent, (NOW.timestamp(), NOW.timestamp()))
+
+        later = NOW + timedelta(hours=1)
+        http = FakeHTTP()
+        with mock.patch.object(r, "atomic_write", wraps=r.atomic_write) as aw:
+            res = self.refresh(http, now=later)
+        self.assertEqual((res["sources"]["aa"]["result"], len(http.calls)), ("skipped_fresh", 0))
+        self.assertFalse(res["snapshot_published"])
+        self.assertEqual(res["snapshot_id"], first["snapshot_id"])
+        self.assertEqual(aw.call_count, 0)
+        self.assertEqual(snap_path.read_bytes(), snap_bytes)
+        self.assertFalse((self.cache / "snapshot.last-good.json").exists())
+        self.assertFalse(expired.exists())
+        self.assertTrue(recent.exists())
+        self.assertEqual({p.name for p in archive.glob("*.json")}, {f"{first['snapshot_id']}.json", "recent.json"})
+        self.assertEqual(d.status(self.cache, later)["snapshot"]["snapshot_id"], first["snapshot_id"])
+
+    def test_v214_skipped_fresh_republishes_on_input_or_snapshot_changes(self):
+        prev = self.refresh(now=NOW)["snapshot_id"]
+        later = NOW + timedelta(hours=1)
+        mapping = dict(MAPPING)
+
+        def refresh_fresh(cfg=None, mp=None, aliases=None):
+            http = FakeHTTP()
+            res = d.refresh(self.cache, cfg or self.cfg, mp or mapping,
+                            self.aliases if aliases is None else aliases,
+                            later, only="aa", get_json=http, env=ENV)
+            self.assertEqual((res["sources"]["aa"]["result"], len(http.calls)), ("skipped_fresh", 0))
+            self.assertTrue(res["snapshot_published"])
+            self.assertEqual(self.snap()["snapshot_id"], res["snapshot_id"])
+            return res
+
+        # Profile change
+        self.cfg = config(self.ps + [profile("extra", model_id="model-extra")])
+        res = refresh_fresh()
+        self.assertNotEqual(res["snapshot_id"], prev)
+        self.assertEqual(json.loads((self.cache / "snapshot.last-good.json").read_text("utf-8"))["snapshot_id"], prev)
+        prev = res["snapshot_id"]
+
+        # Alias change
+        self.aliases = {"aa": {"m-a": "model-a", "m-b": "model-extra"}}
+        res = refresh_fresh()
+        self.assertNotEqual(res["snapshot_id"], prev)
+        prev = res["snapshot_id"]
+
+        # Category mapping change
+        mapping = {**mapping, "general": {"aa_coding": 1.0}}
+        res = refresh_fresh(mp=mapping)
+        self.assertNotEqual(res["snapshot_id"], prev)
+        prev = res["snapshot_id"]
+
+        # Policy version change
+        with mock.patch.object(r, "POLICY_VERSION", "9.9"):
+            res = refresh_fresh(mp=mapping)
+        self.assertNotEqual(res["snapshot_id"], prev)
+        # Restore POLICY_VERSION for subsequent checks so snapshot matches current policy
+        res = refresh_fresh(mp=mapping)
+        prev = res["snapshot_id"]
+
+        # Missing snapshot.json is rewritten without replacing last-good
+        last_good_before = (self.cache / "snapshot.last-good.json").read_bytes()
+        (self.cache / "snapshot.json").unlink()
+        res = refresh_fresh(mp=mapping)
+        self.assertEqual((self.cache / "snapshot.last-good.json").read_bytes(), last_good_before)
+
+        # Corrupt JSON snapshot.json is rewritten without promoting corrupt bytes to last-good
+        (self.cache / "snapshot.json").write_text('{"truncated": ', "utf-8")
+        refresh_fresh(mp=mapping)
+        self.assertEqual((self.cache / "snapshot.last-good.json").read_bytes(), last_good_before)
+
+        # Valid JSON with mismatched snapshot_id fails validation and is rewritten without promoting
+        bad = self.snap()
+        bad["snapshot_id"] = "0" * 64
+        (self.cache / "snapshot.json").write_text(json.dumps(bad), "utf-8")
+        refresh_fresh(mp=mapping)
+        self.assertEqual((self.cache / "snapshot.last-good.json").read_bytes(), last_good_before)
+
+    def test_v215_stripped_tail_fallback_requires_matching_reasoning_effort(self):
+        cfg = config([
+            profile("codex", model_id="gpt-5.1-codex", reasoning_effort="high"),
+            profile("opus", model_id="claude-opus-5-5", reasoning_effort="max"),
+            profile("nemo", model_id="nemotron-3", reasoning_effort="high"),
+        ])
+
+        # OpenRouter (reasoning_effort=None): -max and -ultra must not match base model.
+        rows = [or_row("openai/gpt-5.1-codex-max", "auto-routing", .8),
+                or_row("openai/gpt-5.1-codex-ultra", "auto-routing", .9)]
+        with mock.patch.object(d, "_http_get", side_effect=or_http(rows)):
+            d.refresh(self.cache, cfg, MAPPING, {}, NOW, only="or")
+        snap = self.snap()
+        self.assertEqual(snap["profiles"]["codex"]["evidence"], {})
+        self.assertEqual(set(snap["unmatched"]["or"]), {"gpt-5.1-codex-max", "gpt-5.1-codex-ultra"})
+
+        # Explicit alias still wins even when reasoning_effort is None.
+        d.refresh(self.cache, cfg, MAPPING, {"or": {"gpt-5.1-codex-max": "gpt-5.1-codex"}},
+                  NOW + timedelta(minutes=1), only="or")
+        self.assertIn("or:tau_bench_verified_airline/default", self.snap()["profiles"]["codex"]["evidence"])
+
+        # Model Gap: mismatched/missing effort blocks stripping; matching effort allows stripping.
+        mg_bench = [{"id": "b1", "variants": ["v1"]}, {"id": "b2", "variants": ["v1"]}, {"id": "b3", "variants": ["v1"]}]
+        mg_scores = [
+            {"model_id": "gpt-5.1-codex-max", "benchmark_id": "b1", "variant": "v1", "value": 50,
+             "date_observed": "2026-10-01"},
+            {"model_id": "gpt-5.1-codex-max", "benchmark_id": "b2", "variant": "v1", "value": 60,
+             "effort": "high", "date_observed": "2026-10-01"},
+            {"model_id": "gpt-5.1-codex-high", "benchmark_id": "b3", "variant": "v1", "value": 70,
+             "effort": "high", "date_observed": "2026-10-01"},
+        ]
+        mg_http = lambda u, h, b=None: mg_bench if u.endswith("benchmarks.json") else mg_scores
+        d.refresh(self.cache, cfg, MAPPING, {}, NOW, only="mg", get_json=mg_http, env=ENV)
+        snap = self.snap()
+        self.assertNotIn("mg:b1/v1", snap["profiles"]["codex"]["evidence"])
+        self.assertNotIn("mg:b2/v1", snap["profiles"]["codex"]["evidence"])
+        self.assertEqual(snap["profiles"]["codex"]["evidence"]["mg:b3/v1"]["raw"], 70)
+        self.assertEqual(snap["unmatched"]["mg"], ["gpt-5.1-codex-max"])
+
+        # Terminal-Bench (explicit reasoning_effort="high"): -Max model must not match base model.
+        tb_row = {"metadata": {"model_display": {"label": "GPT-5.1-Codex-Max"}, "agent_display": {"label": "Codex"},
+                               "reasoning_effort": "high"}, "metrics": {"accuracy": 65}, "n_trials": 330}
+        tb_data = {"leaderboard": {"name": "4-0-0", "id": "board"}, "rows": [tb_row]}
+        tb_tree = [None, None, None, {"state": {"queries": [{"state": {"data": tb_data}}]}}]
+        tb_html = "<script>self.__next_f.push(" + json.dumps([1, "1:" + json.dumps(tb_tree)]) + ")</script>"
+        with mock.patch.object(d, "http_get_text", return_value=tb_html):
+            d.refresh(self.cache, cfg, MAPPING, {}, NOW, only="tb_auto")
+        snap = self.snap()
+        self.assertNotIn("terminal_proxy", snap["profiles"]["codex"]["evidence"])
+        self.assertEqual(snap["unmatched"]["tb_auto"], ["GPT-5.1-Codex-Max"])
+
+        # Arena: Ultra (effort_from_name -> None) must not match base; matching effort tails still match.
+        arena_rows = [
+            {"model_name": "Nemotron 3 Ultra", "rating": 1200, "category": c, "leaderboard_publish_date": "2026-10-08"}
+            for c in ("overall", "math")
+        ] + [
+            {"model_name": "gpt-5-1-codex-ultra", "rating": 1250, "category": c, "leaderboard_publish_date": "2026-10-08"}
+            for c in ("overall", "math")
+        ] + [
+            {"model_name": "Claude Opus 5.5 (Max)", "rating": 1300, "category": c, "leaderboard_publish_date": "2026-10-08"}
+            for c in ("overall", "math")
+        ] + [
+            {"model_name": "gpt-5-1-codex-high", "rating": 1280, "category": c, "leaderboard_publish_date": "2026-10-08"}
+            for c in ("overall", "math")
+        ]
+        def arena_http(url, headers, budget=None):
+            if url == d.ARENA_REVISION_URL:
+                return FakeHTTP()(url, headers, budget)
+            return arena_rows
+        d.refresh(self.cache, cfg, MAPPING, {}, NOW, only="arena", get_json=arena_http, env=ENV)
+        snap = self.snap()
+        self.assertEqual(snap["profiles"]["nemo"]["evidence"], {})
+        self.assertEqual(snap["profiles"]["opus"]["evidence"]["arena_text"]["raw"], 1300)
+        self.assertEqual(snap["profiles"]["codex"]["evidence"]["arena_text"]["raw"], 1280)
+        self.assertEqual(set(snap["unmatched"]["arena"]), {"Nemotron 3 Ultra", "gpt-5-1-codex-ultra"})
+
+        # Full-name match wins over stripped-tail fallback even when tail == reasoning_effort.
+        cfg_both = config([
+            profile("codex", model_id="gpt-5.1-codex", reasoning_effort="max"),
+            profile("codex_max", model_id="gpt-5.1-codex-max", reasoning_effort="max"),
+        ])
+        aa_page = [{"tier": "free", "intelligence_index_version": 4.1,
+                    "pagination": {"page": 1, "page_size": 1, "total_pages": 1, "has_more": False},
+                    "data": [{"slug": "gpt-5-1-codex-max",
+                              "evaluations": {"artificial_analysis_intelligence_index": 88,
+                                              "artificial_analysis_coding_index": 77}}]}]
+        d.refresh(self.cache, cfg_both, MAPPING, {}, NOW, only="aa", get_json=FakeHTTP(pages=aa_page), env=ENV)
+        snap = self.snap()
+        self.assertNotIn("aa_intelligence", snap["profiles"]["codex"]["evidence"])
+        self.assertEqual(snap["profiles"]["codex_max"]["evidence"]["aa_intelligence"]["raw"], 88)
+
+    def test_v216_aa_output_prices_keys_pinned(self):
+        pages = [{"tier": "free", "intelligence_index_version": 4.1,
+                  "pagination": {"page": 1, "page_size": 7, "total_pages": 1, "has_more": False},
+                  "data": [
+                      {"slug": "model-a-high", "evaluations": {"artificial_analysis_intelligence_index": 50,
+                                                               "artificial_analysis_coding_index": 50},
+                       "pricing": {"price_1m_output_tokens": 10}},
+                      {"slug": "model-a-low", "evaluations": {"artificial_analysis_intelligence_index": 40,
+                                                              "artificial_analysis_coding_index": 40},
+                       "pricing": {"price_1m_output_tokens": 15}},
+                      {"slug": "gpt-5-1-codex-max", "evaluations": {"artificial_analysis_intelligence_index": 60,
+                                                                    "artificial_analysis_coding_index": 60},
+                       "pricing": {"price_1m_output_tokens": 25}},
+                      {"slug": "gemini-1-0-ultra", "evaluations": {"artificial_analysis_intelligence_index": 55,
+                                                                   "artificial_analysis_coding_index": 55},
+                       "pricing": {"price_1m_output_tokens": 30}},
+                      {"slug": "aliased-slug-max", "evaluations": {"artificial_analysis_intelligence_index": 45,
+                                                                   "artificial_analysis_coding_index": 45},
+                       "pricing": {"price_1m_output_tokens": 12}},
+                      {"slug": "free-model", "evaluations": {"artificial_analysis_intelligence_index": 30,
+                                                             "artificial_analysis_coding_index": 30},
+                       "pricing": {"price_1m_output_tokens": 0}},
+                      {"slug": "unpriced-model", "evaluations": {"artificial_analysis_intelligence_index": 20,
+                                                                 "artificial_analysis_coding_index": 20}},
+                  ]}]
+        self.refresh(http=FakeHTTP(pages=pages))
+        prices = d.aa_output_prices(self.cache, {"aa": {"aliased-slug-max": "Custom.Model-Max"}})
+        self.assertEqual(prices, {
+            "model-a": 15,
+            "gpt-5-1-codex": 25,
+            "gemini-1-0": 30,
+            "custom-model-max": 12,
+        })
+
 
 MG_BENCH = [{"id": "deepswe", "variants": ["default"]}, {"id": "hle", "variants": ["no_tools", "with_tools"]}]
 MG_SCORES = [{"model_id": "mg-a", "benchmark_id": "deepswe", "variant": "default", "value": 40, "harness": "deepswe-official",
