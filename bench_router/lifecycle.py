@@ -44,10 +44,11 @@ def watch(cwd, run_id):
     deadline = time.monotonic() + h._wait(receipt, None) / 1000
 
     def run(cmd, **kwargs):
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise subprocess.TimeoutExpired(cmd, 0)
-        kwargs["timeout"] = min(kwargs["timeout"], remaining)
+        if not h.is_handoff(cmd):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(cmd, 0)
+            kwargs["timeout"] = min(kwargs["timeout"], remaining)
         return subprocess.run(cmd, **kwargs)
 
     while time.monotonic() < deadline:
