@@ -342,6 +342,11 @@ class P3(unittest.TestCase):
             (repo / "c.txt").write_text("c\n", "utf-8")
             subprocess.run(["git", "-C", str(repo), "add", "c.txt"], check=True)
             subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", f"c {repo.name}"], check=True)
+        rebased = add("br/g/rebased", "g/rebased")  # rebase로 HEAD에 들어간 뒤 HEAD가 같은 줄을 더 고친 브랜치
+        for repo, text, msg in ((rebased, "d\n", "d"), (Path(self.cwd), "d\n", "d rebased"), (Path(self.cwd), "d2\n", "d2")):
+            (repo / "d.txt").write_text(text, "utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "d.txt"], check=True)
+            subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg], check=True)
         receipt = add("br/g/receipt", "g/receipt")
         (receipt / ".bench-router/runs/r1").mkdir(parents=True)
         (receipt / ".bench-router/runs/r1/receipt.json").write_text('{"status": "completed"}', "utf-8")
@@ -353,7 +358,7 @@ class P3(unittest.TestCase):
         self.assertTrue(merged.exists())
         res = pl.prune(self.cwd, now=later)
         self.assertEqual(dry["removed"], res["removed"])
-        self.assertEqual({x["branch"] for x in res["removed"]}, {"br/g/merged", "br/g/inner", "br/g/outer", "br/g/squash"})
+        self.assertEqual({x["branch"] for x in res["removed"]}, {"br/g/merged", "br/g/inner", "br/g/outer", "br/g/squash", "br/g/rebased"})
         self.assertEqual({x["branch"]: x["reason"] for x in res["kept"]},
                          {"br/g/dirty": "uncommitted changes", "br/g/ahead": "commits not in HEAD",
                           "br/g/receipt": "holds run receipts"})
