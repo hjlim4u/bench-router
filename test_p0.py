@@ -424,7 +424,7 @@ class P0(unittest.TestCase):
         with self.assertRaises(r.InputError):
             r.validate_snapshot(tampered)
 
-    def test_v175_unhashable_tiers_raise_input_error(self):
+    def test_v205_unhashable_tiers_raise_input_error(self):
         with self.assertRaises(r.InputError):
             self.task(constraints={"max_cost_tier": ["low"]})
         with self.assertRaises(r.InputError):
@@ -436,7 +436,7 @@ class P0(unittest.TestCase):
         with self.assertRaises(r.InputError):
             r.load_profiles(p)
 
-    def test_v176_load_json_strict_rejects_surrogates_huge_ints_and_deep_nesting(self):
+    def test_v206_load_json_strict_rejects_surrogates_huge_ints_and_deep_nesting(self):
         f = Path(self.cwd) / "bad.json"
         for label, raw in (("surrogate_value", b'{"prompt": "hi \\ud83d"}'),
                            ("surrogate_key", b'{"\\ud83d": 1}')):
@@ -460,13 +460,13 @@ class P0(unittest.TestCase):
         with self.assertRaisesRegex(r.InputError, r"invalid UTF-8"):
             r.load_json_strict(f, r.TASK_MAX_BYTES)
 
-    def test_v177_validate_task_rejects_nul_in_paths(self):
+    def test_v207_validate_task_rejects_nul_in_paths(self):
         with self.assertRaises(r.InputError):
             self.task(context_files=["a\x00b"])
         with self.assertRaises(r.InputError):
             self.task(cwd=self.cwd + "\x00x")
 
-    def test_v178_load_profiles_rejects_non_utf8_and_non_table_profile(self):
+    def test_v208_load_profiles_rejects_non_utf8_and_non_table_profile(self):
         p = Path(self.cwd) / "profiles.toml"
         p.write_bytes(b'schema_version = "1.0"\n# \xff\n')
         with self.assertRaisesRegex(r.InputError, r"invalid UTF-8"):
@@ -475,7 +475,7 @@ class P0(unittest.TestCase):
         with self.assertRaises(r.InputError):
             r.load_profiles(p)
 
-    def test_v179_malformed_inputs_return_cli_exit_2(self):
+    def test_v209_malformed_inputs_return_cli_exit_2(self):
         cfg_dir, cache_dir = Path(self.cwd) / "cfg", Path(self.cwd) / "cache"
         cfg_dir.mkdir()
         good_profiles = (EX / "profiles.example.toml").read_text("utf-8")
@@ -517,7 +517,7 @@ class P0(unittest.TestCase):
                 code, res = run_route()
                 self.assertEqual((code, res["status"], res["error"]["code"]), (2, "error", "validation"))
 
-    def test_v180_metric_facts_future_observed_at_and_expires_at(self):
+    def test_v210_metric_facts_future_observed_at_and_expires_at(self):
         m = lambda **kw: {"value": 1, "unit": "usd/mtok", "source": "orch@1", "status": "ok", **kw}
         # Future observed_at (>5m) is rejected as expired with a clear reason; within 5m remains fresh.
         facts = r.metric_facts({
@@ -2671,7 +2671,7 @@ class P0VendorGuidance(unittest.TestCase):
         view = state_dir.view("evaluate", {"status": "no_eligible_profile", "candidates": candidates}, "/tmp/w", True)
         self.assertEqual(view["excluded"], {"disabled": 6, "codexbar_quota_low": ["low"]})
 
-    def test_v181_state_dir_answer_rejects_non_ascii_digits(self):
+    def test_v211_state_dir_answer_rejects_non_ascii_digits(self):
         from bench_router import state_dir
         kw, task_path, folder = self.state_setup()
         _, view, _ = self.state_eval(kw, task_path, folder)

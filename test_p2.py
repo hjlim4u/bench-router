@@ -632,7 +632,7 @@ class P2(unittest.TestCase):
         context = {"schema_version": "1.0", "profiles": {"a": {
             "estimated_input_tokens": 1000, "estimated_output_tokens": 1000,
             "price": {"input_usd_per_million_tokens": 1, "output_usd_per_million_tokens": 2,
-                      "source": "test", "as_of": "2026-10-13T00:00:00+00:00"}}}}
+                      "source": "test", "as_of": "2026-10-11T00:00:00+00:00"}}}}
         first = hd.dispatch(self.task(), self.cfg, MAPPING, None, [], runner=fake, which=which,
                             profile_id="a", context=context, selection_mode="orchestrator_pinned")
         self.assertEqual((first["status"], first["selection_mode"], first["reassignment"]),
