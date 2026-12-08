@@ -174,7 +174,7 @@ All commands emit a **single JSON object** to stdout (except `explain` and `evid
 
 | Command | Action |
 |---|---|
-| `refresh [--source aa\|arena\|mg\|tb_auto\|or] [--force] [--vault DIR]` | Fetches automated sources and compiles reviewed wiki pages (`index.json`) → publishes snapshot. Skips if within TTL |
+| `refresh [--source aa\|arena\|mg\|tb_auto\|or] [--force] [--vault DIR]` | Fetches automated sources and compiles reviewed wiki pages (`index.json`) → publishes snapshot. Skips if within TTL. First disables profiles whose models `guidelines.toml` lists as `retired` by an official vendor notice (backup `profiles.toml.bak-YYYY-MM-DD`, reported under `retired`) |
 | `refresh --source swe\|tb --import FILE` | Imports approved manual benchmark results |
 | `prune --cwd REPO [--dry-run]` | Removes router worktrees whose work is already in `HEAD` and lists the rest with reasons; also runs before each live `route`/`parallel` |
 | `wiki compile [--vault DIR] [--check]` | Compiles reviewed benchmark wiki pages into `index.json` (`--check` validates only) |

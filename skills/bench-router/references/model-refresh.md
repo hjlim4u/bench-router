@@ -48,6 +48,7 @@ Overrides name providers only. Bind any wiki or index writer explicitly to the d
    - Compare the current guide with the previous capture and review all affected models, including existing ones. Check starting points, roles, strategies, and effort defaults, ranges, and escalation conditions. Update the active source reference after reviewing a complete capture, even when no routing text changed.
    - Prefer the vendor's task-selection text for model roles, such as Google's "When to choose each model" bullets. Apply recommendations within their published scope, including guidance specific to migration or new projects.
    - Keep model-scoped `prompt_guidance` isolated to the models its source covers (e.g., `claude-sonnet-5-5` is tested to pull only from its own prompting guide).
+   - When a capture announces that a model is deprecated or retired (a stated date counts at once, even if still in the future), add its exact model ID to `retired = [...]` on that capture's model-list `[sources.<id>]` entry. Never put `retired` on a prompting-guide source (`*_prompting_*`): `prompt-guidance` output quotes the whole source entry. A missing model or a 404 is not a notice (Stage 1.3).
 2. Update `bench_router/defaults/profiles.toml` when the default models change (keep `bench_router/defaults/env` ↔ `.env.example` byte-identical if touched; `test_p1.py:test_v63` enforces it). Add a line to `bench_router/defaults/aliases.toml` only for a benchmark name that `refresh` leaves unmatched although its model has a profile; names that differ only by case, punctuation or a trailing effort are linked automatically.
 3. Update dated assertions in `test_p0.py` only when official vendor guidance genuinely changed.
 
@@ -59,14 +60,15 @@ Overrides name providers only. Bind any wiki or index writer explicitly to the d
 4. Run shared `refresh` and `status` as **separate** commands (partial fetch failure returns exit 16), and report per-source results, fresh skips, and unmatched names.
 5. If the shared installation is in scope, verify it from outside the checkout after updating it from the verified revision. Compare the installed `bench-router` output from `prompt-guidance` for an affected model with the checkout, including `guidelines_version` and vendor `revision`. Verify the affected `evaluate` guidance field when routing text changed. Check that the installed skill's copy of this reference matches the checkout. Report installation as pending if only the checkout was verified.
 6. After the shared installation is updated, run `bench-router wiki compile --vault <git-root>/wiki`. The router reads `${XDG_CACHE_HOME:-~/.cache}/bench-router/index.json` before the bundled index, so a stale cache index hides wiki changes. Check that its `wiki_hash` equals the bundled `bench_router/index.json`.
-7. Run **Retired-model cleanup** (below) for any model that a capture marks retired, deprecated or removed.
+7. Check that `refresh` reported the expected **Retired-model cleanup** (below) under `retired`.
 
 ### Retired-model cleanup
-Use this step only when a capture states a retirement, deprecation or removal date for a model. A model that is merely missing from a page or that returns a 404 is not evidence of retirement (Stage 1.3).
-1. List the profiles in the user's `profiles.toml` whose `model_id` is affected. For each, report its ID, its `enabled` value, the effective date, and the vendor's named replacement, and say whether a profile for that replacement already exists.
-2. Ask the user before changing anything. Once they confirm, copy the file to `profiles.toml.bak-YYYY-MM-DD`. Then remove only those `[[profile]]` blocks, check that the result parses, and check that no remaining text references a removed profile ID. Run `bench-router status` afterwards.
-3. Warn that a later `bench-router profiles discover --merge` adds a removed model again for as long as a local CLI still accepts it.
-4. Remove retired models from `bench_router/defaults/profiles.toml` and `aliases.toml` only in Repo Maintainer mode, under Stage 3.2.
+`bench-router refresh` applies it automatically from the `retired` lists recorded in Stage 3.1; no separate request is needed.
+1. Every enabled profile in the user's `profiles.toml` whose `model_id` exactly matches a listed model gets `enabled = false` and the line `# bench-router retired: <model_id> (<source_id>)` right under `[[profile]]`. Profiles are never deleted; every other byte stays the same. Before writing, `refresh` copies the file to `profiles.toml.bak-YYYY-MM-DD` (UTC; an existing same-day backup is kept).
+2. The `retired` section of the `refresh` output lists what changed (`profile`, `model`, `source`). An error there (invalid list, ambiguous file, `profiles.lock` busy) leaves the file untouched and does not stop the snapshot refresh.
+3. A user who turns a profile back on keeps the note; `refresh` then leaves it alone. Deleting the note lets the next `refresh` disable it again. A note for an earlier `model_id` is not an exception.
+4. `profiles discover --merge` skips existing IDs and (kind, model, effort) combinations, so a disabled block is not re-added; a new effort of a listed model may be, and the next `refresh` disables it. Its `not_discovered` list stays a hint only.
+5. With `--config-dir bench_router/defaults`, `refresh` only reports (`applied: false`). Remove retired models from bundled `profiles.toml` and `aliases.toml` only in Repo Maintainer mode, under Stage 3.2.
 
 ## 4. End-User mode
 
@@ -74,9 +76,9 @@ When running outside the `bench-router` source repository:
 1. Run `bench-router status` and `bench-router refresh` separately; inspect per-source results, fresh skips, and unmatched names.
 2. Distinguish unresolved aliases (`aliases.toml`) from missing profiles (`profiles.toml`) — an unmatched benchmark slug alone proves neither a release nor an alias.
 3. Ask explicit user confirmation before running `bench-router profiles discover --merge` or editing `aliases.toml`, then re-run `bench-router refresh` after approved changes.
-4. When an official vendor page states a retirement, deprecation or removal date for a configured model, apply **Retired-model cleanup** (Stage 4).
+4. `refresh` disables profiles of models the installed `guidelines.toml` lists as retired (**Retired-model cleanup**); report its `retired` section. A newer notice needs an updated installation.
 
 ## 5. Safety gates & reporting
 
-- **Manual trigger & human gates**: Never auto-commit, auto-push, promote wiki pages past `draft`, or silently edit `${XDG_CONFIG_HOME:-~/.config}/bench-router/profiles.toml`.
-- **Report**: Summarize (a) detected mode and resolved root, (b) resolved capability slots (active vs fallback/skipped), (c) modified/created files, (d) test, compiler, defaults-verification, and shared refresh/status results, and (e) any unverified, 404, or rumored models left out of runtime config, and (f) the retired-model profiles that were removed or kept, with the backup path.
+- **Manual trigger & human gates**: Never auto-commit, auto-push, promote wiki pages past `draft`, or silently edit `${XDG_CONFIG_HOME:-~/.config}/bench-router/profiles.toml`. The one exception: `refresh` sets `enabled = false` for models an official vendor notice in `guidelines.toml` retired, and always reports it under `retired`.
+- **Report**: Summarize (a) detected mode and resolved root, (b) resolved capability slots (active vs fallback/skipped), (c) modified/created files, (d) test, compiler, defaults-verification, and shared refresh/status results, and (e) any unverified, 404, or rumored models left out of runtime config, and (f) the retired-model profiles `refresh` disabled or left on, with the backup path.
