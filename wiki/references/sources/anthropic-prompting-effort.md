@@ -9,8 +9,8 @@ sources:
   - "url:https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5"
   - "url:https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5"
 created: 2026-10-24T13:30:00Z
-updated: 2026-10-24T13:30:00Z
-as_of: 2026-10-24
+updated: 2026-12-08T06:00:00Z
+as_of: 2026-12-08
 summary: >-
   Verbatim effort and agentic-coding passages from Anthropic's per-model prompting guides for Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5.
 provenance:
@@ -24,13 +24,13 @@ tier: supporting
 snapshots:
   - "[[_raw/_archived/2026-10-24-anthropic-prompting-fable-5-1|2026-10-24-anthropic-prompting-fable-5-1]]"
   - "[[_raw/_archived/2026-10-24-anthropic-prompting-opus-5-5|2026-10-24-anthropic-prompting-opus-5-5]]"
-  - "[[_raw/_archived/2026-10-24-anthropic-prompting-sonnet-5-5|2026-10-24-anthropic-prompting-sonnet-5-5]]"
-  - "[[_raw/_archived/2026-10-24-anthropic-prompting-haiku-5-5|2026-10-24-anthropic-prompting-haiku-5-5]]"
+  - "[[_raw/_archived/2026-12-08-anthropic-prompting-sonnet-5-5|2026-12-08-anthropic-prompting-sonnet-5-5]]"
+  - "[[_raw/_archived/2026-12-08-anthropic-prompting-haiku-5-5|2026-12-08-anthropic-prompting-haiku-5-5]]"
 ---
 
 # Anthropic per-model prompting guides — effort and agentic coding
 
-Anthropic publishes one prompting guide per model. Each has an effort section next to the model's behaviour changes. The passages below are quoted verbatim from the pages as of 2026-10-24. They add conditions the effort page does not carry, for example what happens at `low` and `medium` on long agentic tasks. The effort page's own statement still applies: "The per-model recommendations that follow override this table where they differ." ([[references/sources/anthropic-effort]]). No page in this set contradicts those recommendations.
+Anthropic publishes one prompting guide per model. Each has an effort section next to the model's behaviour changes. The passages below are quoted verbatim from the pages as of 2026-10-24 (Fable 5.1, Opus 5.5) and 2026-12-08 (Sonnet 5.5, Haiku 5.5; the 2026-12-08 captures changed only the wording of two prompt texts). They add conditions the effort page does not carry, for example what happens at `low` and `medium` on long agentic tasks. The effort page's own statement still applies: "The per-model recommendations that follow override this table where they differ." ([[references/sources/anthropic-effort]]). No page in this set contradicts those recommendations.
 
 Fable 5 and Opus 5 and older models have their own guides and are not captured here; the router registers Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5.
 
@@ -58,7 +58,7 @@ Source: [[_raw/_archived/2026-10-24-anthropic-prompting-opus-5-5]]
 
 ## Claude Sonnet 5.5
 
-Source: [[_raw/_archived/2026-10-24-anthropic-prompting-sonnet-5-5]]
+Source: [[_raw/_archived/2026-12-08-anthropic-prompting-sonnet-5-5]]
 
 ### Calibrate effort
 
@@ -80,7 +80,7 @@ Source: [[_raw/_archived/2026-10-24-anthropic-prompting-sonnet-5-5]]
 
 ## Claude Haiku 5.5
 
-Source: [[_raw/_archived/2026-10-24-anthropic-prompting-haiku-5-5]]
+Source: [[_raw/_archived/2026-12-08-anthropic-prompting-haiku-5-5]]
 
 ### Use effort to control thinking
 
@@ -153,7 +153,7 @@ The page supplies this prompt text:
 ```text
 Keep working until everything the user asked for is done, and only stop to ask when you can't go on without the user or before a risky step.
 
-When the work the user asked for is done and checked, stop and report. Don't add features, tests, files, docs or refactors that weren't asked for. If you think one would help, mention it at the end instead of doing it.
+When the work the user asked for is done and checked, stop and report. Don't add features, tests, files, docs, or refactors that weren't asked for. If you think one would help, mention it at the end instead of doing it.
 ```
 
 ### Verification on coding tasks
@@ -163,7 +163,7 @@ When the work the user asked for is done and checked, stop and report. Don't add
 The page supplies this prompt text:
 
 ```text
-When you change code that can be run, built, or type-checked, run a real check that exercises the change before reporting it done: the project's tests, type-checker, or build, or the changed command itself. A syntax-only check, or a check command that failed to start, does not count; if all that is missing is the project's declared dependencies, install them with its own package manager and lockfile (e.g. npm install, pip install -r requirements.txt), never via sudo or the system package manager, unless told not to. Only if no real check can run here, say which one you did not run and why instead of reporting the change as done.
+When you change code that can be run, built, or type-checked, run a real check that exercises the change before reporting it done: the project's tests, type-checker, or build, or the changed command itself. A syntax-only check, or a check command that failed to start, does not count; if all that is missing is the project's declared dependencies, install them with its own package manager and lockfile (for example, npm install or pip install -r requirements.txt), never through sudo or the system package manager, unless told not to. Only if no real check can run here, say which one you did not run and why instead of reporting the change as done.
 ```
 
 ### Prevent early stopping in long agent prompts
@@ -184,7 +184,7 @@ When the work the user asked for is done and checked, stop and report. Don't add
 The page supplies this prompt text:
 
 ```text
-When you change code that can be run, built, or type-checked, run a real check that exercises the change before reporting it done: the project's tests, type-checker, or build, or the changed command itself. A syntax-only check, or a check command that failed to start, does not count; if all that is missing is the project's declared dependencies, install them with its own package manager and lockfile (e.g. npm install, pip install -r requirements.txt), never via sudo or the system package manager, unless told not to. Only if no real check can run here, say which one you did not run and why instead of reporting the change as done.
+When you change code that can be run, built, or type-checked, run a real check that exercises the change before reporting it done: the project's tests, type-checker, or build, or the changed command itself. A syntax-only check, or a check command that failed to start, does not count; if all that is missing is the project's declared dependencies, install them with its own package manager and lockfile (for example, npm install or pip install -r requirements.txt), never through sudo or the system package manager, unless told not to. Only if no real check can run here, say which one you did not run and why instead of reporting the change as done.
 ```
 
 ## Reading across models
@@ -205,5 +205,5 @@ These are observations about the quoted text, not new guidance.
 
 - [[_raw/_archived/2026-10-24-anthropic-prompting-fable-5-1]]
 - [[_raw/_archived/2026-10-24-anthropic-prompting-opus-5-5]]
-- [[_raw/_archived/2026-10-24-anthropic-prompting-sonnet-5-5]]
-- [[_raw/_archived/2026-10-24-anthropic-prompting-haiku-5-5]]
+- [[_raw/_archived/2026-12-08-anthropic-prompting-sonnet-5-5]]
+- [[_raw/_archived/2026-12-08-anthropic-prompting-haiku-5-5]]

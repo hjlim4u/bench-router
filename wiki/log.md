@@ -54,3 +54,4 @@
 - [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
 - [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
 - [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-08T14:20:11Z] WIKI_RESEARCH topic="Vendor model catalog and guidance refresh (2026-12-08)" rounds=1 sources_fetched=19 pages_created=0 pages_updated=2 backends_used=none
