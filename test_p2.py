@@ -2110,6 +2110,67 @@ class P2(unittest.TestCase):
         done = hd.collect_run(self.cwd, out["run_id"], 0, runner=runner)
         self.assertEqual((done["thread_id"], fake.mutations()), ("repo#1", []))
 
+    def _show_runner(self, fake, fail_shows, other_title=False):
+        """Runner whose first `fail_shows` herdr-task show calls exit 1 (None: all of them)."""
+        state = {"n": 0}
+
+        def runner(cmd, **kw):
+            if cmd[:2] == [hd.PROJECTS_BIN, "show"]:
+                state["n"] += 1
+                if fail_shows is None or state["n"] <= fail_shows:
+                    return subprocess.CompletedProcess(cmd, 1, "", '{"error": "couldn\'t start fd (Permission denied)"}')
+                if other_title:
+                    return fake._ok({**fake._row(fake.tasks[cmd[2]]), "title": "br-other"})
+            return fake(cmd, **kw)
+        return runner
+
+    def test_v240_collect_keeps_waiting_after_one_failed_show(self):
+        fake = FakeSessionProjects(after_status="working")
+        out = self.run_(fake, wait_ms=0)
+        done = hd.collect_run(self.cwd, out["run_id"], 60000, runner=self._show_runner(fake, 1))  # hd.time ticks 1 per call
+        self.assertNotEqual(done["status"], "delivery_uncertain")
+        self.assertEqual(done["delivery_state"], "activity_observed")
+
+    def test_v241_collect_still_failing_at_budget_end_is_uncertain_naming_the_call(self):
+        fake = FakeSessionProjects(after_status="working")
+        out = self.run_(fake, wait_ms=0)
+        done = hd.collect_run(self.cwd, out["run_id"], 1500, runner=self._show_runner(fake, None))
+        note = done["last_observation"]["note"]
+        self.assertEqual(done["status"], "delivery_uncertain")
+        self.assertIn("Shepherdr task lookup failed", note)
+        self.assertNotIn("identity differs", note)
+
+    def test_v242_collect_identity_mismatch_returns_uncertain_at_once(self):
+        fake = FakeSessionProjects(after_status="working")
+        out = self.run_(fake, wait_ms=0)
+        started = time.monotonic()
+        done = hd.collect_run(self.cwd, out["run_id"], 30000, runner=self._show_runner(fake, 0, other_title=True))
+        self.assertEqual(done["status"], "delivery_uncertain")
+        self.assertIn("identity differs", done["last_observation"]["note"])
+        self.assertLess(time.monotonic() - started, 10)
+
+    def test_v243_failed_show_still_fails_closed_for_stop_run(self):
+        fake = FakeSessionProjects(after_status="working")
+        out = self.run_(fake, wait_ms=0)
+        with self.assertRaises(r.InputError) as ctx:
+            hd.stop_run(self.cwd, out["run_id"], runner=self._show_runner(fake, None))
+        self.assertIsInstance(ctx.exception, hd.shepherdr.BoardCallError)
+        self.assertIn("Shepherdr task lookup failed", str(ctx.exception))
+
+    def test_v244_failed_lost_create_list_keeps_waiting_and_names_the_call(self):
+        fake = FakeSessionProjects(after_status="working")
+        fake.add_error = True
+        out = self.run_(fake, wait_ms=0)
+
+        def runner(cmd, **kw):
+            if cmd[:2] == [hd.PROJECTS_BIN, "list"]:
+                return subprocess.CompletedProcess(cmd, 1, "", "synthetic list failure")
+            return fake(cmd, **kw)
+
+        done = hd.collect_run(self.cwd, out["run_id"], 1500, runner=runner)
+        self.assertEqual(done["status"], "delivery_uncertain")
+        self.assertIn("Shepherdr task list failed", done["last_observation"]["note"])
+
     def test_v141_resume_persists_resume_attempted_before_call(self):
         fake = FakeSessionProjects(on_prompt=write_result())
         out = self.run_(fake)

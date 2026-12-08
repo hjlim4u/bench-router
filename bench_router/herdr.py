@@ -793,7 +793,7 @@ def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
             if native and not rc.get("thread_id") and (not headless or (not rc.get("terminal_id") and not rc.get("start_attempted"))):
                 ids, err = _board(BACKEND, runner).lookup_card(rc, timeout())
                 if err:
-                    raise r.InputError(err.get("message") or "task list failed")
+                    raise shepherdr.BoardCallError(f"Shepherdr task list failed: {err.get('message') or 'no message'}")
                 rc.update(ids)
                 save(rc)
             if native and rc.get("terminal_unverified"):
@@ -864,6 +864,7 @@ def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
         except (r.InputError, OSError) as e:
             rc.update(status="delivery_uncertain", delivery_state="uncertain")
             _observe(rc, note=str(e))
+            retry_observation = isinstance(e, shepherdr.BoardCallError)  # a failed board call may recover; keep waiting
         save(rc)
         if (rc["status"] in SETTLED_STATUSES | {"blocked", "delivery_uncertain"} and not retry_observation
                 or time.monotonic() >= deadline):

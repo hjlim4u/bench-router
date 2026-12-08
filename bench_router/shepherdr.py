@@ -35,6 +35,10 @@ class BoardError(Exception):
         self.error = error
 
 
+class BoardCallError(r.InputError):
+    """A board read failed (exit, timeout, bad JSON): transient, unlike a card that answered with another identity."""
+
+
 def project_call(argv, runner=subprocess.run, raw=False, timeout_s=SHORT_CALL_S, exe=None):
     cmd = [exe or PROJECTS_BIN, *argv]
     try:
@@ -222,7 +226,9 @@ class ShepherdrBoard:
     def task(self, rc, timeout_s=SHORT_CALL_S):
         """show the recorded card; InputError unless it is this run's. Records the card's worktree/branch in rc."""
         obj, err = self._tasks(["show", rc["thread_id"], "--folder", _repo(rc), "--json"], timeout_s=timeout_s)
-        if err or not isinstance(obj, dict) or obj.get("key") != rc["thread_id"] or type(obj.get("id")) is not int or obj.get("id") != rc.get("task_id_on_board") \
+        if err or not isinstance(obj, dict):
+            raise BoardCallError(f"Shepherdr task lookup failed: {(err or {}).get('message') or 'no task object'}")
+        if obj.get("key") != rc["thread_id"] or type(obj.get("id")) is not int or obj.get("id") != rc.get("task_id_on_board") \
                 or obj.get("title") != "br-" + rc["run_id"] or obj.get("folder") not in _board_folders(_repo(rc)) \
                 or obj.get("agent") != rc.get("kind"):
             raise r.InputError("Shepherdr task identity differs from the receipt")
