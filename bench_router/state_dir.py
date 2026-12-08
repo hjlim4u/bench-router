@@ -65,7 +65,7 @@ def response(d, answers, model):
     seen = set()
     for spec in answers:
         index, sep, file = spec.partition("=")
-        n = int(index) if index.isdigit() else -1
+        n = int(index) if index.isascii() and index.isdigit() and len(index) <= 9 else -1
         if not sep or not 0 <= n < len(packets) or n in seen:
             raise r.InputError(f"--answer {spec!r}: N=FILE, N a pending index (0..{len(packets) - 1}), each at most once")
         seen.add(n)

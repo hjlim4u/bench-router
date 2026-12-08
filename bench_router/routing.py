@@ -137,10 +137,14 @@ def load_json_strict(path, max_bytes):
     if len(data) > max_bytes:
         raise InputError(f"{path}: larger than {max_bytes} bytes")
     try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=_no_dupes, parse_constant=_reject_const)
-    except UnicodeDecodeError as e:
+        obj = json.loads(data.decode("utf-8"), object_pairs_hook=_no_dupes, parse_constant=_reject_const)
+        json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        return obj
+    except InputError:
+        raise
+    except (UnicodeDecodeError, UnicodeEncodeError) as e:
         raise InputError(f"{path}: invalid UTF-8 ({e.reason})")
-    except json.JSONDecodeError as e:
+    except (json.JSONDecodeError, ValueError, RecursionError) as e:
         raise InputError(f"{path}: invalid JSON ({e})")
 
 
@@ -327,7 +331,8 @@ def _validate_context_v1(raw, profile_ids):
     out = {"schema_version": SCHEMA_VERSION, "profiles": {}}
     if "complexity" in raw:
         item = raw["complexity"]
-        if not isinstance(item, dict) or set(item) != {"level", "reason"} or item["level"] not in TIERS:
+        if (not isinstance(item, dict) or set(item) != {"level", "reason"}
+                or not isinstance(item["level"], str) or item["level"] not in TIERS):
             raise InputError("context.complexity: level low|medium|high and reason required")
         out["complexity"] = {"level": item["level"], "reason": _str(item["reason"], "context.complexity.reason", 4000)}
     if "max_estimated_cost_usd" in raw:
@@ -368,6 +373,9 @@ def _validate_context_v1(raw, profile_ids):
     return out
 
 
+FUTURE_OBSERVED_MAX_SECONDS = 300
+
+
 def metric_facts(metrics, now):
     """지표 + freshness(fresh|expired|missing). 수명은 지표마다 다르며, expires_at이 더 이르면 그쪽을 따른다."""
     out = {}
@@ -378,8 +386,12 @@ def metric_facts(metrics, now):
         else:
             expired = "expires_at" in m and now >= _parse_time(m["expires_at"], mid)
             if "observed_at" in m:
-                age = (now - _parse_time(m["observed_at"], mid)).total_seconds() / 3600
+                age_s = (now - _parse_time(m["observed_at"], mid)).total_seconds()
+                age = age_s / 3600
                 f["age_hours"] = round(age, 2)
+                if age_s < -FUTURE_OBSERVED_MAX_SECONDS:
+                    expired = True
+                    f["freshness_reason"] = "observed_at_in_future"
                 max_age = METRICS[mid][3] if mid in METRICS else None
                 expired = expired or (max_age is not None and age > max_age)
             f["freshness"] = "expired" if expired else "fresh"
@@ -437,12 +449,16 @@ def validate_task(raw):
         raise InputError("task.prompt: larger than 256 KiB")
 
     cwd = _str(raw["cwd"], "task.cwd")
+    if "\x00" in cwd:
+        raise InputError("task.cwd: NUL byte not allowed")
     if not os.path.isabs(cwd) or not os.path.isdir(cwd):
         raise InputError("task.cwd: existing absolute directory required")
     t["cwd"] = os.path.realpath(cwd)
 
     t["context_files"] = _str_list(raw.get("context_files", []), "task.context_files")
     for f in t["context_files"]:
+        if "\x00" in f:
+            raise InputError(f"task.context_files: NUL byte not allowed: {f!r}")
         real = os.path.realpath(os.path.join(t["cwd"], f))
         try:
             inside = not os.path.isabs(f) and os.path.commonpath([t["cwd"], real]) == t["cwd"]
@@ -458,7 +474,7 @@ def validate_task(raw):
     if unknown:
         raise InputError(f"task.constraints: unknown fields {sorted(unknown)}")
     c = {**CONSTRAINT_DEFAULTS, **cons}
-    if c["max_cost_tier"] not in TIERS:
+    if not isinstance(c["max_cost_tier"], str) or c["max_cost_tier"] not in TIERS:
         raise InputError("task.constraints.max_cost_tier: low|medium|high")
     _int(c["min_context_tokens"], "task.constraints.min_context_tokens", 0)
     _bool(c["local_only"], "task.constraints.local_only")
@@ -542,6 +558,8 @@ def _load_toml(path):
             return tomllib.load(f)
     except FileNotFoundError:
         raise InputError(f"config not found: {path}")
+    except UnicodeDecodeError as e:
+        raise InputError(f"{path}: invalid UTF-8 ({e.reason})")
     except tomllib.TOMLDecodeError as e:
         raise InputError(f"{path}: invalid TOML ({e})")
 
@@ -555,7 +573,7 @@ def load_profiles(path):
     if version not in PROFILE_SCHEMAS:
         raise InputError(f"profiles.schema_version must be one of {list(PROFILE_SCHEMAS)}")
     profiles = cfg.get("profile", [])
-    if not isinstance(profiles, list):
+    if not isinstance(profiles, list) or not all(isinstance(p, dict) for p in profiles):
         raise InputError("profiles: [[profile]] array required")
     ids = set()
     for p in profiles:
@@ -577,7 +595,7 @@ def load_profiles(path):
         _bool(p["inference_local"], f"profile {p['id']}.inference_local")
         _int(p["context_tokens"], f"profile {p['id']}.context_tokens", 0)
         _str_list(p["capabilities"], f"profile {p['id']}.capabilities")
-        if p["cost_tier"] not in TIERS:
+        if not isinstance(p["cost_tier"], str) or p["cost_tier"] not in TIERS:
             raise InputError(f"profile {p['id']}.cost_tier: low|medium|high")
     return {"schema_version": version, "profile": profiles}
 

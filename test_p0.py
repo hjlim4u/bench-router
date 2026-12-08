@@ -7,7 +7,7 @@ import re
 import tempfile
 import unittest
 from unittest import mock
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from bench_router import cli
@@ -176,7 +176,7 @@ class P0(unittest.TestCase):
             "max_estimated_cost_usd": 0.003, "profiles": {
                 "a": {"estimated_input_tokens": 1000, "estimated_output_tokens": 1000, "required_context_tokens": 2000,
                       "price": {"input_usd_per_million_tokens": 1, "output_usd_per_million_tokens": 2,
-                                "source": "test", "as_of": "2026-10-13T00:00:00+00:00"},
+                                "source": "test", "as_of": "2026-10-11T00:00:00+00:00"},
                       "signals": {"orchestrator.latency": {"value": 4, "unit": "seconds", "source": "test"}}},
                 "b": {"required_context_tokens": 2000}}}, [p["id"] for p in ps])
         res = r.evaluate_v1(self.task(), config(ps), MAPPING, None, [], NOW, context=context)
@@ -423,6 +423,139 @@ class P0(unittest.TestCase):
         tampered = dict(snapshot(ev, ps), generated_at="x")
         with self.assertRaises(r.InputError):
             r.validate_snapshot(tampered)
+
+    def test_v205_unhashable_tiers_raise_input_error(self):
+        with self.assertRaises(r.InputError):
+            self.task(constraints={"max_cost_tier": ["low"]})
+        with self.assertRaises(r.InputError):
+            r.validate_context({"schema_version": "1.0", "complexity": {"level": ["low"], "reason": "x"}}, ["a"])
+        bad_profiles = (EX / "profiles.example.toml").read_text("utf-8").replace('cost_tier = "high"', 'cost_tier = ["low"]', 1)
+        self.assertIn('cost_tier = ["low"]', bad_profiles)
+        p = Path(self.cwd) / "profiles.toml"
+        p.write_text(bad_profiles, "utf-8")
+        with self.assertRaises(r.InputError):
+            r.load_profiles(p)
+
+    def test_v206_load_json_strict_rejects_surrogates_huge_ints_and_deep_nesting(self):
+        f = Path(self.cwd) / "bad.json"
+        for label, raw in (("surrogate_value", b'{"prompt": "hi \\ud83d"}'),
+                           ("surrogate_key", b'{"\\ud83d": 1}')):
+            f.write_bytes(raw)
+            with self.subTest(label=label), self.assertRaisesRegex(r.InputError, re.escape(str(f))):
+                r.load_json_strict(f, r.TASK_MAX_BYTES)
+        f.write_bytes(b'{"prompt": "\\ud83d\\ude00"}')
+        self.assertEqual(r.load_json_strict(f, r.TASK_MAX_BYTES), {"prompt": "\U0001f600"})
+        f.write_bytes(b'{"n": ' + b"9" * 4301 + b"}")
+        with self.assertRaises(r.InputError):
+            r.load_json_strict(f, r.TASK_MAX_BYTES)
+        f.write_bytes(b"[" * 200_000 + b"]" * 200_000)
+        with self.assertRaises(r.InputError):
+            r.load_json_strict(f, r.TASK_MAX_BYTES)
+        for text, pattern in (('{"a": 1, "a": 2}', r"duplicate JSON key: a"),
+                              ('{"a": NaN}', r"non-finite number not allowed: NaN")):
+            f.write_text(text, "utf-8")
+            with self.assertRaisesRegex(r.InputError, pattern):
+                r.load_json_strict(f, r.TASK_MAX_BYTES)
+        f.write_bytes(b'{"a": "\xff"}')
+        with self.assertRaisesRegex(r.InputError, r"invalid UTF-8"):
+            r.load_json_strict(f, r.TASK_MAX_BYTES)
+
+    def test_v207_validate_task_rejects_nul_in_paths(self):
+        with self.assertRaises(r.InputError):
+            self.task(context_files=["a\x00b"])
+        with self.assertRaises(r.InputError):
+            self.task(cwd=self.cwd + "\x00x")
+
+    def test_v208_load_profiles_rejects_non_utf8_and_non_table_profile(self):
+        p = Path(self.cwd) / "profiles.toml"
+        p.write_bytes(b'schema_version = "1.0"\n# \xff\n')
+        with self.assertRaisesRegex(r.InputError, r"invalid UTF-8"):
+            r.load_profiles(p)
+        p.write_text('schema_version = "1.0"\nprofile = [1]\n', "utf-8")
+        with self.assertRaises(r.InputError):
+            r.load_profiles(p)
+
+    def test_v209_malformed_inputs_return_cli_exit_2(self):
+        cfg_dir, cache_dir = Path(self.cwd) / "cfg", Path(self.cwd) / "cache"
+        cfg_dir.mkdir()
+        good_profiles = (EX / "profiles.example.toml").read_text("utf-8")
+        good_task = json.dumps({"schema_version": "1.0", "task_id": "t1", "round": 1,
+                                "summary": "s", "prompt": "p", "cwd": self.cwd}).encode("utf-8")
+        task_file, ctx_file = Path(self.cwd) / "task.json", Path(self.cwd) / "ctx.json"
+        def run_route(extra=()):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = cli.main(["--config-dir", str(cfg_dir), "--cache-dir", str(cache_dir),
+                                 "route", "--dry-run", "--task", str(task_file), *extra])
+            return code, json.loads(out.getvalue())
+        bad_tasks = {
+            "max_cost_tier_list": json.dumps({"schema_version": "1.0", "task_id": "t1", "round": 1,
+                "summary": "s", "prompt": "p", "cwd": self.cwd, "constraints": {"max_cost_tier": ["low"]}}).encode(),
+            "lone_surrogate": b'{"schema_version": "1.0", "task_id": "t1", "round": 1, "summary": "s", '
+                              b'"prompt": "hi \\ud83d", "cwd": ' + json.dumps(self.cwd).encode() + b"}",
+            "huge_int": b'{"schema_version": "1.0", "task_id": "t1", "round": ' + b"9" * 4301
+                        + b', "summary": "s", "prompt": "p", "cwd": ' + json.dumps(self.cwd).encode() + b"}",
+            "deep_json": b"[" * 200_000 + b"]" * 200_000,
+            "nul_path": json.dumps({"schema_version": "1.0", "task_id": "t1", "round": 1,
+                "summary": "s", "prompt": "p", "cwd": self.cwd, "context_files": ["a\x00b"]}).encode(),
+        }
+        (cfg_dir / "profiles.toml").write_text(good_profiles, "utf-8")
+        for label, payload in bad_tasks.items():
+            task_file.write_bytes(payload)
+            with self.subTest(case=label):
+                code, res = run_route()
+                self.assertEqual((code, res["status"], res["error"]["code"]), (2, "error", "validation"))
+        task_file.write_bytes(good_task)
+        ctx_file.write_text(json.dumps({"schema_version": "1.0", "complexity": {"level": ["low"], "reason": "x"}}), "utf-8")
+        code, res = run_route(("--context", str(ctx_file)))
+        self.assertEqual((code, res["status"], res["error"]["code"]), (2, "error", "validation"))
+        for label, raw in (("non_utf8_profiles", b'schema_version = "1.0"\n# \xff\n'),
+                           ("profile_int_list", b'schema_version = "1.0"\nprofile = [1]\n'),
+                           ("cost_tier_list", good_profiles.replace('cost_tier = "high"', 'cost_tier = ["low"]', 1).encode())):
+            (cfg_dir / "profiles.toml").write_bytes(raw)
+            with self.subTest(case=label):
+                code, res = run_route()
+                self.assertEqual((code, res["status"], res["error"]["code"]), (2, "error", "validation"))
+
+    def test_v210_metric_facts_future_observed_at_and_expires_at(self):
+        m = lambda **kw: {"value": 1, "unit": "usd/mtok", "source": "orch@1", "status": "ok", **kw}
+        # Future observed_at (>5m) is rejected as expired with a clear reason; within 5m remains fresh.
+        facts = r.metric_facts({
+            "price.input_usd_per_mtok": m(observed_at=(NOW + timedelta(minutes=5, seconds=1)).isoformat()),
+            "price.output_usd_per_mtok": m(observed_at=(NOW + timedelta(minutes=5)).isoformat()),
+            "cost.estimated_usd": {"value": 0.5, "unit": "usd", "source": "orch@1", "status": "ok",
+                                   "observed_at": (NOW + timedelta(days=365)).isoformat()},
+            "tokens.estimated_input": {"value": 100, "unit": "tokens", "source": "orch@1", "status": "ok",
+                                       "expires_at": NOW.isoformat()},
+            "tokens.estimated_output": {"value": 100, "unit": "tokens", "source": "orch@1", "status": "ok",
+                                        "expires_at": (NOW + timedelta(seconds=1)).isoformat()},
+        }, NOW)
+        self.assertEqual((facts["price.input_usd_per_mtok"]["freshness"],
+                          facts["price.input_usd_per_mtok"].get("freshness_reason")),
+                         ("expired", "observed_at_in_future"))
+        self.assertEqual((facts["price.output_usd_per_mtok"]["freshness"],
+                          facts["price.output_usd_per_mtok"].get("freshness_reason")), ("fresh", None))
+        self.assertEqual((facts["cost.estimated_usd"]["freshness"],
+                          facts["cost.estimated_usd"].get("freshness_reason")),
+                         ("expired", "observed_at_in_future"))
+        self.assertEqual(facts["tokens.estimated_input"]["freshness"], "expired")
+        self.assertEqual(facts["tokens.estimated_output"]["freshness"], "fresh")
+        # Future-dated price is excluded from cost computation just like an expired price.
+        ps = [profile("a")]
+        future_ctx = {"schema_version": "2.0", "max_estimated_cost_usd": 1, "profiles": {"a": {"metrics": {
+            "tokens.estimated_input": {"value": 1000, "unit": "tokens", "source": "o"},
+            "tokens.estimated_output": {"value": 1000, "unit": "tokens", "source": "o"},
+            "price.input_usd_per_mtok": {"value": 1, "unit": "usd/mtok", "source": "o",
+                                         "observed_at": (NOW + timedelta(days=365)).isoformat()},
+            "price.output_usd_per_mtok": {"value": 2, "unit": "usd/mtok", "source": "o",
+                                          "observed_at": (NOW - timedelta(hours=1)).isoformat()},
+        }}}}
+        ev = r.evaluate_v1(self.task(), config(ps), MAPPING, None, [], NOW, context=future_ctx)
+        self.assertEqual(ev["excluded"][0]["reasons"], ["estimated_cost_unknown"])
+        no_cap = r.evaluate_v1(self.task(), config(ps), MAPPING, None, [], NOW,
+                               context={k: v for k, v in future_ctx.items() if k != "max_estimated_cost_usd"})
+        self.assertEqual((no_cap["candidates"][0]["context_facts"]["estimated_cost_usd"],
+                          no_cap["candidates"][0]["context_facts"]["cost_missing_reason"]), (None, "price_expired"))
 
 
 def index_fixture():
@@ -2537,6 +2670,20 @@ class P0VendorGuidance(unittest.TestCase):
                       + [{"profile": "low", "eligible": False, "constraints": fail("codexbar_quota_low")}])
         view = state_dir.view("evaluate", {"status": "no_eligible_profile", "candidates": candidates}, "/tmp/w", True)
         self.assertEqual(view["excluded"], {"disabled": 6, "codexbar_quota_low": ["low"]})
+
+    def test_v211_state_dir_answer_rejects_non_ascii_digits(self):
+        from bench_router import state_dir
+        kw, task_path, folder = self.state_setup()
+        _, view, _ = self.state_eval(kw, task_path, folder)
+        self.state_answers(view, folder)
+        ans_path = folder / "answer-0.json"
+        for bad_idx in ("²", "٢", "０", "9" * 5000):
+            with self.subTest(bad_idx=bad_idx[:10]):
+                with self.assertRaises(r.InputError):
+                    state_dir.response(folder, [f"{bad_idx}={ans_path}"], "gpt-6-luna")
+                code, out, _ = self.state_eval(kw, task_path, folder,
+                                               "--answer", f"{bad_idx}={ans_path}", "--decider-model", "gpt-6-luna")
+                self.assertEqual((code, out["status"], out["error"]["code"]), (2, "error", "validation"))
 
 
 if __name__ == "__main__":
