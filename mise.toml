@@ -36,7 +36,7 @@ cp -L skills/bench-router/references/agents/* ~/.agents/skills/bench-router/refe
 
 [tasks.test]
 description = "offline test suite"
-run = "uv run python -m unittest test_p0 test_p1 test_p2 test_p3 test_coordination test_codexbar test_usage test_evidence_policy"
+run = "uv run python -m unittest test_p0 test_p1 test_p2 test_p3 test_coordination test_codexbar test_usage test_evidence_policy test_board test_codex_notify"
 
 [tasks.refresh]
 description = "fetch all sources and publish the routing snapshot"
