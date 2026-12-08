@@ -336,7 +336,7 @@ Manual import format (`--import FILE`):
 <a id="periodic-execution-example-not-installed"></a>
 ### Periodic Execution (Example, Not Installed)
 
-`refresh` executes once and exits. The following systemd example applies to Linux or WSL2; users must configure and activate services and timers independently. On Windows, use Windows Task Scheduler.
+`refresh` executes once and exits. It skips a source only while its age is at most `ttl_hours - 1` (one hour of slack, so a daily timer still refreshes 24h sources if it starts slightly earlier than the day before), and leaves `snapshot.json` untouched when the rebuilt snapshot content has not changed. The following systemd example applies to Linux or WSL2; users must configure and activate services and timers independently. On Windows, use Windows Task Scheduler.
 
 ```ini
 # ~/.config/systemd/user/bench-router-refresh.service
