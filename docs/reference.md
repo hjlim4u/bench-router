@@ -61,6 +61,15 @@ The router preserves worktrees, branches, receipts, and results for review and r
 
 For each candidate, inspect `git -C WORKTREE status --short --untracked-files=all`, `git -C WORKTREE status --short --ignored` (ignored files may include results), and its branch commits and unmerged changes. Save or adopt needed changes and results, and check whether `resume` or old-group recovery still needs the checkout. Inspect nested worktrees independently. Only after these checks, explicitly run `git -C REPO worktree remove WORKTREE`; do not use `--force` to discard changes. Branches and receipts are separate and are not removed by this command. Herdr-owned worktrees also require checking the board's lifecycle before removal. Never recursively delete `.bench-router` to clean worktrees.
 
+### Run and admission record retention (opt-in)
+
+Nothing is deleted from run or admission records unless you ask. Two commands trim old records:
+
+- `bench-router prune --cwd REPO --runs-older-than DAYS [--dry-run]` does only run retention (no worktree sweep). It holds the repository's dispatch lock and looks at every receipt under `REPO/.bench-router/runs/`, group members (`groups/*/members/*/.bench-router/runs/`) and old-layout member worktrees. A run qualifies when its status is settled (`completed`, `result_invalid`, `execution_failed`), its receipt's `updated_at` is older than DAYS, and no active admission record references it (by `run_id` or by the same cwd/task_id/round key). Its `decision.json` is rewritten without the evaluate `assessment`, which is most of the file. The rest of `decision.json` stays because the same-(task_id, round) re-run check reads it (`warnings`, `selection`) and returns it; `output()` already leaves `assessment` out, so a re-run's answer is unchanged. `receipt.json` (read by `receipts()`, `collect`, `feedback`, the re-run check and the worktree sweep), `result.md`/`result.json`, `feedback.jsonl`, `messages.jsonl`, `input.txt`, `output.log` and `exit_code` are kept for collect and audit history. The output lists each run with what was removed and the bytes freed, plus a total; `--dry-run` writes nothing.
+- `bench-router coordination prune --older-than DAYS [--dry-run]` deletes, under the global admission lock, inactive admission records (`KEY.json`) whose `updated_at` is older than DAYS and lists their keys under `removed`. Active records are never deleted. `.lock` files are never deleted: a holder and a later caller would otherwise lock different inodes. A pruned key no longer blocks a different backend, input or binding for that task_id/round; the run's receipt in its cwd still makes a same-round re-run collect instead of re-sending.
+
+DAYS must be a positive integer (validation error, exit 2, otherwise).
+
 ---
 
 ## Configuration
@@ -177,6 +186,7 @@ All commands emit a **single JSON object** to stdout (except `explain` and `evid
 | `refresh [--source aa\|arena\|mg\|tb_auto\|or] [--force] [--vault DIR]` | Fetches automated sources and compiles reviewed wiki pages (`index.json`) → publishes snapshot. Skips if within TTL. First disables profiles whose models `guidelines.toml` lists as `retired` by an official vendor notice (backup `profiles.toml.bak-YYYY-MM-DD`, reported under `retired`) |
 | `refresh --source swe\|tb --import FILE` | Imports approved manual benchmark results |
 | `prune --cwd REPO [--dry-run]` | Removes router worktrees whose work is already in `HEAD` and lists the rest with reasons; also runs before each live `route`/`parallel` |
+| `prune --cwd REPO --runs-older-than DAYS [--dry-run]` | Opt-in run retention only: drops the evaluate assessment from `decision.json` of settled runs older than DAYS that no active admission references ([retention](#run-and-admission-record-retention-opt-in)) |
 | `wiki compile [--vault DIR] [--check]` | Compiles reviewed benchmark wiki pages into `index.json` (`--check` validates only) |
 | `wiki facets` | Emits vocabulary, descriptions, and rule mappings available for tagging in `task.facets` |
 | `evidence --task FILE [--format json\|table] [--max-units N]` | Emits per-profile benchmark evidence matching task facets (no sums or rankings; read-only) |
@@ -199,6 +209,7 @@ All commands emit a **single JSON object** to stdout (except `explain` and `evid
 | `tell --cwd DIR [--run-id ID] --message TEXT \| --message-file F` | Delivers a message to an active or resumed agent; logged in `runs/ID/messages.jsonl`; never sent autonomously |
 | `feedback --run-id ID --cwd DIR --outcome success\|partial\|fail [--evaluator X] [--note Y]` | Records Orchestrator verification verdict |
 | `coordination status\|release\|feedback` | Inspects shared active executions (limit 4), releases slots after confirming worker stoppage (`release`), and records adoption |
+| `coordination prune --older-than DAYS [--dry-run]` | Deletes inactive admission records unchanged for DAYS; keeps active records and every `.lock` file ([retention](#run-and-admission-record-retention-opt-in)) |
 
 ### Example Usage
 

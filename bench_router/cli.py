@@ -202,6 +202,9 @@ def _stop(args):
 
 def _prune(args):
     from . import parallel
+    if args.runs_older_than is not None:
+        return {"schema_version": r.SCHEMA_VERSION,
+                **parallel.prune_runs(str(Path(args.cwd).resolve()), args.runs_older_than, args.dry_run)}
     return {"schema_version": r.SCHEMA_VERSION, **parallel.prune(str(Path(args.cwd).resolve()), args.dry_run)}
 
 
@@ -243,6 +246,10 @@ def _coordination(args):
     try:
         if args.action == "status":
             return co.inspect()
+        if args.action == "prune":
+            if args.older_than is None:
+                raise r.InputError("coordination prune requires --older-than DAYS")
+            return co.prune(args.older_than, args.dry_run)
         if not args.key or not args.note:
             raise r.InputError("coordination mutation requires --key and --note")
         if args.action == "release":
@@ -675,7 +682,10 @@ For a parallel member use its router worktree, not the agent's inner worktree.""
 Removes router-made worktrees (branches br/... and board work/N-br-...) once their
 work is in HEAD: clean, no commits of their own, older than an hour, and no run in
 the repo unsettled. Everything else is listed under kept with a reason; nothing is
-forced. route and parallel run the same sweep before each live dispatch.""",
+forced. route and parallel run the same sweep before each live dispatch.
+With --runs-older-than DAYS it does only run retention instead: settled runs not
+updated for DAYS and not referenced by an active admission lose the evaluate
+assessment in decision.json; receipt, results, feedback and logs stay.""",
     "resume": """Example: bench-router resume --cwd /absolute/path/to/repo --run-id RUN
 Reopens the completed agent's conversation without sending a message. Use tell
 afterwards to provide new instructions. For parallel use the router worktree.""",
@@ -699,6 +709,8 @@ Examples:
   bench-router coordination status
   bench-router coordination release --key KEY --confirmed-stopped --note "Worker stopped; effects inspected"
   bench-router coordination feedback --key KEY --input-hash HASH --decision accepted --note "Result verified"
+  bench-router coordination prune --older-than 30 --dry-run
+prune deletes inactive records unchanged for DAYS; active records and .lock files stay.
 This acceptance record is separate from per-run feedback --outcome.""",
 }
 
@@ -803,6 +815,7 @@ def main(argv=None):
     pp = sub.add_parser("prune", help="remove router worktrees whose work is already in HEAD; lists the rest")
     pp.add_argument("--cwd", required=True, help="git repository top level")
     pp.add_argument("--dry-run", action="store_true", help="list what would be removed without removing it")
+    pp.add_argument("--runs-older-than", metavar="DAYS", help="instead: slim settled run records not updated for DAYS (positive integer)")
     sp = sub.add_parser("resume", help="reopen a completed run's agent in the same conversation; sends nothing")
     sp.add_argument("--run-id", required=True, help="completed run ID whose agent conversation to reopen")
     sp.add_argument("--cwd", required=True, help="the run's input repository path; for parallel use the member's router worktree")
@@ -818,11 +831,13 @@ def main(argv=None):
     bp.add_argument("--evaluator", help="who verified it, e.g. orchestrator")
     bp.add_argument("--note", help="free-text note")
     cc = sub.add_parser("coordination", help="shared admission records and explicit post-inspection resolution")
-    cc.add_argument("action", choices=["status", "release", "feedback"], help="inspect admission records, release an inspected stopped worker's admission, or record acceptance")
+    cc.add_argument("action", choices=["status", "release", "feedback", "prune"], help="inspect admission records, release an inspected stopped worker's admission, record acceptance, or delete old inactive records")
     cc.add_argument("--key", help="record key from coordination status; required for release and feedback")
     cc.add_argument("--confirmed-stopped", action="store_true", help="release only: required confirmation that the worker stopped and its effects were inspected; does not stop it")
     cc.add_argument("--note", help="nonempty inspection/verification reason; required for release and feedback")
     cc.add_argument("--input-hash", help="feedback only: required request_hash from the inspected record; must match")
+    cc.add_argument("--older-than", metavar="DAYS", help="prune only: required; delete inactive records unchanged for DAYS (positive integer)")
+    cc.add_argument("--dry-run", action="store_true", help="prune only: list the keys without deleting")
     cc.add_argument("--decision", choices=["accepted", "withheld", "rejected"], help="feedback only: required acceptance decision; accepted requires completed and inactive")
     for command in sub._choices_actions:
         parser = sub.choices[command.dest]

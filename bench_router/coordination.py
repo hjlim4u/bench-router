@@ -134,6 +134,24 @@ def inspect():
             "active": sum(x["active"] for x in records), "records": records}
 
 
+def positive_days(days):
+    if not re.fullmatch(r"[1-9][0-9]*", str(days)):
+        raise r.InputError(f"days: positive integer required, got {days!r}")
+    return int(days)
+
+
+def prune(days, dry_run=False, now=None):
+    """Delete inactive records unchanged for DAYS. .lock files stay: a holder and a later caller must share the inode."""
+    cutoff = (datetime.now(timezone.utc).timestamp() if now is None else now) - positive_days(days) * 86400
+    with gate():
+        keys = [x["key"] for x in _records()
+                if not x["active"] and datetime.fromisoformat(x["updated_at"]).timestamp() < cutoff]
+        if not dry_run:
+            for key in keys:
+                _path(key).unlink()
+    return {"schema_version": "1.0", "status": "ok", "dry_run": dry_run, "removed": keys}
+
+
 def resolve(key, note):
     from . import herdr
     if not isinstance(note, str) or not note.strip():
