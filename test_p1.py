@@ -972,5 +972,295 @@ class P1Installation(unittest.TestCase):
             self.assertEqual(refresh.call_args.kwargs["index"], evidence.load_index(args.cache_dir))
 
 
+def pblock(pid, model, enabled="true", note=""):
+    return (f'[[profile]]\n{note}id = "{pid}"\nenabled = {enabled}\nkind = "codex"\nexecutable = "codex"\nargs = []\n'
+            f'model_id = "{model}"\nharness_id = "codex-cli"\nreasoning_effort = "high"\nconfig_revision = "r1"\n'
+            'cost_tier = "medium"\ninference_local = false\ncontext_tokens = 1000\ncapabilities = []\n')
+
+
+NOTE = "# bench-router retired: old-m (openai_codex_models)\n"
+PROFILES = ('# hand-tuned profiles\nschema_version = "2.0"\n\n' + pblock("keep", "live-m") + "\n# a user note\n"
+            + pblock("old", "old-m", "true  # unbanned by user 2026-11-09") + "\n" + pblock("old-off", "old-m", "false"))
+RETIRED = ('# hand-tuned profiles\nschema_version = "2.0"\n\n' + pblock("keep", "live-m") + "\n# a user note\n"
+           + pblock("old", "old-m", "false  # unbanned by user 2026-11-09", NOTE) + "\n" + pblock("old-off", "old-m", "false"))
+
+
+class P1Retired(unittest.TestCase):
+    """refresh disables profiles whose models a vendor notice in guidelines.toml lists as retired."""
+
+    def setUp(self):
+        from bench_router import cli, decision
+        self.cli = cli
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.conf, self.cache, self.guide = tmp / "config", tmp / "cache", tmp / "guidelines.toml"
+        self.conf.mkdir()
+        self.path = self.conf / "profiles.toml"
+        self.path.write_bytes(PROFILES.encode())
+        (self.conf / "aliases.toml").write_bytes(Path(cli.__file__).with_name("defaults").joinpath("aliases.toml").read_bytes())
+        self.set_retired(["old-m"])
+        self.enterContext(mock.patch.object(decision, "GUIDELINES", self.guide))
+        self.enterContext(mock.patch("urllib.request.urlopen", side_effect=AssertionError("network disabled in tests")))
+        self.enterContext(mock.patch.object(d, "http_get_text", side_effect=d.SourceError("HTTP 503")))
+        self.enterContext(mock.patch.object(d.sys, "stderr", io.StringIO()))
+        self.enterContext(mock.patch.object(cli, "WIKI_VAULT", tmp / "missing-wiki"))
+
+    def set_retired(self, models):
+        from bench_router import decision
+        text = decision.GUIDELINES.read_text("utf-8") if not self.guide.exists() else self.base
+        self.base = text
+        head = "[sources.openai_codex_models]\n"
+        self.guide.write_text(text.replace(head, head + f"retired = {json.dumps(models)}\n"), "utf-8")
+
+    def run_cli(self, *argv):
+        import contextlib
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.code = self.cli.main(["--config-dir", str(self.conf), "--cache-dir", str(self.cache), *argv])
+        return json.loads(out.getvalue())
+
+    def import_refresh(self):
+        doc = self.conf.parent / "tb.json"
+        doc.write_text(json.dumps(tb_import()), "utf-8")
+        return self.run_cli("refresh", "--source", "tb", "--import", str(doc))
+
+    def refresh(self, *extra):
+        return self.run_cli("refresh", "--source", "tb_auto", *extra)
+
+    def test_v175_retired_list_is_validated(self):
+        ok = {"openai_codex_models": {"retired": ["a", "b"]}, "claude_models": {"retired": ["c"]}, "x": {}}
+        self.assertEqual(r.retired_models(ok), {"a": "openai_codex_models", "b": "openai_codex_models", "c": "claude_models"})
+        bad = [{"s": {"retired": "a"}}, {"s": {"retired": [1]}}, {"s": {"retired": [""]}}, {"s": {"retired": [" "]}},
+               {"s": {"retired": ["a", "a"]}}, {"s": {"retired": ["a"]}, "t": {"retired": ["a"]}},
+               {"claude_prompting_opus_5_5": {"retired": ["a"]}}]
+        for sources in bad:
+            with self.subTest(sources=sources), self.assertRaises(r.InputError):
+                r.retired_models(sources)
+        self.assertEqual(r.retired_models(__import__("bench_router.decision").decision.load_guidelines()["sources"]),
+                         {"old-m": "openai_codex_models"})
+
+    def test_v176_refresh_disables_reports_and_snapshots_the_new_config(self):
+        res = self.refresh()
+        self.assertEqual(res["retired"], {"status": "ok", "applied": True, "changed": [
+            {"profile": "old", "model": "old-m", "source": "openai_codex_models"}]})
+        self.assertEqual(self.path.read_text("utf-8"), RETIRED)  # every other byte kept, trailing comment too
+        self.assertFalse({p["id"]: p for p in r.load_profiles(self.path)["profile"]}["old"]["enabled"])
+        backup = self.conf / f"profiles.toml.bak-{datetime.now(timezone.utc):%Y-%m-%d}"
+        self.assertEqual(backup.read_text("utf-8"), PROFILES)
+        snap = json.loads((self.cache / "snapshot.json").read_text("utf-8"))
+        self.assertEqual(snap["config_hash"], r.config_hash(*self.cli._config(
+            __import__("argparse").Namespace(config_dir=self.conf))))
+        self.assertNotIn("config_changed", [w["code"] for w in self.run_cli("status")["warnings"]])
+
+    def test_v177_edit_keeps_crlf_comments_and_other_blocks(self):
+        crlf = PROFILES.replace("\n", "\r\n")
+        text, changed = r.retire_profiles(crlf, {"old-m": "openai_codex_models"})
+        self.assertEqual(text, RETIRED.replace("\n", "\r\n"))
+        self.assertEqual([c["profile"] for c in changed], ["old"])
+
+    def test_v178_user_reenable_is_respected_until_the_note_goes(self):
+        self.refresh()
+        self.path.write_text(RETIRED.replace("false  # unbanned", "true  # unbanned"), "utf-8")
+        reenabled = self.path.read_bytes()
+        self.assertEqual(self.refresh()["retired"]["changed"], [])
+        self.assertEqual(self.path.read_bytes(), reenabled)
+        self.path.write_bytes(reenabled.replace(NOTE.encode(), b""))
+        self.assertEqual([c["profile"] for c in self.refresh()["retired"]["changed"]], ["old"])
+        self.assertEqual(self.path.read_text("utf-8"), RETIRED)
+
+    def test_v179_note_for_an_old_model_is_replaced_not_inherited(self):
+        text = PROFILES.replace('id = "old"\nenabled = true', NOTE + 'id = "old"\nenabled = true').replace(
+            'model_id = "old-m"\nharness_id = "codex-cli"\nreasoning_effort = "high"\nconfig_revision = "r1"\n'
+            'cost_tier = "medium"\ninference_local = false\ncontext_tokens = 1000\ncapabilities = []\n\n',
+            'model_id = "new-m"\nharness_id = "codex-cli"\nreasoning_effort = "high"\nconfig_revision = "r1"\n'
+            'cost_tier = "medium"\ninference_local = false\ncontext_tokens = 1000\ncapabilities = []\n\n', 1)
+        out, changed = r.retire_profiles(text, {"new-m": "claude_models", "old-m": "openai_codex_models"})
+        self.assertEqual(changed, [{"profile": "old", "model": "new-m", "source": "claude_models"}])
+        self.assertEqual(out.count("# bench-router retired:"), 1)
+        self.assertIn("[[profile]]\n# bench-router retired: new-m (claude_models)\nid = \"old\"\nenabled = false", out)
+
+    def test_v180_nothing_to_do_writes_nothing(self):
+        for models in ([], ["unused-m"]):
+            with self.subTest(models=models):
+                self.set_retired(models)
+                before = self.path.stat().st_mtime_ns
+                self.assertEqual(self.refresh()["retired"], {"status": "ok", "applied": True, "changed": []})
+                self.assertEqual(self.path.stat().st_mtime_ns, before)
+        self.assertEqual(list(self.conf.glob("profiles.toml.bak-*")), [])
+
+    def test_v181_already_disabled_profile_is_left_alone(self):
+        text =PROFILES.replace("enabled = true  # unbanned by user 2026-11-09", "enabled = false")
+        self.assertEqual(r.retire_profiles(text, {"old-m": "openai_codex_models"}), (text, []))
+
+    def test_v182_ambiguous_block_is_reported_and_snapshot_still_built(self):
+        fake = PROFILES.replace('id = "old"\nenabled = true  # unbanned by user 2026-11-09\nkind = "codex"\n'
+                                'executable = "codex"\nargs = []\n',
+                                'id = "old"\nenabled = true  # unbanned by user 2026-11-09\nkind = "codex"\n'
+                                'executable = "codex"\nargs = ["""\n[[profile]]\nenabled = true\n"""]\n')
+        self.path.write_text(fake, "utf-8")
+        before = self.path.read_bytes()
+        res = self.refresh()
+        self.assertEqual((res["retired"]["status"], res["retired"]["error"]["code"]), ("error", "validation"))
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertTrue((self.cache / "snapshot.json").exists())
+        self.assertIn("sources", res)
+
+    def test_v183_bundled_defaults_are_reported_not_written(self):
+        import argparse
+        defaults = Path(self.cli.__file__).with_name("defaults")
+        mid = next(p["model_id"] for p in r.load_profiles(defaults / "profiles.toml")["profile"] if p["enabled"])
+        self.set_retired([mid])
+        before = sorted((p.name, p.stat().st_mtime_ns) for p in defaults.iterdir())
+        res = self.cli._retire(argparse.Namespace(config_dir=defaults))
+        self.assertEqual((res["status"], res["applied"]), ("ok", False))
+        self.assertTrue(res["changed"] and all(c["model"] == mid for c in res["changed"]))
+        self.assertEqual(sorted((p.name, p.stat().st_mtime_ns) for p in defaults.iterdir()), before)
+
+    def test_v184_busy_config_lock_is_reported_and_refresh_continues(self):
+        with self.cli._config_lock(self.conf):
+            res = self.refresh()
+        self.assertEqual(res["retired"]["error"]["code"], "lock")
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES)
+        self.assertTrue((self.cache / "snapshot.json").exists())
+
+    def test_v185_runs_on_force_and_import_refresh_and_missing_file_is_a_noop(self):
+        res = self.run_cli("refresh", "--source", "tb_auto", "--force")
+        self.assertEqual([c["profile"] for c in res["retired"]["changed"]], ["old"])
+        self.path.write_text(PROFILES, "utf-8")
+        res = self.import_refresh()
+        self.assertEqual((self.code, res["status"]), (0, "ok"))
+        self.assertEqual([c["profile"] for c in res["retired"]["changed"]], ["old"])
+        import argparse
+        self.path.unlink()
+        self.assertEqual(self.cli._retire(argparse.Namespace(config_dir=self.conf)),
+                         {"status": "ok", "applied": True, "changed": []})
+        self.assertEqual(self.run_cli("refresh")["error"]["code"], "validation")  # _config's own error, unchanged
+
+    def test_v186_existing_same_day_backup_is_kept_and_write_proceeds(self):
+        backup = self.conf / f"profiles.toml.bak-{datetime.now(timezone.utc):%Y-%m-%d}"
+        backup.write_text("earlier", "utf-8")
+        self.assertEqual(len(self.refresh()["retired"]["changed"]), 1)
+        self.assertEqual(backup.read_text("utf-8"), "earlier")
+        self.assertEqual(self.path.read_text("utf-8"), RETIRED)
+
+    def test_v187_profiles_discover_takes_the_config_lock(self):
+        with self.cli._config_lock(self.conf), \
+                mock.patch.object(d, "aa_output_prices", return_value={}), \
+                mock.patch("bench_router.herdr.discover_profiles", return_value=[]):
+            res = self.run_cli("profiles", "discover", "--merge")
+        self.assertEqual((res["status"], res["error"]["code"]), ("conflict", "lock"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES)
+
+    def test_v188_failed_backup_leaves_no_partial_backup(self):
+        real_open = Path.open
+
+        def partial(path, mode="r", *a, **kw):
+            if ".bak-" in path.name and ("w" in mode or "x" in mode):
+                f = real_open(path, mode, *a, **kw)
+                f.write(b"[[prof")
+                f.close()
+                raise OSError(28, "No space left on device")
+            return real_open(path, mode, *a, **kw)
+
+        with mock.patch.object(Path, "open", partial):
+            self.refresh()
+        self.refresh()
+        backup = self.conf / f"profiles.toml.bak-{datetime.now(timezone.utc):%Y-%m-%d}"
+        self.assertEqual(backup.read_text("utf-8"), PROFILES)
+        self.assertEqual(self.path.read_text("utf-8"), RETIRED)
+
+    def discover(self, *argv, side_effect=None, found=()):
+        from bench_router import herdr
+
+        def run(**kw):
+            if side_effect:
+                side_effect()
+            return list(found)
+        with mock.patch.object(d, "aa_output_prices", return_value={}), \
+                mock.patch.object(herdr, "discover_profiles", side_effect=run):
+            return self.run_cli("profiles", "discover", *argv)
+
+    def test_v189_discover_merge_decides_and_checks_under_the_lock(self):
+        self.path.unlink()  # created by another process while discovery runs
+        self.discover("--merge", side_effect=lambda: self.path.write_text(PROFILES, "utf-8"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES)
+        new = r.load_profiles(self._write_tmp(pblock("fresh", "fresh-m")))["profile"]
+        real = r.load_profiles
+
+        def edited(path):  # an editor that ignores the lock saves right after the read
+            out = real(path)
+            Path(path).write_text(PROFILES + "\n# edited\n", "utf-8")
+            return out
+        with mock.patch.object(r, "load_profiles", side_effect=edited):
+            res = self.discover("--merge", found=new)
+        self.assertEqual((self.code, res["error"]["code"]), (2, "validation"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES + "\n# edited\n")
+
+    def _write_tmp(self, block):
+        path = self.conf.parent / "one.toml"
+        path.write_text('schema_version = "2.0"\n' + block, "utf-8")
+        return path
+
+    def test_v190_block_ends_at_next_header_and_note_is_only_under_the_header(self):
+        retired = {"old-m": "openai_codex_models"}
+        early = pblock("old", "old-m").replace('args = []\n', '').replace('id = "old"\n', 'id = "old"\nargs = ["""\n[x]\n"""]\n')
+        out, changed = r.retire_profiles('schema_version = "2.0"\n' + early, retired)
+        self.assertEqual([c["profile"] for c in changed], ["old"])
+        fake = pblock("old", "old-m").replace('args = []', 'args = ["""\n# bench-router retired: old-m (fake)\n"""]')
+        out, changed = r.retire_profiles('schema_version = "2.0"\n' + fake, retired)
+        self.assertEqual([c["profile"] for c in changed], ["old"])
+        self.assertTrue(out.startswith('schema_version = "2.0"\n[[profile]]\n' + NOTE))
+        sep = pblock("old", "old-m").replace("[[profile]]\n", "[[profile]] # c # rest\n")
+        out, _ = r.retire_profiles(sep, retired)
+        self.assertEqual(out, sep.replace("# rest\n", "# rest\n" + NOTE).replace("enabled = true", "enabled = false"))
+
+    def test_v191_profile_that_is_not_an_array_of_tables_is_an_input_error(self):
+        for text in ('profile = "x"\n', 'profile = ["x"]\n'):
+            with self.subTest(text=text), self.assertRaises(r.InputError):
+                r.retire_profiles(text, {"old-m": "s"})
+
+    def test_v192_config_errors_stop_refresh_before_profiles_change(self):
+        (self.conf / "aliases.toml").write_text("broken = [\n", "utf-8")
+        res = self.refresh()
+        self.assertEqual((self.code, res["error"]["code"]), (2, "validation"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES)
+
+    def test_v193_retired_step_error_keeps_refresh_ok(self):
+        self.set_retired(["old-m", "old-m"])
+        res = self.import_refresh()
+        self.assertEqual((self.code, res["status"]), (0, "ok"))
+        self.assertEqual((res["retired"]["status"], res["retired"]["error"]["code"]), ("error", "validation"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES)
+
+    def test_v194_file_changed_before_write_is_not_overwritten(self):
+        real = r.retire_profiles
+
+        def edited(text, retired):
+            self.path.write_text(PROFILES + "# edited\n", "utf-8")
+            return real(text, retired)
+        with mock.patch.object(r, "retire_profiles", side_effect=edited):
+            res = self.import_refresh()
+        self.assertEqual((self.code, res["status"], res["retired"]["error"]["code"]), (0, "ok", "validation"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES + "# edited\n")
+        self.assertEqual(list(self.conf.glob("profiles.toml.bak-*")), [])
+
+    def test_v195_prompt_guidance_never_shows_the_retired_list(self):
+        from bench_router import decision
+        guide = decision.load_guidelines()
+        items = [i for m in guide["models"] for i in decision.prompt_guidance(guide, m)["items"]]
+        self.assertIn("openai_codex_models", {i["source"]["id"] for i in items})
+        self.assertFalse([i for i in items if "retired" in i["source"]])
+
+    def test_v196_symlinked_profiles_stay_a_symlink(self):
+        target = self.conf.parent / "dotfiles-profiles.toml"
+        target.write_text(PROFILES, "utf-8")
+        self.path.unlink()
+        self.path.symlink_to(target)
+        self.refresh()
+        self.assertTrue(self.path.is_symlink())
+        self.assertEqual(target.read_text("utf-8"), RETIRED)
+        backup = self.conf / f"profiles.toml.bak-{datetime.now(timezone.utc):%Y-%m-%d}"
+        self.assertEqual((backup.is_symlink(), backup.read_text("utf-8")), (False, PROFILES))
+
+
 if __name__ == "__main__":
     unittest.main()

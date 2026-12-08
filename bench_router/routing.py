@@ -582,6 +582,86 @@ def load_profiles(path):
     return {"schema_version": version, "profile": profiles}
 
 
+# 퇴역: 벤더 공지 모델의 프로필을 끈다. 사유는 키가 아니라 주석이다(PROFILE_KEYS는 정확히 일치해야 한다).
+RETIRED_NOTE = "# bench-router retired: "
+_PROFILE_HEAD = re.compile(r"[ \t]*\[\[[ \t]*profile[ \t]*\]\][ \t]*(#.*)?")
+_ENABLED_TRUE = re.compile(r"([ \t]*enabled[ \t]*=[ \t]*)true([ \t]*(#.*)?)")
+_RETIRED_MARK = re.compile(r"[ \t]*# bench-router retired: (\S+) \((\S+)\)[ \t]*")
+
+
+def retired_models(sources):
+    """{model_id: source_id} from the optional `retired` lists of guideline sources (vendor deprecation notices)."""
+    out = {}
+    for sid, src in sources.items():
+        if "retired" not in src:
+            continue
+        if "_prompting_" in sid:  # prompt_guidance output quotes the whole source entry
+            raise InputError(f"guideline source {sid}: retired belongs on a model-list source, not a prompting guide")
+        for mid in _str_list(src["retired"], f"guideline source {sid}.retired"):
+            if not re.fullmatch(r"\S+", mid):
+                raise InputError(f"guideline source {sid}.retired: model IDs must be non-empty without spaces")
+            if mid in out:
+                raise InputError(f"guideline retired model listed twice: {mid} ({out[mid]}, {sid})")
+            out[mid] = sid
+    return out
+
+
+def retire_profiles(text, retired):
+    """Disable enabled profiles whose model_id is in `retired` ({model_id: source_id}); returns (text, changed).
+
+    Only `true` of `enabled` and this tool's note line under `[[profile]]` change; the result is re-parsed and must
+    equal the original apart from those `enabled` values. Anything ambiguous raises InputError and edits nothing.
+    """
+    try:
+        before = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        raise InputError(f"profiles: invalid TOML ({e})")
+    profiles = before.get("profile", [])
+    if not isinstance(profiles, list) or not all(isinstance(p, dict) for p in profiles):
+        raise InputError("profiles: [[profile]] array of tables required")
+    if not any(p.get("enabled") is True and p.get("model_id") in retired for p in profiles):
+        return text, []
+    # TOML ends lines only at \n (or \r\n); str.splitlines would also split at U+2028 and friends.
+    lines = [line + "\n" for line in text.split("\n")]
+    lines[-1] = lines[-1][:-1]
+    bare = [line.removesuffix("\n").removesuffix("\r") for line in lines]
+    heads = [i for i, line in enumerate(bare) if _PROFILE_HEAD.fullmatch(line)]
+    if len(heads) != len(profiles):
+        raise InputError("profiles.toml: [[profile]] lines do not match the parsed profiles; not editing")
+    changed, off = [], set()
+    for n, (p, start) in enumerate(zip(profiles, heads)):
+        mid = p.get("model_id")
+        if p.get("enabled") is not True or mid not in retired:
+            continue
+        end = heads[n + 1] if n + 1 < len(heads) else len(lines)
+        # The note is recognised only on the line right under [[profile]], never inside a value further down.
+        mark = _RETIRED_MARK.fullmatch(bare[start + 1]) if start + 1 < end else None
+        if mark and mark.group(1) == mid:
+            continue  # the user turned it back on after the notice
+        on = [(j, m) for j in range(start + 1, end) if (m := _ENABLED_TRUE.fullmatch(bare[j]))]
+        if len(on) != 1:
+            raise InputError(f"profile {p.get('id')!r}: no single `enabled = true` line to edit; not editing")
+        j, m = on[0]
+        lines[j] = m.group(1) + "false" + m.group(2) + lines[j][len(bare[j]):]
+        note = f"{RETIRED_NOTE}{mid} ({retired[mid]})"
+        if mark:  # a note for an earlier model_id does not carry over: replace it
+            lines[start + 1] = note + lines[start + 1][len(bare[start + 1]):]
+        else:
+            eol = lines[start][len(bare[start]):] or "\n"
+            lines[start] = bare[start] + eol + note + eol
+        changed.append({"profile": p.get("id"), "model": mid, "source": retired[mid]})
+        off.add(n)
+    out = "".join(lines)
+    try:
+        after = tomllib.loads(out)
+    except tomllib.TOMLDecodeError as e:
+        raise InputError(f"profiles.toml: edit broke the TOML ({e}); not editing")
+    expect = {**before, "profile": [{**p, "enabled": False} if n in off else p for n, p in enumerate(profiles)]}
+    if after != expect:
+        raise InputError("profiles.toml: edit would change more than `enabled`; not editing")
+    return out, changed
+
+
 def load_categories(path):
     mapping = _load_toml(path).get("mapping")
     if not isinstance(mapping, dict) or set(mapping) != set(CATEGORIES):

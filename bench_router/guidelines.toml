@@ -8,6 +8,7 @@
 # take part in selection or hashes). `models` is required: only the models the quoted page itself covers. `when` is verbatim page text; `text` is the prompt snippet the page supplies.
 # Gemini gives model roles and a model-independent thinking rule (`effort_class`), resolved per model from
 # that page's `default`/`supported` levels.
+# Optional `retired = [model IDs]` on a model-list source (never `*_prompting_*`) records that source's official deprecation/retirement notice; `refresh` then disables matching user profiles.
 version = "2026-12-04.1"
 as_of = "2026-12-04"
 
