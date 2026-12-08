@@ -726,10 +726,34 @@ def _observe_board(rc, runner):
         _observe(rc, task, note=why)
 
 
+def _killed_before_execute(rc):
+    """A dispatcher that died after saving the receipt and before handing off left it unsettled forever.
+    Settle it only when the receipt proves nothing started; True when the receipt was handled here."""
+    b = rc["backend"]
+    if b == EXTERNAL_BACKEND:
+        started = bool(rc.get("invocation"))
+    else:
+        started = rc["delivery_state"] != "not_attempted" or (b == LOCAL_BACKEND and bool(rc.get("pid")))
+    if started:
+        return False
+    if b == TUI_BACKEND and (rc.get("workspace_id") or rc.get("agent_name")):
+        # The workspace (and maybe an interactive agent) exists: a human closes it; admission stays held.
+        rc["status"] = "delivery_uncertain"
+        _observe(rc, note=f"dispatch ended before handoff; inspect and close herdr workspace "
+                          f"{rc.get('workspace_id')} by hand, then resolve the coordination record")
+    else:
+        rc.update(status="execution_failed", process_exited=True)
+        _observe(rc, note="dispatch ended before execute started anything; nothing submitted")
+    save(rc)
+    return True
+
+
 def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
     """Observe the recorded board task only; never delegate, retry or re-prompt it."""
     if rc.get("backend") not in (*BOARDS, LOCAL_BACKEND, EXTERNAL_BACKEND, TUI_BACKEND):
         raise r.InputError("legacy receipt: inspect the original worker; automatic backend migration is refused")
+    if rc["status"] not in SETTLED_STATUSES and _killed_before_execute(rc):
+        return rc  # before the core binding check: nothing was submitted, so there is no core to verify
     native = rc["backend"] == BACKEND
     port = rc["backend"] in BOARDS and not native  # any other board, through the Board port only
     deadline = time.monotonic() + wait_ms / 1000
