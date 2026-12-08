@@ -191,7 +191,7 @@ class P1(unittest.TestCase):
         self.assertIn("not set", res["sources"]["aa"]["error"])
         self.assertNotIn("SECRET", json.dumps(self.refresh(FakeHTTP(fail_page=1), force=True)))
 
-    def test_v198_truncated_chunk_fails_one_source_and_retries(self):
+    def test_v201_truncated_chunk_fails_one_source_and_retries(self):
         arena = FakeHTTP()
 
         def truncated_response(req, timeout):
@@ -224,7 +224,7 @@ class P1(unittest.TestCase):
         self.assertEqual(status["sources"]["aa"]["failure_count"], 1)
         self.assertEqual(status["sources"]["aa"]["refresh_result"], "failed")
 
-    def test_v199_unserializable_payload_keeps_last_good_and_continues(self):
+    def test_v202_unserializable_payload_keeps_last_good_and_continues(self):
         before = self.refresh()["sources"]["aa"]["snapshot"]
         for extra in (object(), "\ud800"):
             with self.subTest(extra=extra):
@@ -239,7 +239,7 @@ class P1(unittest.TestCase):
                 self.assertIn(res["sources"]["arena"]["result"], ("updated", "unchanged"))
                 self.assertEqual(self.snap()["sources"]["aa"]["snapshot"], before)
 
-    def test_v200_invalid_optional_arena_units_are_skipped(self):
+    def test_v203_invalid_optional_arena_units_are_skipped(self):
         base = FakeHTTP()
 
         def get_json(url, headers, budget):
@@ -271,7 +271,7 @@ class P1(unittest.TestCase):
                              only="arena", index={"units": units})
         self.assertEqual(fresh["sources"]["arena"]["result"], "skipped_fresh")
 
-    def test_v201_invalid_legacy_arena_cohort_keeps_last_good(self):
+    def test_v204_invalid_legacy_arena_cohort_keeps_last_good(self):
         base = FakeHTTP()
         before = self.refresh(base, only="arena")["sources"]["arena"]["snapshot"]
 
