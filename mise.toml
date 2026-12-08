@@ -32,9 +32,10 @@ run = """
 npx -y skills add "$PWD" -g -a claude-code codex antigravity -y
 # skills skips symlinks that leave the skill folder: copy the bundled bench-decider definitions resolved
 cp -L skills/bench-router/references/agents/* ~/.agents/skills/bench-router/references/agents/
-# Claude Code and Antigravity find bench-decider only in this repository: install it at user level for other workspaces
+# Claude Code, Antigravity and Codex find bench-decider only in this repository: install it at user level for other workspaces
 mkdir -p ~/.claude/agents && cp -L skills/bench-router/references/agents/claude.md ~/.claude/agents/bench-decider.md
 mkdir -p ~/.gemini/config/agents && cp -L skills/bench-router/references/agents/antigravity.md ~/.gemini/config/agents/bench-decider.md
+mkdir -p ~/.codex/agents && cp -L skills/bench-router/references/agents/codex.toml ~/.codex/agents/bench-decider.toml
 """
 
 [tasks.test]

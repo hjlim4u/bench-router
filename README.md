@@ -85,6 +85,7 @@ npx -y skills add "$PWD" -g -a claude-code codex antigravity -y
 cp -L skills/bench-router/references/agents/* ~/.agents/skills/bench-router/references/agents/
 mkdir -p ~/.claude/agents && cp -L skills/bench-router/references/agents/claude.md ~/.claude/agents/bench-decider.md
 mkdir -p ~/.gemini/config/agents && cp -L skills/bench-router/references/agents/antigravity.md ~/.gemini/config/agents/bench-decider.md
+mkdir -p ~/.codex/agents && cp -L skills/bench-router/references/agents/codex.toml ~/.codex/agents/bench-decider.toml
 
 # B. Without a clone (uses pre-compiled bench_router/index.json)
 uv tool install git+https://github.com/hjlim4u/bench-router.git
@@ -92,7 +93,7 @@ npx skills add hjlim4u/bench-router -g -a claude-code codex antigravity -y
 bench-router init && bench-router refresh --source mg
 ```
 
-In B, the skill installer skips the bundled `bench-decider` definitions. For Claude Code, copy the repository's `.claude/agents/bench-decider.md` to `~/.claude/agents/bench-decider.md`. For Antigravity, copy its `.agents/agents/bench-decider.md` to `~/.gemini/config/agents/bench-decider.md`.
+In B, the skill installer skips the bundled `bench-decider` definitions. For Claude Code, copy the repository's `.claude/agents/bench-decider.md` to `~/.claude/agents/bench-decider.md`. For Antigravity, copy its `.agents/agents/bench-decider.md` to `~/.gemini/config/agents/bench-decider.md`. For Codex, copy its `.codex/agents/bench-decider.toml` to `~/.codex/agents/bench-decider.toml`.
 
 If `bench-router` is not on `PATH`, run `uv tool update-shell` and restart your shell.
 
