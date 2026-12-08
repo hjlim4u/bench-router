@@ -140,7 +140,7 @@ class EvidencePolicy(unittest.TestCase):
         cfg = config([profile("p")])
         data.refresh(self.root, cfg, MAPPING, {}, NOW, only="aa", get_json=FakeHTTP(), env=ENV)
         http = FakeHTTP()
-        report = data.refresh(self.root, cfg, MAPPING, {}, NOW + timedelta(hours=24),
+        report = data.refresh(self.root, cfg, MAPPING, {}, NOW + timedelta(hours=23),  # skip slack: ttl_hours - 1
                               only="aa", get_json=http, env=ENV)
         self.assertEqual(report["sources"]["aa"]["result"], "skipped_fresh")
         self.assertEqual(http.calls, [])
