@@ -924,6 +924,16 @@ class P0Decision(unittest.TestCase):
             model = re.search(r'(?m)^model\s*[:=]\s*"?([^"\n]+)"?\s*$', (root / rel).read_text("utf-8")).group(1)
             self.assertEqual(model, NATIVE_MODELS[host], rel)  # a reply from any other model fails validation
 
+    def test_v260_bench_decider_tools_stay_narrow(self):
+        root = Path(__file__).resolve().parent
+        claude = (root / ".claude/agents/bench-decider.md").read_text("utf-8")
+        self.assertEqual(re.search(r'(?m)^tools:\s*(.+?)\s*$', claude).group(1), "Read")  # reads only its request path
+        antigravity = (root / ".agents/agents/bench-decider.md").read_text("utf-8")
+        self.assertRegex(antigravity, r'(?m)^tools:\s*\[\]\s*$')
+        self.assertRegex(antigravity, r'(?m)^commandExecutionPolicy:\s*"off"\s*$')
+        codex = (root / ".codex/agents/bench-decider.toml").read_text("utf-8")
+        self.assertRegex(codex, r'(?m)^shell_tool\s*=\s*false\s*$')
+
     def test_v65_host_specific_native_handoff_and_reply_validation(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {}, clear=True), patch("urllib.request.urlopen") as post, \
