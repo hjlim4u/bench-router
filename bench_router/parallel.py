@@ -199,7 +199,7 @@ def prune(cwd, dry_run=False, now=None):
         merged = subprocess.run(["git", "-C", str(cwd), "merge-base", "--is-ancestor", branch, head],
                                 capture_output=True).returncode == 0
         # squash·rebase 병합: 커밋은 남아도 HEAD에 병합해 봤을 때 tree가 그대로면 더할 내용이 없다
-        squashed = not merged and _merge_adds_nothing(cwd, branch, head)
+        squashed = not merged and (_merge_adds_nothing(cwd, branch, head) or _patches_in_head(cwd, branch, head))
         why = (None if not p.exists() else
                "recent" if now - p.stat().st_mtime < PRUNE_MIN_AGE_S else
                "holds run receipts" if any(p.glob(".bench-router/runs/*/receipt.json")) else
@@ -224,6 +224,12 @@ def _merge_adds_nothing(cwd, branch, head):
     res = subprocess.run(["git", "-C", str(cwd), "merge-tree", "--write-tree", head, branch],
                          capture_output=True, text=True)
     return res.returncode == 0 and res.stdout.split()[:1] == [_git(cwd, "rev-parse", f"{head}^{{tree}}")]
+
+
+def _patches_in_head(cwd, branch, head):
+    """True when every commit of branch has a patch-equivalent commit in head (rebased, then edited further in head)."""
+    lines = _git(cwd, "cherry", head, branch).splitlines()
+    return bool(lines) and all(x.startswith("- ") for x in lines)
 
 
 def _auto_prune(cwd):
