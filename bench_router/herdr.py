@@ -672,6 +672,9 @@ def _poll_headless(rc, runner, timeout_s):
         rc["terminal_id"] = recovered
     process = board.terminal_state(rc["terminal_id"], timeout_s, rc)
     exited = _all_exited(rc, board, rc["terminal_id"], process, timeout_s, live_addresses)
+    # Shepherdr also shows needs=stopped after the CLI exits on its own; only a failed exit means a stop ended it.
+    code = Path(rc["run_dir"]) / "exit_code"
+    board_stopped = board_stopped and not (code.exists() and code.read_text("utf-8").strip() == "0")
     stopped = board_stopped or any(e.get("state") in ("stop_attempted", "stop_sent", "stop_uncertain") for e in _events(rc))
     if (not stopped or exited) and settle_exit(rc):
         if rc["status"] == "completed" and (rc.get("project_binding") or {}).get("core_id"):

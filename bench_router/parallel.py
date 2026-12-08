@@ -260,10 +260,11 @@ def member_dir(gdir, label):
     return gdir / "members" / label
 
 
-def collab_text(g, m, labels, shared):
+def collab_text(g, m, labels, shared, board=False):
+    """board: the board's own note asks for a commit, and its Ready handoff refuses uncommitted work."""
     s = (f"\n\n---\n[bench-router 병렬 실행 — 그룹 {g['group_id']}, 당신은 {m['label']}, 격리 수준 {g['isolation']}]\n"
-         "작업 디렉터리는 당신 전용 git worktree입니다. 커밋하지 말고 변경을 작업 트리에 남기세요"
-         "(Orchestrator가 비교·병합합니다).\n")
+         "작업 디렉터리는 당신 전용 git worktree입니다."
+         + ("\n" if board else " 커밋하지 말고 변경을 작업 트리에 남기세요(Orchestrator가 비교·병합합니다).\n"))
     if g["isolation"] == "isolated":
         return s
     others = ", ".join(x for x in labels if x != m["label"]) or "(없음)"
@@ -358,7 +359,7 @@ def run_group(g, cfg, mapping, snap, snap_warnings, session=None, runner=subproc
                 receipt_cwd.mkdir(parents=True, exist_ok=True)
             else:
                 receipt_cwd, repo_cwd = worktree(g["cwd"], g["group_id"], m["label"]), None
-            t = r.validate_task({**rt, "cwd": str(receipt_cwd), "prompt": rt["prompt"] + collab_text(g, m, labels, shared)})
+            t = r.validate_task({**rt, "cwd": str(receipt_cwd), "prompt": rt["prompt"] + collab_text(g, m, labels, shared, backend in herdr.BOARDS)})
             # worker task는 구조상 cwd(worktree)·prompt(협업 안내)가 group task와 달라 digest를 다시 비교하지 않는다.
             # 판단 입력 검사는 plan에서 끝났고, context·제약·가용성은 dispatch가 다시 검사한다.
             sel = m.get("selection")
