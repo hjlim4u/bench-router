@@ -271,24 +271,25 @@ def _retire(args):
         return {"status": "ok", "applied": not bundled, "changed": []}
     if bundled:
         return {"status": "ok", "applied": False, "changed": r.retire_profiles(path.read_bytes().decode("utf-8"), retired)[1]}
+    target = path.resolve()  # write through a symlink instead of replacing it with a plain file
     with _config_lock(args.config_dir):
-        raw = path.read_bytes()
-        r.load_profiles(path)
+        raw = target.read_bytes()
+        r.load_profiles(target)
         text, changed = r.retire_profiles(raw.decode("utf-8"), retired)
         if changed:
-            if path.read_bytes() != raw:
+            if target.read_bytes() != raw:  # an editor that ignores the lock saved meanwhile
                 raise r.InputError(f"{path} changed while editing; not writing")
-            try:
-                with path.with_name(f"profiles.toml.bak-{datetime.now(timezone.utc):%Y-%m-%d}").open("xb") as f:
-                    f.write(raw)
-            except FileExistsError:
-                pass  # keep the day's first backup
-            r.atomic_write(path, text.encode("utf-8"))
+            backup = args.config_dir / f"profiles.toml.bak-{datetime.now(timezone.utc):%Y-%m-%d}"
+            if not backup.exists():  # keep the day's first backup; atomic, so never a partial one
+                r.atomic_write(backup, raw)
+            r.atomic_write(target, text.encode("utf-8"))
     return {"status": "ok", "applied": True, "changed": changed}
 
 
 def _refresh(args):
     from . import data  # refresh 경로에서만 import (route cold start에 영향 없음)
+    _config(args)  # configuration errors stop refresh before the retired step edits profiles.toml
+    aliases = data.load_aliases(args.config_dir / "aliases.toml")
     import_doc = None
     if args.import_file:
         if args.source not in data.SOURCES or not data.SOURCES[args.source].get("manual"):
@@ -305,8 +306,7 @@ def _refresh(args):
         retired = {"status": "error", "error": {"code": "validation", "message": str(e)}}
     except OSError as e:
         retired = {"status": "error", "error": {"code": "io", "message": str(e)}}
-    cfg, mapping = _config(args)
-    aliases = data.load_aliases(args.config_dir / "aliases.toml")
+    cfg, mapping = _config(args)  # again: the snapshot must use the edited profiles
     from . import wiki
     try:  # Wiki 오류는 snapshot 갱신을 막지 않는다. 이전 index.json을 그대로 두고 그 수집 대상을 쓴다
         vault = args.vault if args.vault is not None else WIKI_VAULT
@@ -375,9 +375,9 @@ def _status(args):
 def _profiles(args):
     from . import data, herdr
     path = args.config_dir / "profiles.toml"
-    merge = args.merge and path.exists()
-    if path.exists() and not (args.force or args.merge):
-        raise r.InputError(f"{path} exists; use profiles discover --merge to add missing profiles or --force to replace it")
+    exists_msg = f"{path} exists; use profiles discover --merge to add missing profiles or --force to replace it"
+    if path.exists() and not (args.force or args.merge):  # fail fast before the slow discovery; checked again below
+        raise r.InputError(exists_msg)
     prices = data.aa_output_prices(args.cache_dir, data.load_aliases(args.config_dir / "aliases.toml"))
     profiles = herdr.discover_profiles(output_prices=prices)
     text = herdr.profiles_toml(profiles)
@@ -385,14 +385,20 @@ def _profiles(args):
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         with _config_lock(args.config_dir):  # the same lock as refresh's retired-model step
+            raw = path.read_bytes() if path.exists() else None
+            if raw is not None and not (args.force or args.merge):
+                raise r.InputError(exists_msg)
+            merge = args.merge and raw is not None
             if merge:  # append only what is missing so hand-tuned profiles stay byte-identical
                 old = r.load_profiles(path)["profile"]
                 found = {(p["kind"], p["model_id"]) for p in profiles}
                 stale = [p["id"] for p in old if p.get("kind") in {"claude", "codex", "agy"} and (p["kind"], p["model_id"]) not in found]
                 have = {(p.get("kind"), p["model_id"], p["reasoning_effort"]) for p in old} | {p["id"] for p in old}
                 profiles = [p for p in profiles if (p["kind"], p["model_id"], p["reasoning_effort"]) not in have and p["id"] not in have]
-                text = path.read_text("utf-8").rstrip("\n") + "\n" + herdr.profiles_toml(profiles).split("\n", 1)[1]
+                text = raw.decode("utf-8").rstrip("\n") + "\n" + herdr.profiles_toml(profiles).split("\n", 1)[1]
             if profiles or not merge:
+                if (path.read_bytes() if path.exists() else None) != raw:  # an editor that ignores the lock saved
+                    raise r.InputError(f"{path} changed while editing; not writing")
                 r.atomic_write(path, text.encode("utf-8"))
     except data.LockBusy as e:
         return {"schema_version": r.SCHEMA_VERSION, "status": "conflict", "error": {"code": "lock", "message": str(e)}}

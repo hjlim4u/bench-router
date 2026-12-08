@@ -166,7 +166,7 @@ def prompt_guidance(guide, model_id):
         return None
     vendor = guide["vendors"][model["vendor"]]
     items = [{**{k: row[k] for k in ("topic", "when", "text") if k in row},
-              "source": {"id": row["source"], **guide["sources"][row["source"]]}}
+              "source": {"id": row["source"], **{k: v for k, v in guide["sources"][row["source"]].items() if k != "retired"}}}
              for row in vendor["prompt_guidance"] if model_id in row["models"]]
     return {"model": model_id, "vendor": vendor["id"], "revision": vendor["revision"],
             "guidelines_version": guide["version"], "items": items}

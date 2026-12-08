@@ -1015,8 +1015,13 @@ class P1Retired(unittest.TestCase):
         import contextlib
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            self.cli.main(["--config-dir", str(self.conf), "--cache-dir", str(self.cache), *argv])
+            self.code = self.cli.main(["--config-dir", str(self.conf), "--cache-dir", str(self.cache), *argv])
         return json.loads(out.getvalue())
+
+    def import_refresh(self):
+        doc = self.conf.parent / "tb.json"
+        doc.write_text(json.dumps(tb_import()), "utf-8")
+        return self.run_cli("refresh", "--source", "tb", "--import", str(doc))
 
     def refresh(self, *extra):
         return self.run_cli("refresh", "--source", "tb_auto", *extra)
@@ -1117,8 +1122,12 @@ class P1Retired(unittest.TestCase):
         self.assertEqual(self.path.read_text("utf-8"), PROFILES)
         self.assertTrue((self.cache / "snapshot.json").exists())
 
-    def test_v185_runs_on_every_refresh_form_and_missing_file_is_a_noop(self):
+    def test_v185_runs_on_force_and_import_refresh_and_missing_file_is_a_noop(self):
         res = self.run_cli("refresh", "--source", "tb_auto", "--force")
+        self.assertEqual([c["profile"] for c in res["retired"]["changed"]], ["old"])
+        self.path.write_text(PROFILES, "utf-8")
+        res = self.import_refresh()
+        self.assertEqual((self.code, res["status"]), (0, "ok"))
         self.assertEqual([c["profile"] for c in res["retired"]["changed"]], ["old"])
         import argparse
         self.path.unlink()
@@ -1140,6 +1149,117 @@ class P1Retired(unittest.TestCase):
             res = self.run_cli("profiles", "discover", "--merge")
         self.assertEqual((res["status"], res["error"]["code"]), ("conflict", "lock"))
         self.assertEqual(self.path.read_text("utf-8"), PROFILES)
+
+    def test_v188_failed_backup_leaves_no_partial_backup(self):
+        real_open = Path.open
+
+        def partial(path, mode="r", *a, **kw):
+            if ".bak-" in path.name and ("w" in mode or "x" in mode):
+                f = real_open(path, mode, *a, **kw)
+                f.write(b"[[prof")
+                f.close()
+                raise OSError(28, "No space left on device")
+            return real_open(path, mode, *a, **kw)
+
+        with mock.patch.object(Path, "open", partial):
+            self.refresh()
+        self.refresh()
+        backup = self.conf / f"profiles.toml.bak-{datetime.now(timezone.utc):%Y-%m-%d}"
+        self.assertEqual(backup.read_text("utf-8"), PROFILES)
+        self.assertEqual(self.path.read_text("utf-8"), RETIRED)
+
+    def discover(self, *argv, side_effect=None, found=()):
+        from bench_router import herdr
+
+        def run(**kw):
+            if side_effect:
+                side_effect()
+            return list(found)
+        with mock.patch.object(d, "aa_output_prices", return_value={}), \
+                mock.patch.object(herdr, "discover_profiles", side_effect=run):
+            return self.run_cli("profiles", "discover", *argv)
+
+    def test_v189_discover_merge_decides_and_checks_under_the_lock(self):
+        self.path.unlink()  # created by another process while discovery runs
+        self.discover("--merge", side_effect=lambda: self.path.write_text(PROFILES, "utf-8"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES)
+        new = r.load_profiles(self._write_tmp(pblock("fresh", "fresh-m")))["profile"]
+        real = r.load_profiles
+
+        def edited(path):  # an editor that ignores the lock saves right after the read
+            out = real(path)
+            Path(path).write_text(PROFILES + "\n# edited\n", "utf-8")
+            return out
+        with mock.patch.object(r, "load_profiles", side_effect=edited):
+            res = self.discover("--merge", found=new)
+        self.assertEqual((self.code, res["error"]["code"]), (2, "validation"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES + "\n# edited\n")
+
+    def _write_tmp(self, block):
+        path = self.conf.parent / "one.toml"
+        path.write_text('schema_version = "2.0"\n' + block, "utf-8")
+        return path
+
+    def test_v190_block_ends_at_next_header_and_note_is_only_under_the_header(self):
+        retired = {"old-m": "openai_codex_models"}
+        early = pblock("old", "old-m").replace('args = []\n', '').replace('id = "old"\n', 'id = "old"\nargs = ["""\n[x]\n"""]\n')
+        out, changed = r.retire_profiles('schema_version = "2.0"\n' + early, retired)
+        self.assertEqual([c["profile"] for c in changed], ["old"])
+        fake = pblock("old", "old-m").replace('args = []', 'args = ["""\n# bench-router retired: old-m (fake)\n"""]')
+        out, changed = r.retire_profiles('schema_version = "2.0"\n' + fake, retired)
+        self.assertEqual([c["profile"] for c in changed], ["old"])
+        self.assertTrue(out.startswith('schema_version = "2.0"\n[[profile]]\n' + NOTE))
+        sep = pblock("old", "old-m").replace("[[profile]]\n", "[[profile]] # c # rest\n")
+        out, _ = r.retire_profiles(sep, retired)
+        self.assertEqual(out, sep.replace("# rest\n", "# rest\n" + NOTE).replace("enabled = true", "enabled = false"))
+
+    def test_v191_profile_that_is_not_an_array_of_tables_is_an_input_error(self):
+        for text in ('profile = "x"\n', 'profile = ["x"]\n'):
+            with self.subTest(text=text), self.assertRaises(r.InputError):
+                r.retire_profiles(text, {"old-m": "s"})
+
+    def test_v192_config_errors_stop_refresh_before_profiles_change(self):
+        (self.conf / "aliases.toml").write_text("broken = [\n", "utf-8")
+        res = self.refresh()
+        self.assertEqual((self.code, res["error"]["code"]), (2, "validation"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES)
+
+    def test_v193_retired_step_error_keeps_refresh_ok(self):
+        self.set_retired(["old-m", "old-m"])
+        res = self.import_refresh()
+        self.assertEqual((self.code, res["status"]), (0, "ok"))
+        self.assertEqual((res["retired"]["status"], res["retired"]["error"]["code"]), ("error", "validation"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES)
+
+    def test_v194_file_changed_before_write_is_not_overwritten(self):
+        real = r.retire_profiles
+
+        def edited(text, retired):
+            self.path.write_text(PROFILES + "# edited\n", "utf-8")
+            return real(text, retired)
+        with mock.patch.object(r, "retire_profiles", side_effect=edited):
+            res = self.import_refresh()
+        self.assertEqual((self.code, res["status"], res["retired"]["error"]["code"]), (0, "ok", "validation"))
+        self.assertEqual(self.path.read_text("utf-8"), PROFILES + "# edited\n")
+        self.assertEqual(list(self.conf.glob("profiles.toml.bak-*")), [])
+
+    def test_v195_prompt_guidance_never_shows_the_retired_list(self):
+        from bench_router import decision
+        guide = decision.load_guidelines()
+        items = [i for m in guide["models"] for i in decision.prompt_guidance(guide, m)["items"]]
+        self.assertIn("openai_codex_models", {i["source"]["id"] for i in items})
+        self.assertFalse([i for i in items if "retired" in i["source"]])
+
+    def test_v196_symlinked_profiles_stay_a_symlink(self):
+        target = self.conf.parent / "dotfiles-profiles.toml"
+        target.write_text(PROFILES, "utf-8")
+        self.path.unlink()
+        self.path.symlink_to(target)
+        self.refresh()
+        self.assertTrue(self.path.is_symlink())
+        self.assertEqual(target.read_text("utf-8"), RETIRED)
+        backup = self.conf / f"profiles.toml.bak-{datetime.now(timezone.utc):%Y-%m-%d}"
+        self.assertEqual((backup.is_symlink(), backup.read_text("utf-8")), (False, PROFILES))
 
 
 if __name__ == "__main__":

@@ -617,10 +617,14 @@ def retire_profiles(text, retired):
     except tomllib.TOMLDecodeError as e:
         raise InputError(f"profiles: invalid TOML ({e})")
     profiles = before.get("profile", [])
+    if not isinstance(profiles, list) or not all(isinstance(p, dict) for p in profiles):
+        raise InputError("profiles: [[profile]] array of tables required")
     if not any(p.get("enabled") is True and p.get("model_id") in retired for p in profiles):
         return text, []
-    lines = text.splitlines(keepends=True)
-    bare = [line.rstrip("\r\n") for line in lines]
+    # TOML ends lines only at \n (or \r\n); str.splitlines would also split at U+2028 and friends.
+    lines = [line + "\n" for line in text.split("\n")]
+    lines[-1] = lines[-1][:-1]
+    bare = [line.removesuffix("\n").removesuffix("\r") for line in lines]
     heads = [i for i, line in enumerate(bare) if _PROFILE_HEAD.fullmatch(line)]
     if len(heads) != len(profiles):
         raise InputError("profiles.toml: [[profile]] lines do not match the parsed profiles; not editing")
@@ -629,9 +633,10 @@ def retire_profiles(text, retired):
         mid = p.get("model_id")
         if p.get("enabled") is not True or mid not in retired:
             continue
-        end = next((j for j in range(start + 1, len(lines)) if bare[j].lstrip(" \t").startswith("[")), len(lines))
-        marks = [(j, m.group(1)) for j in range(start + 1, end) if (m := _RETIRED_MARK.fullmatch(bare[j]))]
-        if any(model == mid for _, model in marks):
+        end = heads[n + 1] if n + 1 < len(heads) else len(lines)
+        # The note is recognised only on the line right under [[profile]], never inside a value further down.
+        mark = _RETIRED_MARK.fullmatch(bare[start + 1]) if start + 1 < end else None
+        if mark and mark.group(1) == mid:
             continue  # the user turned it back on after the notice
         on = [(j, m) for j in range(start + 1, end) if (m := _ENABLED_TRUE.fullmatch(bare[j]))]
         if len(on) != 1:
@@ -639,11 +644,8 @@ def retire_profiles(text, retired):
         j, m = on[0]
         lines[j] = m.group(1) + "false" + m.group(2) + lines[j][len(bare[j]):]
         note = f"{RETIRED_NOTE}{mid} ({retired[mid]})"
-        if marks:  # a note for an earlier model_id does not carry over: replace it, keeping one note per block
-            k = marks[0][0]
-            lines[k] = note + lines[k][len(bare[k]):]
-            for k, _ in marks[1:]:
-                lines[k] = ""
+        if mark:  # a note for an earlier model_id does not carry over: replace it
+            lines[start + 1] = note + lines[start + 1][len(bare[start + 1]):]
         else:
             eol = lines[start][len(bare[start]):] or "\n"
             lines[start] = bare[start] + eol + note + eol
