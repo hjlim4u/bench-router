@@ -2218,6 +2218,55 @@ class P2(unittest.TestCase):
                 with self.assertRaisesRegex(r.InputError, "git is not installed"):
                     parallel.prepare_repo(tmp)
 
+    def _killed(self, backend, execute=None, task_id="t1"):
+        """Dispatch whose process dies between saving the receipt and execute starting anything."""
+        t = self.task(task_id=task_id, execution="headless")
+        with patch.object(hd, "execute", side_effect=execute or KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_(FakeProjects(), t, backend=backend, wait_ms=0)
+        rc, = [x for x in hd.receipts(self.cwd) if x["task_id"] == task_id]
+        self.assertEqual((rc["status"], rc["delivery_state"]), ("dispatching", "not_attempted"))
+        return rc
+
+    def test_v198_killed_before_execute_settles_and_frees_the_cwd(self):
+        from bench_router import parallel
+        for i, backend in enumerate((hd.LOCAL_BACKEND, hd.EXTERNAL_BACKEND, hd.BACKEND)):
+            rc = self._killed(backend, task_id=f"k{i}")
+            self.assertEqual(coordination.inspect()["active"], 1)
+            # a dead Shepherdr dispatch submitted nothing, so collect must not need a live core
+            out = hd.collect_run(self.cwd, rc["run_id"], 0, runner=None if backend == hd.BACKEND else subprocess.run)
+            self.assertEqual((out["status"], self.receipt(out)["process_exited"]), ("execution_failed", True), backend)
+            self.assertIn("nothing submitted", out["last_observation"]["note"])
+            self.assertEqual(coordination.inspect()["active"], 0)
+            self.assertNotEqual(parallel.prune(self.cwd, dry_run=True)["status"], "skipped")
+        nxt = self.run_(FakeProjects(), self.task(task_id="next"), backend=hd.EXTERNAL_BACKEND, w=lambda _: None)
+        self.assertEqual(nxt["status"], "handed_off")  # not blocked by unresolved_run
+
+    def test_v199_killed_herdr_tui_with_a_workspace_stays_unsettled(self):
+        rc = self._killed(hd.TUI_BACKEND, task_id="bare")
+        self.assertEqual(hd.collect_run(self.cwd, rc["run_id"], 0)["status"], "execution_failed")
+
+        def made_workspace(rc, *a, **kw):
+            rc["workspace_id"] = "w9"
+            hd.save(rc)
+            raise KeyboardInterrupt
+        rc = self._killed(hd.TUI_BACKEND, made_workspace, task_id="ws")
+        out = hd.collect_run(self.cwd, rc["run_id"], 0)
+        self.assertEqual(out["status"], "delivery_uncertain")
+        self.assertIn("close herdr workspace w9", out["last_observation"]["note"])
+        rec, = [x for x in coordination.inspect()["records"] if x["active"]]
+        self.assertEqual(rec["reference"]["run_id"], rc["run_id"])  # admission stays held
+        blocked = self.run_(FakeProjects(), self.task(task_id="next"), backend=hd.EXTERNAL_BACKEND, w=lambda _: None)
+        self.assertEqual(blocked["status"], "conflict")  # the held admission still blocks the cwd
+
+    def test_v200_cli_collect_unknown_status_exits_11(self):
+        from bench_router import cli
+        weird = {"schema_version": r.SCHEMA_VERSION, "status": "brand_new_status", "run_id": "x"}
+        with patch.object(hd, "collect_run", return_value=weird), patch("builtins.print") as printed:
+            code = cli.main(["collect", "--cwd", self.cwd, "--run-id", "x"])
+        self.assertEqual(code, 11)
+        self.assertEqual(json.loads(printed.call_args[0][0])["status"], "brand_new_status")
+
 
 class P2Availability(unittest.TestCase):
     def test_agy_native_model_list_precedes_codexbar_quota(self):

@@ -874,7 +874,7 @@ def main(argv=None):
         res["candidates_total"] = len(res["candidates"])
         res["candidates"] = res["candidates"][:3]  # top3 요약, 전체는 explain
     print(json.dumps(res, ensure_ascii=False))
-    return EXIT[res["status"]]
+    return EXIT.get(res["status"], 11)  # an unknown status fails closed: collect the existing run
 
 
 if __name__ == "__main__":
