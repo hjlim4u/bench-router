@@ -379,7 +379,9 @@ def evaluations(t, analysis, fits, cfg, snap, snap_warnings, index, now):
                 missing[pid][uid] = cell["missing_reason"]
             else:
                 observations[pid][uid] = {k: v for k, v in cell.items() if k not in ("normalized", "missing_reason") and v is not None}
-        rows = {pid: observations[pid][uid] for pid in ids if uid in observations[pid]}
+        # A score borrowed from another model would tie its donor: keep it displayed, never compared.
+        rows = {pid: row for pid in ids if (row := observations[pid].get(uid))
+                and row.get("proxy", {}).get("donor_model") == row.get("proxy", {}).get("requested_model")}
         exact_rows = _comparable_rows(rows, comparable)
         proxy_rows = _comparable_rows(rows, _model_comparable)
         enough = lambda group: len(group) >= 2 or (len(ids) == 1 and bool(group))
