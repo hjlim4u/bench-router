@@ -4,6 +4,7 @@ refresh/import/status 전용. route는 이 모듈을 import하지 않는다(요�
 """
 import contextlib
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -121,7 +122,7 @@ def _http_get(url, headers=None, budget=None):
                 raise SourceError(f"HTTP 429: rate limited, Retry-After={e.headers.get('Retry-After')} (not retried)")
             if e.code < 500 or attempt == HTTP_RETRIES:
                 raise SourceError(f"HTTP {e.code}")
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
+        except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as e:
             print(f"bench-router: GET {url.split('?')[0]} -> {getattr(e, 'reason', e)!r} (attempt {attempt + 1})",
                   file=sys.stderr)
             if attempt == HTTP_RETRIES:
@@ -258,38 +259,55 @@ def effort_from_name(name):
 
 def parse_arena(payload):
     obs = []
-    for eid, (subset, category) in payload.get("spec", ARENA_COHORTS).items():
-        rows = payload["cohorts"].get(eid)
-        if not rows:
-            raise SourceError(f"Arena {subset}/{category}: no rows")
-        dates = {x.get("leaderboard_publish_date") for x in rows if isinstance(x, dict)}
-        if len(dates) != 1 or not isinstance(next(iter(dates)), str):
-            raise SourceError(f"Arena {subset}/{category}: expected one publish date, got {sorted(map(str, dates))}")
-        date = next(iter(dates))[:10]
-        # agent signal config는 IPS score(τ̂), 2026-11-18 이후 agent index config는 anchored index_score, 나머지는 Bradley-Terry rating
-        metric = next((k for k in ("score", "index_score") if k in rows[0]), "rating")
-        # legacy evidence와 같은 (config, category)를 wiki unit이 다시 쓰면 cohort를 나눠 모집단을 두 번 세지 않는다
-        cohort = f"arena:{subset}:{category}:{date}" if eid in ARENA_COHORTS else f"{eid}@{date}"
-        names = [x.get("model_name") for x in rows]
-        for x in rows:
-            name, rating = x.get("model_name"), x.get(metric)
-            if not isinstance(name, str) or type(rating) not in (int, float) or rating != rating:
-                raise SourceError(f"Arena {subset}/{category}: invalid row {name!r}")
-            if names.count(name) > 1:
-                # 원본에 같은 이름의 별개 항목 존재(실측: webdev 'gpt-5.3-codex (codex-harness)').
-                # 모집단에는 남기고, 이름만으로는 매칭되지 않게 rank로 구분한다. 검증 후 alias에 이 키를 쓸 수 있다.
-                name = f"{name}#rank={x.get('rank')}"
-                if name in names:
-                    raise SourceError(f"Arena {subset}/{category}: unresolvable duplicate {name!r}")
-                names.append(name)
-            effort = effort_from_name(name)
-            obs.append({"evidence_id": eid, "cohort_id": cohort, "source_model": name,
-                        "raw": rating, "metric_version": f"{subset}/{category}@{date}", "scope": "model_proxy",
-                        "conditions": {"suite": "lmarena", "version": date, "subset": subset,
-                                       "metric": metric, "direction": "higher", "variant": category,
-                                       "dataset_revision": payload["revision"], "evaluation_harness": None,
-                                       "aggregation": None, "agent_scaffold": None, "reasoning_effort": effort},
-                        "harness_id": None, "reasoning_effort": effort, "published_at": date, "evaluated_at": None})
+    spec = payload.get("spec", ARENA_COHORTS)
+    for eid, (subset, category) in list(spec.items()):
+        try:
+            rows = payload["cohorts"].get(eid)
+            if not rows:
+                raise SourceError(f"Arena {subset}/{category}: no rows")
+            dates = {x.get("leaderboard_publish_date") for x in rows if isinstance(x, dict)}
+            if len(dates) != 1 or not isinstance(next(iter(dates)), str):
+                raise SourceError(f"Arena {subset}/{category}: expected one publish date, got {sorted(map(str, dates))}")
+            date = next(iter(dates))[:10]
+            try:
+                datetime.fromisoformat(date)
+            except ValueError as e:
+                raise SourceError(f"Arena {subset}/{category}: invalid publish date {date!r}") from e
+            unit_obs = []
+            # agent signal config는 IPS score(τ̂), 2026-11-18 이후 agent index config는 anchored index_score, 나머지는 Bradley-Terry rating
+            metric = next((k for k in ("score", "index_score") if k in rows[0]), "rating")
+            # legacy evidence와 같은 (config, category)를 wiki unit이 다시 쓰면 cohort를 나눠 모집단을 두 번 세지 않는다
+            cohort = f"arena:{subset}:{category}:{date}" if eid in ARENA_COHORTS else f"{eid}@{date}"
+            names = [x.get("model_name") for x in rows]
+            for x in rows:
+                name, rating = x.get("model_name"), x.get(metric)
+                if not isinstance(name, str) or type(rating) not in (int, float) or rating != rating:
+                    raise SourceError(f"Arena {subset}/{category}: invalid row {name!r}")
+                if names.count(name) > 1:
+                    # 원본에 같은 이름의 별개 항목 존재(실측: webdev 'gpt-5.3-codex (codex-harness)').
+                    # 모집단에는 남기고, 이름만으로는 매칭되지 않게 rank로 구분한다. 검증 후 alias에 이 키를 쓸 수 있다.
+                    name = f"{name}#rank={x.get('rank')}"
+                    if name in names:
+                        raise SourceError(f"Arena {subset}/{category}: unresolvable duplicate {name!r}")
+                    names.append(name)
+                effort = effort_from_name(name)
+                unit_obs.append({
+                    "evidence_id": eid, "cohort_id": cohort, "source_model": name,
+                    "raw": rating, "metric_version": f"{subset}/{category}@{date}", "scope": "model_proxy",
+                    "conditions": {"suite": "lmarena", "version": date, "subset": subset,
+                                   "metric": metric, "direction": "higher", "variant": category,
+                                   "dataset_revision": payload["revision"], "evaluation_harness": None,
+                                   "aggregation": None, "agent_scaffold": None, "reasoning_effort": effort},
+                    "harness_id": None, "reasoning_effort": effort, "published_at": date, "evaluated_at": None,
+                })
+        except (SourceError, TypeError, AttributeError) as e:
+            if eid in ARENA_COHORTS:
+                raise
+            payload.setdefault("failed", {})[eid] = str(e)
+            payload["cohorts"].pop(eid, None)
+            spec.pop(eid)
+        else:
+            obs.extend(unit_obs)
     return obs
 
 
@@ -614,6 +632,11 @@ def refresh_source(db, sid, now, force=False, import_doc=None, get_json=None, en
                                             else fetch_or(lambda url, h: _http_get(url, h, budget), now) if sid == "or"
                                             else FETCH[sid](get, env))
         obs = normalize(PARSE[sid](payload))
+        payload_text = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        payload_hash = r.canonical_hash(payload)
+        if revision is None:
+            revision = payload_hash[:16]
+        snap_id = f"{sid}-" + r.canonical_hash([sid, ADAPTER_VERSION, payload_hash])[:24]
     except (SourceError, KeyError, TypeError, ValueError, AttributeError) as e:  # a malformed payload fails this source only
         err = str(e) if isinstance(e, SourceError) else repr(e)
         with db:
@@ -622,11 +645,6 @@ def refresh_source(db, sid, now, force=False, import_doc=None, get_json=None, en
         return {"result": "failed", "error": err, "requests": budget["used"],
                 "last_good_kept": src["current_snapshot"] is not None}
 
-    payload_text = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    payload_hash = r.canonical_hash(payload)
-    if revision is None:
-        revision = payload_hash[:16]
-    snap_id = f"{sid}-" + r.canonical_hash([sid, ADAPTER_VERSION, payload_hash])[:24]
     with db:
         unchanged = db.execute("SELECT 1 FROM snapshots WHERE id=?", (snap_id,)).fetchone() is not None
         if not unchanged:
@@ -827,7 +845,11 @@ def refresh(cache_dir, cfg, mapping, aliases, now, only=None, force=False, impor
         finally:
             db.close()
     failed = [s for s, x in results.items() if x["result"] == "failed"]
-    status = "ok" if not failed else "failed" if len(failed) == len(results) else "partial_failure"
+    skipped_units = any(x.get("skipped_units") for x in results.values())
+    if failed and len(failed) == len(results):
+        status = "failed"
+    else:
+        status = "partial_failure" if failed or skipped_units else "ok"
     return {"schema_version": r.SCHEMA_VERSION, "status": status, "sources": results,
             "snapshot_id": snap["snapshot_id"], "unmatched_counts": {k: len(v) for k, v in snap["unmatched"].items()},
             "ambiguous": snap["ambiguous"]}
