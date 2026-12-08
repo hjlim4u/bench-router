@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -1007,9 +1008,18 @@ class P1Retired(unittest.TestCase):
     def set_retired(self, models):
         from bench_router import decision
         text = decision.GUIDELINES.read_text("utf-8") if not self.guide.exists() else self.base
+        text = re.sub(r"(?m)^retired = .*\n", "", text)  # the test owns the only retired list
         self.base = text
         head = "[sources.openai_codex_models]\n"
         self.guide.write_text(text.replace(head, head + f"retired = {json.dumps(models)}\n"), "utf-8")
+
+    def test_v197_bundled_retired_lists_are_valid_and_spare_the_bundled_defaults(self):
+        from bench_router import decision, routing
+        with mock.patch.object(decision, "GUIDELINES", Path(decision.__file__).with_name("guidelines.toml")):
+            retired = routing.retired_models(decision.load_guidelines()["sources"])
+        self.assertIn("gemini-4-argon", retired)
+        defaults = routing.load_profiles(Path(self.cli.__file__).with_name("defaults") / "profiles.toml")["profile"]
+        self.assertEqual([p["id"] for p in defaults if p["model_id"] in retired], [])
 
     def run_cli(self, *argv):
         import contextlib
