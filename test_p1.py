@@ -1,6 +1,8 @@
 """P1 검증 V11–V18 (06 문서). source 응답은 합성 fixture, 네트워크 없음.
 실행: python3 -m unittest -v test_p1"""
+import contextlib
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -188,6 +190,101 @@ class P1(unittest.TestCase):
         res = d.refresh(self.cache, self.cfg, MAPPING, self.aliases, NOW, only="aa", get_json=FakeHTTP(), env={})
         self.assertIn("not set", res["sources"]["aa"]["error"])
         self.assertNotIn("SECRET", json.dumps(self.refresh(FakeHTTP(fail_page=1), force=True)))
+
+    def test_v201_truncated_chunk_fails_one_source_and_retries(self):
+        arena = FakeHTTP()
+
+        def truncated_response(req, timeout):
+            sock = mock.Mock()
+            sock.makefile.return_value = io.BytesIO(
+                b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n8\r\nabc"
+            )
+            response = http.client.HTTPResponse(sock)
+            response.begin()
+            return response
+
+        def get_json(url, headers, budget):
+            if url.startswith(d.AA_URL):
+                return d.http_get_json(url, headers, budget)
+            return arena(url, headers, budget)
+
+        with mock.patch.object(d, "AUTO_SOURCES", ["aa", "arena"]), \
+                mock.patch("urllib.request.urlopen", side_effect=truncated_response) as urlopen, \
+                mock.patch.object(d.time, "sleep"):
+            res = self.refresh(get_json, only=None)
+
+        self.assertEqual(res["status"], "partial_failure")
+        self.assertEqual(res["sources"]["aa"]["result"], "failed")
+        self.assertIn("IncompleteRead", res["sources"]["aa"]["error"])
+        self.assertEqual(urlopen.call_count, d.HTTP_RETRIES + 1)
+        self.assertEqual(res["sources"]["aa"]["requests"], urlopen.call_count)
+        self.assertEqual(res["sources"]["arena"]["result"], "updated")
+        status = d.status(self.cache, NOW)
+        self.assertEqual(status["snapshot"]["snapshot_id"], res["snapshot_id"])
+        self.assertEqual(status["sources"]["aa"]["failure_count"], 1)
+        self.assertEqual(status["sources"]["aa"]["refresh_result"], "failed")
+
+    def test_v202_unserializable_payload_keeps_last_good_and_continues(self):
+        before = self.refresh()["sources"]["aa"]["snapshot"]
+        for extra in (object(), "\ud800"):
+            with self.subTest(extra=extra):
+                pages = aa_pages()
+                pages[0]["unused"] = extra
+                with mock.patch.object(d, "AUTO_SOURCES", ["aa", "arena"]):
+                    res = self.refresh(FakeHTTP(pages=pages), only=None, force=True)
+
+                self.assertEqual(res["status"], "partial_failure")
+                self.assertEqual(res["sources"]["aa"]["result"], "failed")
+                self.assertTrue(res["sources"]["aa"]["last_good_kept"])
+                self.assertIn(res["sources"]["arena"]["result"], ("updated", "unchanged"))
+                self.assertEqual(self.snap()["sources"]["aa"]["snapshot"], before)
+
+    def test_v203_invalid_optional_arena_units_are_skipped(self):
+        base = FakeHTTP()
+
+        def get_json(url, headers, budget):
+            rows = base(url, headers, budget)
+            if "/agent/latest-" in url:
+                valid = rows[0]
+                return [
+                    {**valid, "category": "bad_date", "leaderboard_publish_date": "2026-02-30"},
+                    {**valid, "category": "bad_row"},
+                    {**valid, "category": "bad_row", "model_name": "broken", "rating": None},
+                ]
+            return rows
+
+        units = {f"arena:agent/{category}": {"adoption": "active"}
+                 for category in ("missing", "bad_date", "bad_row")}
+        res = self.refresh(get_json, only="arena", index={"units": units})
+        self.assertEqual(res["status"], "partial_failure")
+        arena = res["sources"]["arena"]
+        self.assertEqual(arena["result"], "updated")
+        self.assertEqual(set(arena["skipped_units"]), set(units))
+        self.assertIn("no rows", arena["skipped_units"]["arena:agent/missing"])
+        self.assertIn("publish date", arena["skipped_units"]["arena:agent/bad_date"])
+        self.assertIn("invalid row", arena["skipped_units"]["arena:agent/bad_row"])
+        with contextlib.closing(d.open_db(self.cache / "bench-router.db")) as db:
+            evidence_ids = {row[0] for row in db.execute("SELECT DISTINCT evidence_id FROM observations")}
+        self.assertEqual(evidence_ids, set(d.ARENA_COHORTS))
+        self.assertEqual(d.status(self.cache, NOW)["sources"]["arena"]["last_success_at"], NOW.isoformat())
+        fresh = self.refresh(mock.Mock(side_effect=AssertionError("unexpected request")),
+                             only="arena", index={"units": units})
+        self.assertEqual(fresh["sources"]["arena"]["result"], "skipped_fresh")
+
+    def test_v204_invalid_legacy_arena_cohort_keeps_last_good(self):
+        base = FakeHTTP()
+        before = self.refresh(base, only="arena")["sources"]["arena"]["snapshot"]
+
+        def get_json(url, headers, budget):
+            rows = base(url, headers, budget)
+            return [] if "/webdev/latest-" in url else rows
+
+        res = self.refresh(get_json, only="arena", force=True)
+        self.assertEqual(res["status"], "failed")
+        self.assertEqual(res["sources"]["arena"]["result"], "failed")
+        self.assertIn("webdev/overall: no rows", res["sources"]["arena"]["error"])
+        self.assertTrue(res["sources"]["arena"]["last_good_kept"])
+        self.assertEqual(self.snap()["sources"]["arena"]["snapshot"], before)
 
     def test_v15_lock_and_atomic_publish(self):
         with d.refresh_lock(self.cache):
