@@ -929,7 +929,7 @@ class P0Decision(unittest.TestCase):
         claude = (root / ".claude/agents/bench-decider.md").read_text("utf-8")
         self.assertEqual(re.search(r'(?m)^tools:\s*(.+?)\s*$', claude).group(1), "Read")  # reads only its request path
         antigravity = (root / ".agents/agents/bench-decider.md").read_text("utf-8")
-        self.assertRegex(antigravity, r'(?m)^tools:\s*\[\]\s*$')
+        self.assertEqual(re.search(r'(?m)^tools:\s*(.+?)\s*$', antigravity).group(1), "[read_file]")
         self.assertRegex(antigravity, r'(?m)^commandExecutionPolicy:\s*"off"\s*$')
         codex = (root / ".codex/agents/bench-decider.toml").read_text("utf-8")
         self.assertRegex(codex, r'(?m)^shell_tool\s*=\s*false\s*$')
