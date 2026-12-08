@@ -223,6 +223,31 @@ class CoordinationTests(unittest.TestCase):
                           confirmed["status"], co.load(key)["active"]),
                          (False, True, "execution_failed", False))
 
+    def test_v248_prune_removes_only_old_inactive_records_and_keeps_locks(self):
+        old = self.run_(FakeProjects(on_prompt=write_result()))
+        new = self.run_(FakeProjects(on_prompt=write_result()), self.task(task_id="two"))
+        held = co.reserve(self.task(task_id="three"), herdr.BACKEND, {})[0]
+        with co.operation(old["coordination_key"]):
+            pass  # leaves a .lock file beside the record
+        d = co.directory()
+        rec = co.load(old["coordination_key"])
+        rec["updated_at"] = "2000-01-01T00:00:00+00:00"
+        (d / f"{rec['key']}.json").write_text(json.dumps(rec), "utf-8")
+        held["updated_at"] = rec["updated_at"]
+        (d / f"{held['key']}.json").write_text(json.dumps(held), "utf-8")
+        files = sorted(p.name for p in d.iterdir())
+        with redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(cli.main(["coordination", "prune", "--older-than", "30", "--dry-run"]), 0)
+        self.assertEqual(json.loads(buf.getvalue())["removed"], [old["coordination_key"]])
+        self.assertEqual(sorted(p.name for p in d.iterdir()), files)
+        self.assertEqual(co.prune(30)["removed"], [old["coordination_key"]])
+        self.assertEqual(sorted(p.name for p in d.iterdir()), [f for f in files if f != f"{old['coordination_key']}.json"])
+        self.assertTrue((d / f"{old['coordination_key']}.lock").exists())
+        self.assertEqual({x["key"] for x in co.inspect()["records"]}, {new["coordination_key"], held["key"]})
+        for bad in (["--older-than", "0"], []):
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.main(["coordination", "prune", *bad]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

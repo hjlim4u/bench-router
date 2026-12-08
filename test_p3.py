@@ -1,12 +1,15 @@
 """P3 병렬 위임 V30–V34: worktree 격리, fanout, shared scratchpad, 재실행 멱등.
 Shepherdr는 member마다 board task를 만드는 test_p2.FakeProjects. 실행: python3 -m unittest -v test_p3"""
+import io
 import json
+import time
 import os
 import re
 import shutil
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import patch
 from pathlib import Path
 
@@ -381,6 +384,67 @@ class P3(unittest.TestCase):
         (dirty / "a.txt").write_text("a\n", "utf-8")
         self.assertEqual(pl.prune(self.cwd, now=later)["status"], "skipped")
         self.assertTrue(dirty.exists())
+
+    def dispatch(self, fake, task_id="r1"):
+        fake.profiles = {p["id"]: p for p in self.cfg["profile"]}
+        t = r.validate_task({"schema_version": "1.0", "task_id": task_id, "round": 1, "cwd": self.cwd,
+                             "summary": "s", "prompt": "do it", "constraints": {"timeout_ms": 5000}})
+        return hd.dispatch(t, self.cfg, MAPPING, None, [], runner=fake, which=which,
+                           profile_id="b", selection_mode="orchestrator_pinned"), t
+
+    def test_v245_old_settled_run_is_slimmed_and_still_answers(self):
+        fake = FakeProjects(on_prompt=write_result())
+        out, t = self.dispatch(fake)
+        self.assertEqual(out["status"], "completed", out)
+        rd = Path(self.cwd, ".bench-router", "runs", out["run_id"])
+        member = Path(self.cwd, ".bench-router", "groups", "g", "members", "m", ".bench-router", "runs", out["run_id"])
+        shutil.copytree(rd, member)
+        before = {p: p.read_bytes() for p in [*rd.iterdir(), *member.iterdir()]}
+        later = time.time() + 2 * 86400
+        dry = pl.prune_runs(self.cwd, 1, dry_run=True, now=later)
+        self.assertEqual(len(dry["runs"]), 2)
+        self.assertGreater(dry["bytes_freed"], 0)
+        self.assertEqual({p: p.read_bytes() for p in before}, before)  # --dry-run changes nothing
+        self.assertEqual(pl.prune_runs(self.cwd, 3, now=later)["runs"], [])  # recent: untouched
+        res = pl.prune_runs(self.cwd, 1, now=later)
+        self.assertEqual(res["bytes_freed"], dry["bytes_freed"])
+        for d in (rd, member):
+            self.assertNotIn("assessment", json.loads((d / "decision.json").read_text("utf-8")))
+            for name in ("receipt.json", "result.md", "result.json", "input.txt"):
+                self.assertEqual((d / name).read_bytes(), before[d / name])
+        self.assertEqual(pl.prune_runs(self.cwd, 1, now=later)["runs"], [])  # idempotent
+        self.assertEqual(hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)["status"], "completed")
+        self.assertEqual(hd.feedback(self.cwd, out["run_id"], "success")["status"], "recorded")
+        again = hd.dispatch(t, self.cfg, MAPPING, None, [], runner=fake, which=which,
+                            profile_id="b", selection_mode="orchestrator_pinned")
+        self.assertEqual((again["status"], again["run_id"], again["reused_receipt"]), ("completed", out["run_id"], True))
+        self.assertEqual(len(fake.prompts), 1)
+
+    def test_v246_unsettled_or_admitted_run_is_untouched(self):
+        from bench_router import coordination as co
+        fake = FakeProjects(after_status="working")
+        out, _ = self.dispatch(fake)
+        self.assertEqual(out["status"], "timed_out", out)
+        snap = lambda: {p: p.read_bytes() for p in Path(self.cwd, ".bench-router", "runs").rglob("*") if p.is_file()}
+        later, before = time.time() + 9 * 86400, snap()
+        self.assertEqual(pl.prune_runs(self.cwd, 1, now=later)["runs"], [])  # unsettled
+        self.assertEqual(snap(), before)
+        fake.gone = True
+        self.assertEqual(hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)["status"], "execution_failed")
+        self.assertTrue(co.load(out["coordination_key"])["active"])  # settled, still admitted
+        before = snap()
+        self.assertEqual(pl.prune_runs(self.cwd, 1, now=later)["runs"], [])
+        self.assertEqual(snap(), before)
+
+    def test_v247_days_must_be_a_positive_integer(self):
+        from bench_router import cli
+        for bad in ("0", "-1", "1.5", "x"):
+            with redirect_stdout(io.StringIO()) as buf:
+                self.assertEqual(cli.main(["prune", "--cwd", self.cwd, "--runs-older-than", bad]), 2, bad)
+            self.assertIn("positive integer", buf.getvalue())
+        with redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(cli.main(["prune", "--cwd", self.cwd, "--runs-older-than", "7", "--dry-run"]), 0)
+        self.assertEqual(json.loads(buf.getvalue())["runs"], [])
 
 
 if __name__ == "__main__":

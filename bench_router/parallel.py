@@ -219,6 +219,38 @@ def prune(cwd, dry_run=False, now=None):
     return out
 
 
+def prune_runs(cwd, days, dry_run=False, now=None):
+    """Slim settled run records older than DAYS: drop decision.json's evaluate assessment, the bulky part.
+    The re-run check still reads decision.json (warnings, selection) and output() already drops assessment,
+    so receipt.json, results, feedback and the rest stay as they are. Runs an active admission references are kept."""
+    days = coordination.positive_days(days)
+    cutoff = (time.time() if now is None else now) - days * 86400
+    active = coordination.inspect()["records"]
+    active_keys = {x["key"] for x in active if x["active"]}
+    active_runs = {(x.get("reference") or {}).get("run_id") for x in active if x["active"]}
+    out = {"status": "ok", "dry_run": dry_run, "runs": [], "bytes_freed": 0}
+    with herdr.dispatch_lock(cwd):
+        for f in _receipt_files(cwd):
+            rc = json.loads(f.read_text("utf-8"))
+            dec = f.parent / "decision.json"
+            if (rc.get("status") not in herdr.SETTLED_STATUSES or not dec.exists()
+                    or datetime.fromisoformat(rc["updated_at"]).timestamp() >= cutoff
+                    or rc["run_id"] in active_runs or coordination.key_for(rc) in active_keys):
+                continue
+            prior = json.loads(dec.read_bytes())
+            if "assessment" not in prior:
+                continue
+            prior.pop("assessment")
+            slim = json.dumps(prior, ensure_ascii=False).encode("utf-8")
+            freed = dec.stat().st_size - len(slim)
+            if not dry_run:
+                r.atomic_write(dec, slim)
+            out["runs"].append({"run_id": rc["run_id"], "run_dir": str(f.parent),
+                                "removed": ["decision.json:assessment"], "bytes_freed": freed})
+            out["bytes_freed"] += freed
+    return out
+
+
 def _merge_adds_nothing(cwd, branch, head):
     """True when merging branch into head leaves head's tree unchanged; conflicts or old git count as False."""
     res = subprocess.run(["git", "-C", str(cwd), "merge-tree", "--write-tree", head, branch],
