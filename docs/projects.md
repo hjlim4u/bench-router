@@ -241,19 +241,3 @@ interactive start/collect/release, resume with a handoff, explicit send, and hea
 The smoke used a synthetic Python worker and real herdr-task/hc commands; it made no paid model request and
 does not certify a provider's login, model access or exact-session recovery. The offline suite ran 218 tests
 with 2 skipped. Existing TUI installations and the two pre-existing untracked wiki notes were preserved.
-
-## User plugin migration
-
-`python3 scripts/migrate-herdr-app.py` checks the installed sources and runs the official
-Shepherdr desktop installation dry run. `--apply` backs up affected user configuration,
-installs the desktop layout while preserving existing keys and agent hooks, unregisters
-Annotate/terminal-browser when present, removes their TUI keybindings, and switches Ovis
-to herdr-core using its existing configuration and state. Ovis is stopped and restarted
-through its own launcher, without stopping Herdr or core. Reviewr and Plugin Manager
-are not copied into the app. The script preserves plugin data and standalone binaries.
-
-Apply requires write access to the user's home and access to the running services.
-After installation select Shepherdr with Ctrl+Shift+L in the app. Existing TUI clients
-load removed keybindings on the next config reload or launch. Ovis remains installed
-as a TUI-managed package; its launcher now serves core terminals, not the TUI server.
-`python3 scripts/check-herdr-migration.py` checks binding removal offline.
