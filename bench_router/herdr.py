@@ -470,14 +470,20 @@ def _checked_runner(rc, session, runner, require_core_id=True):
 
 def _bounded(rc, runner, until=None):
     """Every call's timeout within the run's remaining deadline (and until, a monotonic end), never below the floor:
-    collect/stop after the deadline still get one short attempt per call."""
+    collect/stop after the deadline still get one short attempt per call. The Ready handoff keeps its own timeout."""
     end = time.monotonic() + (datetime.fromisoformat(rc["deadline_at"]) - _now()).total_seconds()
     end = end if until is None else min(end, until)
 
     def run(cmd, **kw):
-        kw["timeout"] = min(kw.get("timeout") or SHORT_CALL_S, max(OBSERVE_FLOOR_S, end - time.monotonic()))
+        t = kw.get("timeout") or SHORT_CALL_S
+        kw["timeout"] = t if is_handoff(cmd) else min(t, max(OBSERVE_FLOOR_S, end - time.monotonic()))
         return runner(cmd, **kw)
     return run
+
+
+def is_handoff(cmd):
+    """The Ready handoff is never repeated after a lost response, so no wait budget may cut it short."""
+    return list(cmd[1:2]) == ["ready"]
 
 
 def _submission_runner(rc, session, runner):

@@ -1681,6 +1681,22 @@ class P2(unittest.TestCase):
         self.assertEqual((got["status"], coordination.load(out["coordination_key"])["active"]), ("timed_out", True))
         self.assertFalse(self.receipt(got).get("process_exited"))
 
+    def test_ready_handoff_near_the_deadline_keeps_its_full_timeout(self):
+        # A lost Ready response is never repeated, so neither the observer's nor collect's deadline budget may cut it short.
+        fake = FakeSessionProjects(board_session="shepherdr")
+        fake.on_run = headless_cli(exit_code=0, result=True)
+        out = self.run_(fake, self.task(execution="headless"), wait_ms=0)
+        clock = ObserverClock(self.receipt(out)["deadline_at"], 1)
+        handoffs = []
+
+        def runner(cmd, **kw):
+            if cmd[1:2] == ["ready"]:
+                handoffs.append(kw["timeout"])
+            return fake(cmd, **kw)
+
+        self.watch_(out, runner, clock)
+        self.assertEqual(handoffs, [hd.SHORT_CALL_S])
+
     def test_board_stopped_after_clean_exit_settles_while_terminal_is_live(self):
         # Shepherdr marks a finished headless card needs=stopped; a process the agent left behind can keep its terminal live.
         fake = FakeSessionProjects(board_session="shepherdr", after_status="working")
