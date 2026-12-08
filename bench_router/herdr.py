@@ -104,15 +104,15 @@ def _availability(availability, cfg, which, backend, requests=()):
     if availability is not None or backend == EXTERNAL_BACKEND:
         return availability
     profiles = [p for p in cfg["profile"] if p["enabled"]]
-    requests = [(t, r.validate_context(ctx, [p["id"] for p in cfg["profile"]]) if ctx is not None else None)
-                for t, ctx in requests]
+    requests = [(t, r.validate_context(ctx, [p["id"] for p in cfg["profile"]]) if ctx is not None else None,
+                 r.model_vendors(t)) for t, ctx in requests]
     now = _now()
-    def fits(p, t, ctx):
+    def fits(p, t, ctx, vendors):
         cost, facts, metrics = r.context_facts(p, ctx, now) if ctx is not None else (None, None, {})
-        x = {"context": ctx, "facts": facts, "cost": cost, "metrics": metrics, "live": False}
+        x = {"context": ctx, "facts": facts, "cost": cost, "metrics": metrics, "live": False, "vendors": vendors}
         return all(f["passed"] for check in r.CONSTRAINTS.values() for f in check(p, t, x))
     if requests:
-        profiles = [p for p in profiles if any(fits(p, t, ctx) for t, ctx in requests)]
+        profiles = [p for p in profiles if any(fits(p, *req) for req in requests)]
     return probe_profiles(profiles, which)
 
 

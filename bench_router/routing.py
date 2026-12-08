@@ -518,13 +518,19 @@ def _profile_filter(raw):
     return out
 
 
+def model_vendors(t):
+    """{model_id: vendor} from the guide, loaded once per assessment; {} when the task has no profile_filter."""
+    if not t.get("profile_filter"):
+        return {}
+    from . import decision
+    return {m: g["vendor"] for m, g in decision.load_guidelines()["models"].items()}
+
+
 def _task_filter(p, t, x):
     f = t.get("profile_filter")
     if not f:
         return []
-    from . import decision
-    model = decision.load_guidelines()["models"].get(p["model_id"])
-    have = {"vendor": model and model["vendor"], "model": p["model_id"], "effort": p["reasoning_effort"]}
+    have = {"vendor": x["vendors"].get(p["model_id"]), "model": p["model_id"], "effort": p["reasoning_effort"]}
     out = []
     for axis, allowed in f.get("include", {}).items():
         out += _check(have[axis] in allowed, f"filtered_by_task:include.{axis}",
@@ -922,6 +928,22 @@ def unobserved_reason(snap, pid, eid):
             else "no_observation")
 
 
+def missing_reason(snap, sources, sp, stale_cfg, pid, eid, e):
+    """Why a snapshot cell gives no usable value, or None when it does."""
+    return ("no_snapshot" if snap is None else "profile_not_in_snapshot" if sp is None
+            else "stale_config" if stale_cfg else unobserved_reason(snap, pid, eid) if e is None
+            else "null_value" if e.get("normalized") is None
+            else "missing_conditions" if e.get("scope") == "exact_profile" and not e.get("conditions")
+            else "max_stale_exceeded" if sources[e["source_id"]]["excluded"] else None)
+
+
+def source_warnings(sources):
+    """One warning per source past its TTL (stale) or max_stale (excluded)."""
+    return [warn("source_too_stale", "older than max_stale; observations excluded", sid) if s["excluded"]
+            else warn("source_stale", "older than TTL; using last-good", sid)
+            for sid, s in sources.items() if s["excluded"] or s["stale"]]
+
+
 def benchmark_evaluation(p, fp, a, snap, sources, warnings):
     """benchmark 평가기. coverage는 benchmark 근거 충족도일 뿐, 전체 판단 정보의 충족도가 아니다."""
     sp = snap["profiles"].get(p["id"]) if snap else None
@@ -933,11 +955,7 @@ def benchmark_evaluation(p, fp, a, snap, sources, warnings):
     rows, normalized = [], {}
     for b, w in a.items():
         e = sp.get("evidence", {}).get(b) if sp and not stale_cfg else None
-        reason = ("no_snapshot" if snap is None else "profile_not_in_snapshot" if sp is None
-                  else "stale_config" if stale_cfg else unobserved_reason(snap, p["id"], b) if e is None
-                  else "null_value" if e.get("normalized") is None
-                  else "missing_conditions" if e.get("scope") == "exact_profile" and not e.get("conditions")
-                  else "max_stale_exceeded" if sources[e["source_id"]]["excluded"] else None)
+        reason = missing_reason(snap, sources, sp, stale_cfg, p["id"], b, e)
         normalized[b] = None if reason else e["normalized"]
         row = {"id": b, "weight": round(w, 6), **{k: (e or {}).get(k) for k in EVIDENCE_FIELDS}}
         row["stale"] = bool(e and sources[e["source_id"]]["stale"])
@@ -964,17 +982,14 @@ def assess(t, cfg, mapping, snap, snap_warnings, now, availability=None, context
     a = evidence_weights(cls["categories"], mapping)
 
     sources = source_status(snap, now) if snap else {}
-    for sid, s in sources.items():
-        if s["excluded"]:
-            warnings.append(warn("source_too_stale", f"older than max_stale; observations excluded", sid))
-        elif s["stale"]:
-            warnings.append(warn("source_stale", "older than TTL; using last-good", sid))
+    warnings += source_warnings(sources)
 
+    vendors = model_vendors(t)
     cands = []
     for p in sorted(cfg["profile"], key=lambda p: p["id"]):
         cost, facts, metrics = context_facts(p, context, now) if context is not None else (None, None, {})
         x = {"context": context, "facts": facts, "cost": cost, "metrics": metrics, "live": availability is not None,
-             "availability": availability.get(p["id"]) if availability is not None else None}
+             "vendors": vendors, "availability": availability.get(p["id"]) if availability is not None else None}
         results = [dict(f, constraint=name) for name, check in CONSTRAINTS.items() for f in check(p, t, x)]
         c = {"profile": p["id"], "profile_fingerprint": profile_fingerprint(p), "cost_tier": p["cost_tier"],
              "eligible": all(f["passed"] for f in results), "constraints": results, "context_facts": facts,
