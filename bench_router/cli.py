@@ -592,7 +592,7 @@ requests; keep it on response replays. It never dispatches. External runners
 leave availability to the caller. Live route checks availability again.
 Working folder (opt-in; keeps full JSON in DIR, prints a compact view):
   bench-router evaluate --preflight --format 3 --host claude --task task.json --state-dir DIR
-  # Claude Code: give each pending request_path to its decider as the whole task; Codex and Antigravity: give the file's content. Add nothing; save each JSON reply, then:
+  # Claude Code and Antigravity: give each pending request_path to its decider as the whole task; Codex: give the file's content. Add nothing; save each JSON reply, then:
   bench-router evaluate --preflight --format 3 --host claude --task task.json --state-dir DIR \
       --answer 0=reply0.json [--answer 1=reply1.json ...] --decider-model haiku
 Repeat until status is ok. One folder per task and round; a folder that holds an
