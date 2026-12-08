@@ -112,6 +112,25 @@ class EvidencePolicy(unittest.TestCase):
         self.assertNotIn("task_specific_evaluation_missing", decision.candidate_diagnostics({"evaluation": ev}, "near", {}))
         self.assertIn("task_specific_evaluation_missing", decision.candidate_diagnostics({"evaluation": ev}, "target", {}))
 
+    def test_v220_cross_model_proxy_is_shown_but_not_compared(self):
+        fits = {p["id"]: {"status": "documented"} for p in self.ps}
+        evaluate = lambda: decision.evaluations(self.task, {"facets": [{"axis": "task", "value": "coding"}]},
+                                                fits, self.cfg, self.snap, [], index_fixture(), NOW)
+        self.snap["profiles"]["other"]["evidence"]["u/coding"]["raw"] = .5
+        ev = evaluate()  # target borrows near's .4: same model, other effort, still compared
+        self.assertEqual(ev["observations"]["target"]["u/coding"]["proxy"]["donor_profile"], "near")
+        self.assertIn("target", ev["units"]["u/coding"]["comparison_profiles"])
+        self.snap["profiles"]["near"]["evidence"] = {}
+        ev = evaluate()  # target now borrows far's .9 from another model and would tie it
+        row = ev["observations"]["target"]["u/coding"]
+        self.assertEqual((row["raw"], row["proxy"]["donor_model"]), (.9, "gpt-6-astra"))
+        self.assertNotIn("target", ev["units"]["u/coding"]["comparison_profiles"])
+        self.assertEqual(ev["comparisons"]["u/coding"], ["far"])
+        self.snap["profiles"]["other"]["evidence"] = {}
+        ev = evaluate()  # far alone is left: the unit falls to the existing enough rule
+        self.assertEqual(ev["prefiltered_units"]["u/coding"], "no_comparable_observations")
+        self.assertIn("u/coding", ev["observations"]["target"])
+
     def test_refresh_failure_metadata_survives_snapshot_and_status(self):
         cfg = config([profile("p", model_id="model-a")])
         data.refresh(self.root, cfg, MAPPING, {"aa": {"m-a": "model-a"}}, NOW,
