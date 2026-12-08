@@ -83,12 +83,15 @@ uv tool install --force --editable "$PWD"
 bench-router init && bench-router refresh --source mg
 npx -y skills add "$PWD" -g -a claude-code codex antigravity -y
 cp -L skills/bench-router/references/agents/* ~/.agents/skills/bench-router/references/agents/
+mkdir -p ~/.claude/agents && cp -L skills/bench-router/references/agents/claude.md ~/.claude/agents/bench-decider.md
 
 # B. Without a clone (uses pre-compiled bench_router/index.json)
 uv tool install git+https://github.com/hjlim4u/bench-router.git
 npx skills add hjlim4u/bench-router -g -a claude-code codex antigravity -y
 bench-router init && bench-router refresh --source mg
 ```
+
+In B, the skill installer skips the bundled `bench-decider` definitions. For Claude Code, copy the repository's `.claude/agents/bench-decider.md` to `~/.claude/agents/bench-decider.md`.
 
 If `bench-router` is not on `PATH`, run `uv tool update-shell` and restart your shell.
 
