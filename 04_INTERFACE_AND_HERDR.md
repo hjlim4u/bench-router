@@ -24,6 +24,7 @@ Global options are `--config-dir`, `--cache-dir`, and `--herdr-session`, placed 
 | `collect --run CWD ID [--run …] --until any\|all [--wait-ms N]` | Monitor settlement or blocked state across multiple runs |
 | `tell --cwd DIR [--run-id ID] --message TEXT` / `--message-file FILE` | Send explicit message to active or resumed interactive run |
 | `answer --cwd DIR [--run-id ID] --option OPTION_ID` | Answer a blocked `acp` run's permission request with one of the offered options |
+| `cancel --cwd DIR [--run-id ID]` | Cancel a live `acp` run's current turn; the session goes on with the next queued `tell` |
 | `stop --cwd DIR [--run-id ID]` / `resume --cwd DIR --run-id ID` | Explicit abort / Reopen completed conversation (no transmission) |
 | `feedback --run-id ID --cwd DIR --outcome success\|partial\|fail` | Record Orchestrator verification outcome |
 | `coordination status\|release\|feedback` | Shared admission & quiescence check followed by release or adoption recording |
@@ -125,9 +126,10 @@ The router validates run ID, nonce, fingerprint, status, UTF-8 validity, regular
 | `tell`: follow-up message | interactive | interactive | – | interactive: queued, sent as the next `session/prompt` of the same session while the run is live (`status: queued`) | – |
 | `resume`: reopen the conversation | interactive | – | – | – | – |
 | `answer`: reply to a `blocked` run | on the board | in the pane | never asks (approvals off) | interactive: `answer --option` replies to the waiting `session/request_permission`; headless never asks (`allow_once`) | caller |
+| `cancel`: end the current turn, keep the session | – | – | – | interactive: `session/cancel`; a waiting permission request is answered `cancelled`, then the next queued `tell` is sent; with none queued the run ends and settles as failed | – |
 | Ready handoff | yes | – | – | – | – |
 
-The `acp` runner uses what `agy acp`, `claude-agent-acp` and `codex-acp` did on 2026-12-14 ([evidence](docs/evidence/2026-12-14-acp-capability-probe.md)). The protocol also offers turn cancel with the session kept (`session/cancel`), `session/resume`/`session/load` and `session/fork`; the runner does not expose them yet. Each would be a new name in its `CAPABILITIES` row, limited to what the agent advertises at `initialize`, and callers keep reading `capabilities`.
+The `acp` runner uses what `agy acp`, `claude-agent-acp` and `codex-acp` did on 2026-12-14 ([evidence](docs/evidence/2026-12-14-acp-capability-probe.md)). The protocol also offers `session/resume`/`session/load` and `session/fork`; the runner does not expose them yet. Each would be a new name in its `CAPABILITIES` row, limited to what the agent advertises at `initialize`, and callers keep reading `capabilities`.
 
 ## States and Follow-up Actions
 

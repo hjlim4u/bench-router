@@ -232,6 +232,11 @@ def _answer(args):
     return herdr.answer_run(args.cwd, args.run_id, args.option)
 
 
+def _cancel(args):
+    from . import herdr
+    return herdr.cancel_run(args.cwd, args.run_id)
+
+
 def _resume(args):
     from . import herdr
     try:
@@ -699,6 +704,14 @@ A blocked acp run lists the waiting permission request and its option ids in
 diagnostic_tail. The host replies with the chosen option and the turn continues;
 collect again. Only interactive acp runs ask; headless ones approve automatically.
 For parallel use the member's router worktree.""",
+    "cancel": """Example: bench-router tell --cwd /absolute/path/to/repo --run-id RUN --message "Stop; do X instead"
+         bench-router cancel --cwd /absolute/path/to/repo --run-id RUN
+Cancels the running turn of an interactive acp run (session/cancel); a waiting
+permission request is answered cancelled. The session stays and takes the next
+message queued with tell, so queue the correction first (`queued` in the output).
+With nothing queued the run ends after the cancelled turn and settles as failed.
+A turn that ends before the cancel arrives is not cancelled.
+For parallel use the member's router worktree.""",
     "tell": """Exactly one of --message or --message-file is required.
 Example: bench-router tell --cwd /absolute/path/to/repo --run-id RUN --message "Check the edge case too"
 The message file must be nonempty UTF-8 text (at most 120 KiB). A settled run needs
@@ -834,6 +847,9 @@ def main(argv=None):
     anp.add_argument("--cwd", required=True, help="run cwd; a parallel member's worktree when --run-id is omitted")
     anp.add_argument("--run-id", help="defaults to the only unsettled run under --cwd")
     anp.add_argument("--option", required=True, help="an optionId the agent offered, as listed in the run's diagnostic_tail")
+    cnp = sub.add_parser("cancel", help="cancel a live acp run's current turn; the session takes the next queued tell")
+    cnp.add_argument("--cwd", required=True, help="run cwd; a parallel member's worktree when --run-id is omitted")
+    cnp.add_argument("--run-id", help="defaults to the only unsettled run under --cwd")
     tp = sub.add_parser("tell", help="relay one explicit message to a live run's agent (board tell); logged, never automatic")
     tp.add_argument("--cwd", required=True, help="run cwd; a parallel member's worktree when --run-id is omitted")
     tp.add_argument("--run-id", help="defaults to the only unsettled run under --cwd")
@@ -870,7 +886,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     try:
-        res = {"init": _init, "refresh": _refresh, "status": _status, "profiles": _profiles, "collect": _collect, "resume": _resume, "tell": _tell, "answer": _answer, "stop": _stop, "prune": _prune, "feedback": _feedback,
+        res = {"init": _init, "refresh": _refresh, "status": _status, "profiles": _profiles, "collect": _collect, "resume": _resume, "tell": _tell, "answer": _answer, "cancel": _cancel, "stop": _stop, "prune": _prune, "feedback": _feedback,
                 "parallel": _parallel, "select": _select, "coordination": _coordination, "wiki": _wiki,
                 "evidence": _evidence, "prompt-guidance": _prompt_guidance}.get(
             args.cmd, _load)(args)

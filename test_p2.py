@@ -2377,7 +2377,7 @@ class P2(unittest.TestCase):
         gate = Path(self.tmp.name) / "go"
         log = self._acp(gate=str(gate))
         out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
-        self.assertEqual((out["backend"], out["capabilities"]), (hd.ACP_BACKEND, ["answer", "tell"]))
+        self.assertEqual((out["backend"], out["capabilities"]), (hd.ACP_BACKEND, ["answer", "cancel", "tell"]))
         self.assertEqual(hd.tell_run(self.cwd, out["run_id"], "second turn")["status"], "queued")
         gate.touch()
         res = self._settle(out)
@@ -2400,6 +2400,32 @@ class P2(unittest.TestCase):
             hd.tell_run(self.cwd, out["run_id"], "too late")
         with self.assertRaisesRegex(r.InputError, "no permission request is waiting"):
             hd.answer_run(self.cwd, out["run_id"], "yes")
+
+    def test_v250_acp_cancel_ends_the_turn_and_the_session_takes_the_queued_message(self):
+        from bench_router import acp
+        log = self._acp(gate=str(Path(self.tmp.name) / "never"))
+        out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
+        self.assertEqual(self._settle(out)["status"], "blocked")
+        hd.answer_run(self.cwd, out["run_id"], "yes")  # turn 1 then works until cancelled
+        hd.tell_run(self.cwd, out["run_id"], "corrected task")
+        sent = hd.cancel_run(self.cwd, out["run_id"])
+        self.assertEqual((sent["status"], sent["turn"], sent["queued"]), ("sent", 1, 1))
+        res = self._settle(out)
+        self.assertEqual((res["status"], res["diagnostic_tail"][:14]), ("blocked", "write result 2"))
+        self.assertEqual(hd.cancel_run(self.cwd, out["run_id"])["queued"], 0)  # cancels while a permission waits
+        self.assertIsNone(acp.pending(self.receipt(out)))
+        res = self._settle(out)
+        self.assertEqual(res["status"], "execution_failed")  # nothing was queued after the cancelled turn
+        calls = [json.loads(x) for x in log.read_text("utf-8").splitlines()]
+        self.assertEqual([c["prompt"] for c in calls if "prompt" in c][1], "corrected task")
+        self.assertEqual([c["permission"] for c in calls if "permission" in c],
+                         [{"outcome": "selected", "optionId": "yes"}, {"outcome": "cancelled"}])
+        self.assertEqual([c["cancel"] for c in calls if "cancel" in c], [1, 2])
+        self.assertEqual([e["state"] for e in hd._events(self.receipt(res))],
+                         ["answered", "queued", "cancel_requested", "delivered", "cancel_requested"])
+        self.assertEqual((Path(self.receipt(res)["run_dir"]) / "output.log").read_text("utf-8").count("turn ended: cancelled"), 2)
+        with self.assertRaisesRegex(r.InputError, "no turn is running"):
+            hd.cancel_run(self.cwd, out["run_id"])
 
     def test_v249_acp_headless_run_never_asks(self):
         log = self._acp()

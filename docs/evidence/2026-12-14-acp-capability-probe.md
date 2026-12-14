@@ -116,3 +116,16 @@ the next `collect` showed the next request. After the fourth answer the run sett
 The first attempt showed the old request once more: `collect` right after `answer` read `acp_pending.json`
 before the host (which checks every 0.2 s) had taken the answer. `acp.pending` now ignores a request that
 already has its answer on file.
+
+## `cancel` smoke (2026-12-15)
+
+Interrupt and correct: interactive `--runner acp` runs in throwaway repos, task "run `sleep N && date > slow.txt`,
+then commit". Once the turn had started, `tell` queued "do not run sleep; create fast.txt containing `corrected`,
+commit it, and finish", then `cancel` (`sent`, `turn: 1`, `queued: 1`).
+
+| Profile | Turn 1 state at `cancel` | What the host did | Turn 2 | Run |
+| --- | --- | --- | --- | --- |
+| `agy-gemini-4-hydrogen-low` | `blocked` on the `sleep 120 …` permission | `session/cancel`, permission answered `cancelled`, turn ended `cancelled` | the queued message; two more permission requests answered `allow` | `completed` / `success`, `fast.txt` committed |
+| `codex-gpt-6-luna-low` | `sleep 300 …` running (no permission asked) | `session/cancel`, turn ended `cancelled` | the queued message | `completed` / `success`, `fast.txt` committed |
+
+No `sleep` process was left after either run.
