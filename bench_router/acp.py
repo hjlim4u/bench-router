@@ -6,7 +6,9 @@ on stdio, opens a session in the worktree, applies the profile's model and effor
 input.txt, then every message `tell` queued meanwhile as a further turn of the same session, and exits. Headless runs
 never ask and any permission request is answered allow_once, as in the local runner. Interactive runs keep the user's
 permission settings, as on herdr-tui: a permission request waits in acp_pending.json (the run collects as `blocked`)
-until `answer` writes acp_answer.json. Other client requests are refused.
+until `answer` writes acp_answer.json. `cancel` names the running turn (acp_turn) in acp_cancel: the host sends
+session/cancel, answers a waiting permission request `cancelled`, and goes on with the next queued message, if any.
+Other client requests are refused.
 
 Measured agents, options and modes: docs/evidence/2026-12-14-acp-capability-probe.md.
 """
@@ -33,7 +35,7 @@ AGENTS = {
 }
 SETUP_S = 180  # initialize/session/config calls; the first npx run downloads the adapter
 QUEUE, CLOSED, LOCK = "acp_queue", "acp_closed", "acp.lock"
-PENDING, ANSWER = "acp_pending.json", "acp_answer.json"
+PENDING, ANSWER, CANCEL, TURN = "acp_pending.json", "acp_answer.json", "acp_cancel", "acp_turn"
 
 
 class AcpError(Exception):
@@ -84,6 +86,11 @@ def pending(rc):
             return None
     except (OSError, ValueError):
         pass
+    try:  # its turn is being cancelled: the host answers it `cancelled`
+        if (rd / CANCEL).read_text("utf-8") == (rd / TURN).read_text("utf-8"):
+            return None
+    except OSError:
+        pass
     return req
 
 
@@ -103,22 +110,43 @@ def answer(rc, option_id):
             "option_id": option_id, "messages_path": str(log)}
 
 
-def _wait_answer(rd, m, title, options):
-    """Publish the request, then block until `answer` names one of its options; the agent waits meanwhile."""
+def cancel(rc):
+    """Cancel the running turn; the session stays open for the next queued message. Ends the run when none is queued."""
+    from . import herdr as h
+    rd = Path(rc["run_dir"])
+    try:
+        turn = int((rd / TURN).read_text("utf-8"))
+    except (OSError, ValueError):
+        turn = None
+    if turn is None or rc["status"] in h.SETTLED_STATUSES:
+        raise r.InputError("no turn is running; collect the run")
+    r.atomic_write(rd / CANCEL, str(turn).encode("utf-8"))  # a turn that ends first is not cancelled
+    queued = len(list((rd / QUEUE).glob("[0-9]*.txt"))) if (rd / QUEUE).exists() else 0
+    log = h._log_event(rc, {"state": "cancel_requested", "turn": turn, "queued": queued})
+    return {"schema_version": r.SCHEMA_VERSION, "status": "sent", "run_id": rc["run_id"], "turn": turn,
+            "queued": queued, "messages_path": str(log)}
+
+
+def _wait_answer(rd, m, title, options, cancelled):
+    """Publish the request, then block until `answer` names one of its options (None once the turn is cancelled)."""
     r.atomic_write(rd / PENDING, json.dumps({"request_id": m["id"], "title": title, "options": [
         {k: o.get(k) for k in ("optionId", "kind", "name")} for o in options]}).encode("utf-8"))
     print(f"\n[acp] waiting for `answer`: {title}", flush=True)
+    choice = None
     while True:
         try:
             a = json.loads((rd / ANSWER).read_text("utf-8"))
             if a.get("request_id") == m["id"]:
+                choice = a["option_id"]
                 break
         except (OSError, ValueError):
             pass
+        if cancelled():
+            break
         time.sleep(0.2)
     (rd / PENDING).unlink()
-    (rd / ANSWER).unlink()
-    return a["option_id"]
+    (rd / ANSWER).unlink(missing_ok=True)
+    return choice
 
 
 def _queue_lock(rd):
@@ -139,18 +167,18 @@ def _next_message(rd):
     return text
 
 
-def _reply(m, ask_dir=None):
+def _reply(m, ask_dir=None, cancelled=lambda: False):
     """Reply to an agent request: permission from `answer` (ask_dir set) or allow_once; anything else refused."""
     if m["method"] == "session/request_permission":
         opts = m["params"].get("options") or []
         title = (m["params"].get("toolCall") or {}).get("title")
         if ask_dir:
-            choice = _wait_answer(ask_dir, m, title, opts)
+            choice = _wait_answer(ask_dir, m, title, opts, cancelled)
         else:
             pick = next((o for o in opts if o.get("kind") == "allow_once"),
                         next((o for o in opts if str(o.get("kind", "")).startswith("allow")), None))
             choice = pick and pick["optionId"]
-        print(f"\n[acp] permission {choice}: {title}", flush=True)
+        print(f"\n[acp] permission {choice or 'cancelled'}: {title}", flush=True)
         outcome = {"outcome": "selected", "optionId": choice} if choice else {"outcome": "cancelled"}
         return {"jsonrpc": "2.0", "id": m["id"], "result": {"outcome": outcome}}
     return {"jsonrpc": "2.0", "id": m["id"], "error": {"code": -32601, "message": f"{m['method']} not offered"}}
@@ -167,8 +195,10 @@ def _show(update):
 class Rpc:
     """JSON-RPC client over the agent's stdio; agent requests are answered while a call waits."""
 
-    def __init__(self, argv, cwd, stderr, ask_dir=None):
-        self.ask_dir = ask_dir
+    def __init__(self, argv, cwd, stderr, run_dir, ask):
+        self.rd, self.ask = Path(run_dir), ask
+        self.sid = self.turn = None  # turn: the running session/prompt, which `cancel` may name
+        self.cancel_sent = False
         self.p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
                                   text=True, encoding="utf-8")
         self.lines, self.n = queue.Queue(), 0
@@ -183,15 +213,33 @@ class Rpc:
         self.p.stdin.write(json.dumps(msg) + "\n")
         self.p.stdin.flush()
 
+    def cancelled(self):
+        """True once `cancel` named the running turn; sends session/cancel the first time."""
+        if self.turn is None:
+            return False
+        if not self.cancel_sent:
+            try:
+                if (self.rd / CANCEL).read_text("utf-8") != str(self.turn):
+                    return False
+            except OSError:
+                return False
+            self._send({"jsonrpc": "2.0", "method": "session/cancel", "params": {"sessionId": self.sid}})
+            self.cancel_sent = True
+            print("\n[acp] cancel sent", flush=True)
+        return True
+
     def call(self, method, params, timeout=None):
         self.n += 1
         self._send({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params})
         end = None if timeout is None else time.monotonic() + timeout
         while True:
             try:
-                line = self.lines.get(timeout=None if end is None else max(0, end - time.monotonic()))
+                line = self.lines.get(timeout=0.2 if end is None else min(0.2, max(0, end - time.monotonic())))
             except queue.Empty:
-                raise AcpError(f"{method}: no answer within {timeout}s") from None
+                if end is not None and time.monotonic() >= end:
+                    raise AcpError(f"{method}: no answer within {timeout}s") from None
+                self.cancelled()
+                continue
             if line is None:
                 raise AcpError(f"{method}: agent exited ({self.p.wait()})")
             try:
@@ -200,7 +248,7 @@ class Rpc:
                 continue
             if "method" in m:
                 if "id" in m:
-                    self._send(_reply(m, self.ask_dir))
+                    self._send(_reply(m, self.rd if self.ask else None, self.cancelled))
                 elif m["method"] == "session/update":
                     _show(m["params"].get("update") or {})
             elif m.get("id") == self.n:
@@ -220,12 +268,13 @@ def run(run_dir, cwd, spec):
     """One session: the task prompt, then queued messages. Returns the exit code the router settles on."""
     rd = Path(run_dir)
     with open(rd / "agent.stderr.log", "ab") as err:
-        agent = Rpc(spec["agent"], cwd, err, rd if spec["ask"] else None)
+        agent = Rpc(spec["agent"], cwd, err, rd, spec["ask"])
         try:
             agent.call("initialize", {"protocolVersion": 1, "clientCapabilities": {},
                                       "clientInfo": {"name": "bench-router", "version": "1"}}, SETUP_S)
             new = agent.call("session/new", {"cwd": cwd, "mcpServers": []}, SETUP_S)
             sid, options = new["sessionId"], new.get("configOptions") or []
+            agent.sid = sid
             for category, value in (("model", spec["model"]), ("thought_level", spec["effort"]), ("mode", spec["mode"])):
                 oid = next((o["id"] for o in options if o.get("category") == category), None)
                 if value and not oid:
@@ -235,9 +284,14 @@ def run(run_dir, cwd, spec):
                                          {"sessionId": sid, "configId": oid, "value": value}, SETUP_S).get("configOptions", options)
             r.atomic_write(rd / "acp.json", json.dumps({"session_id": sid, "config": {
                 o["id"]: o.get("currentValue") for o in options}}).encode("utf-8"))
-            text, stop = (rd / "input.txt").read_text("utf-8"), None
+            text, stop, turn = (rd / "input.txt").read_text("utf-8"), None, 0
             while text is not None:
+                turn += 1
+                r.atomic_write(rd / TURN, str(turn).encode("utf-8"))
+                agent.turn, agent.cancel_sent = turn, False
                 stop = agent.call("session/prompt", {"sessionId": sid, "prompt": [{"type": "text", "text": text}]}).get("stopReason")
+                agent.turn = None
+                (rd / TURN).unlink()
                 print(f"\n[acp] turn ended: {stop}", flush=True)
                 text = _next_message(rd)
             return 0 if stop == "end_turn" else 1
