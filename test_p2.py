@@ -2328,6 +2328,79 @@ class P2(unittest.TestCase):
         self.assertEqual(code, 11)
         self.assertEqual(json.loads(printed.call_args[0][0])["status"], "brand_new_status")
 
+    def test_v245_capabilities_gate_and_report_optional_operations(self):
+        self.assertEqual(hd.capabilities({"backend": hd.BACKEND}), ["resume", "tell"])
+        self.assertEqual(hd.capabilities({"backend": hd.TUI_BACKEND}), ["tell"])
+        for rc in ({"backend": hd.BACKEND, "execution": "headless"}, {"backend": hd.LOCAL_BACKEND},
+                   {"backend": hd.EXTERNAL_BACKEND}, {}):
+            self.assertEqual(hd.capabilities(rc), [])
+        hd._require({"backend": hd.TUI_BACKEND}, "tell")
+        with self.assertRaisesRegex(r.InputError, r"resume: not supported .*supports: collect, stop, tell"):
+            hd._require({"backend": hd.TUI_BACKEND}, "resume")
+        with self.assertRaisesRegex(r.InputError, "tell: not supported by this headless"):
+            hd._require({"backend": hd.BACKEND, "execution": "headless"}, "tell")
+        support = hd.runner_support(lambda name: None)
+        self.assertEqual({n: s["available"] for n, s in support.items()},
+                         {"herdr": False, "herdr-tui": False, "local": True, "acp": True, "external": True})
+        self.assertEqual(support["herdr"]["capabilities"], ["resume", "tell"])
+        self.assertTrue(hd.runner_support(lambda name: "/bin/x")["herdr"]["available"])
+
+    def _acp(self, gate=None, refuse=None):
+        """Run fake_acp.py as the ACP agent for kind claude; returns the path of its call log."""
+        self.enterContext(patch.object(hd, "time", time))  # a real process needs real waiting
+        log = Path(self.tmp.name) / "fake_acp.log"
+        self.enterContext(patch.dict(os.environ, {"FAKE_ACP_LOG": str(log), "FAKE_ACP_GATE": gate or "",
+                                                  "FAKE_ACP_REFUSE": refuse or ""}))
+        from bench_router import acp
+        self.enterContext(patch.dict(acp.AGENTS, {"claude": ([sys.executable, str(Path(__file__).parent / "fake_acp.py")],
+                                                             "full")}))
+        return log
+
+    def _settle(self, out):
+        for _ in range(100):
+            res = hd.collect_run(self.cwd, out["run_id"], 0)
+            if res["status"] not in ("timed_out", "delivery_uncertain"):
+                return res
+            time.sleep(0.1)
+        return res
+
+    def test_v246_acp_runner_holds_a_session_and_queues_tell_as_next_turn(self):
+        gate = Path(self.tmp.name) / "go"
+        log = self._acp(gate=str(gate))
+        out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
+        self.assertEqual((out["backend"], out["capabilities"]), (hd.ACP_BACKEND, ["tell"]))
+        self.assertEqual(hd.tell_run(self.cwd, out["run_id"], "second turn")["status"], "queued")
+        gate.touch()
+        res = self._settle(out)
+        self.assertEqual((res["status"], res["task_outcome"]), ("completed", "success"), res["last_observation"])
+        calls = [json.loads(x) for x in log.read_text("utf-8").splitlines()]
+        self.assertEqual([c["config"] for c in calls if "config" in c], [["model", "m"], ["effort", "high"], ["mode", "full"]])
+        self.assertEqual([c["prompt"][:11] for c in calls if "prompt" in c][1], "second turn")
+        self.assertEqual([c["permission"] for c in calls if "permission" in c][0], {"outcome": "selected", "optionId": "yes"})
+        self.assertEqual([e["state"] for e in hd._events(self.receipt(res))], ["queued", "delivered"])
+        self.assertIn("[acp] turn ended: end_turn", (Path(self.receipt(res)["run_dir"]) / "output.log").read_text("utf-8"))
+        with self.assertRaisesRegex(r.InputError, "ACP session has ended"):
+            hd.tell_run(self.cwd, out["run_id"], "too late")
+
+    def test_v247_acp_refused_model_fails_before_any_prompt(self):
+        log = self._acp(refuse="m")
+        res = self._settle(self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0))
+        self.assertEqual((res["status"], self.receipt(res)["exit_code"]), ("execution_failed", "1"))
+        self.assertNotIn('"prompt"', log.read_text("utf-8"))
+        self.assertIn("[acp] failed: session/set_config_option: unknown value m", (Path(self.receipt(res)["run_dir"]) / "output.log").read_text("utf-8"))
+        from bench_router import acp
+        self.assertEqual(acp.probe({"kind": "agy"}, lambda _: None), "acp_launcher_not_found")
+        self.assertEqual(acp.probe({"kind": "custom"}, which), "acp_agent_unsupported")
+        self.assertIsNone(acp.probe({"kind": "codex"}, which))
+
+    def test_v248_acp_stop_ends_host_and_agent(self):
+        gate = Path(self.tmp.name) / "never"
+        self._acp(gate=str(gate))
+        out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
+        self.assertEqual(hd.stop_run(self.cwd, out["run_id"])["status"], "stop_sent")
+        res = self._settle(out)
+        self.assertEqual((res["status"], self.receipt(res)["process_exited"]), ("execution_failed", True))
+
 
 class P2Availability(unittest.TestCase):
     def test_agy_native_model_list_precedes_codexbar_quota(self):
