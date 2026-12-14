@@ -26,6 +26,7 @@ def send(msg):
     sys.stdout.flush()
 
 
+note(argv=sys.argv[1:])
 cwd, turns = None, 0
 while line := sys.stdin.readline():
     m = json.loads(line)
@@ -47,8 +48,8 @@ while line := sys.stdin.readline():
         turns += 1
         text = p["prompt"][0]["text"]
         note(prompt=text[:40])
-        send({"jsonrpc": "2.0", "id": "perm", "method": "session/request_permission", "params": {
-            "sessionId": "s1", "toolCall": {"toolCallId": "t", "title": "write result"},
+        send({"jsonrpc": "2.0", "id": f"perm{turns}", "method": "session/request_permission", "params": {
+            "sessionId": "s1", "toolCall": {"toolCallId": "t", "title": f"write result {turns}"},
             "options": [{"optionId": "no", "kind": "reject_once", "name": "No"},
                         {"optionId": "yes", "kind": "allow_once", "name": "Yes"}]}})
         note(permission=json.loads(sys.stdin.readline())["result"]["outcome"])

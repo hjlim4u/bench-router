@@ -32,7 +32,7 @@ RUNNERS = {"herdr": BACKEND, "herdr-tui": TUI_BACKEND, "local": LOCAL_BACKEND, "
 RUNNER_BINS = {"herdr": (PROJECTS_BIN, HERDR_BIN), "herdr-tui": (TUI_BIN,)}
 # Optional operations of an interactive run, per backend; collect and stop work on every run, and a headless run
 # takes neither. This table gates the commands and is what output() and status report: a new runner adds a row.
-CAPABILITIES = {BACKEND: ("resume", "tell"), TUI_BACKEND: ("tell",), ACP_BACKEND: ("tell",)}
+CAPABILITIES = {BACKEND: ("resume", "tell"), TUI_BACKEND: ("tell",), ACP_BACKEND: ("answer", "tell")}
 OBSERVE_FLOOR_S = 2  # one task observation; keeps calls inside a 5s task budget
 MAX_PROMPT_ARG_BYTES = 120 * 1024  # the prompt is one argv entry (--desc); Linux caps one at 128 KiB
 DISCOVERED_KIND = {"claude": ("claude", "claude-code", "--model"),
@@ -1158,6 +1158,14 @@ def tell_run(cwd, run_id, text, runner=subprocess.run):
     return {"schema_version": r.SCHEMA_VERSION, "status": "delivery_uncertain" if err else "sent",
             "run_id": rc["run_id"], "thread_id": rc.get("thread_id"), "sha256": digest, "messages_path": str(log),
             **({"error": err} if err else {})}
+
+
+def answer_run(cwd, run_id, option_id):
+    """Answer a blocked run's permission request with one of the options the agent offered. Never automatic."""
+    rc = _target(os.path.realpath(cwd), run_id)
+    _require(rc, "answer")
+    from . import acp
+    return acp.answer(rc, option_id)
 
 
 def stop_run(cwd, run_id, runner=subprocess.run):

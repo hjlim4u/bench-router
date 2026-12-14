@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import routing as r
 
-EXIT = {"selected": 0, "completed": 0, "ok": 0, "recorded": 0, "sent": 0, "stop_sent": 0, "blocked": 10, "timed_out": 11, "waiting": 11, "skipped": 11, "handed_off": 11,
+EXIT = {"selected": 0, "completed": 0, "ok": 0, "recorded": 0, "sent": 0, "queued": 0, "stop_sent": 0, "blocked": 10, "timed_out": 11, "waiting": 11, "skipped": 11, "handed_off": 11,
         "delivery_uncertain": 11, "execution_failed": 12, "result_invalid": 12, "no_eligible_profile": 13,
         "conflict": 14, "stale_assessment": 14, "partial_failure": 16, "failed": 16,
         "decision_required": 17, "decision_unavailable": 17}
@@ -225,6 +225,11 @@ def _tell(args):
             raise r.InputError(f"message file over {herdr.MAX_PROMPT_ARG_BYTES} bytes")
         text = path.read_text("utf-8")
     return herdr.tell_run(args.cwd, args.run_id, text)
+
+
+def _answer(args):
+    from . import herdr
+    return herdr.answer_run(args.cwd, args.run_id, args.option)
 
 
 def _resume(args):
@@ -689,6 +694,11 @@ assessment in decision.json; receipt, results, feedback and logs stay.""",
     "resume": """Example: bench-router resume --cwd /absolute/path/to/repo --run-id RUN
 Reopens the completed agent's conversation without sending a message. Use tell
 afterwards to provide new instructions. For parallel use the router worktree.""",
+    "answer": """Example: bench-router answer --cwd /absolute/path/to/repo --run-id RUN --option allow
+A blocked acp run lists the waiting permission request and its option ids in
+diagnostic_tail. The host replies with the chosen option and the turn continues;
+collect again. Only interactive acp runs ask; headless ones approve automatically.
+For parallel use the member's router worktree.""",
     "tell": """Exactly one of --message or --message-file is required.
 Example: bench-router tell --cwd /absolute/path/to/repo --run-id RUN --message "Check the edge case too"
 The message file must be nonempty UTF-8 text (at most 120 KiB). A settled run needs
@@ -820,6 +830,10 @@ def main(argv=None):
     sp = sub.add_parser("resume", help="reopen a completed run's agent in the same conversation; sends nothing")
     sp.add_argument("--run-id", required=True, help="completed run ID whose agent conversation to reopen")
     sp.add_argument("--cwd", required=True, help="the run's input repository path; for parallel use the member's router worktree")
+    anp = sub.add_parser("answer", help="answer a blocked acp run's permission request with an offered option; logged, never automatic")
+    anp.add_argument("--cwd", required=True, help="run cwd; a parallel member's worktree when --run-id is omitted")
+    anp.add_argument("--run-id", help="defaults to the only unsettled run under --cwd")
+    anp.add_argument("--option", required=True, help="an optionId the agent offered, as listed in the run's diagnostic_tail")
     tp = sub.add_parser("tell", help="relay one explicit message to a live run's agent (board tell); logged, never automatic")
     tp.add_argument("--cwd", required=True, help="run cwd; a parallel member's worktree when --run-id is omitted")
     tp.add_argument("--run-id", help="defaults to the only unsettled run under --cwd")
@@ -856,7 +870,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     try:
-        res = {"init": _init, "refresh": _refresh, "status": _status, "profiles": _profiles, "collect": _collect, "resume": _resume, "tell": _tell, "stop": _stop, "prune": _prune, "feedback": _feedback,
+        res = {"init": _init, "refresh": _refresh, "status": _status, "profiles": _profiles, "collect": _collect, "resume": _resume, "tell": _tell, "answer": _answer, "stop": _stop, "prune": _prune, "feedback": _feedback,
                 "parallel": _parallel, "select": _select, "coordination": _coordination, "wiki": _wiki,
                 "evidence": _evidence, "prompt-guidance": _prompt_guidance}.get(
             args.cmd, _load)(args)

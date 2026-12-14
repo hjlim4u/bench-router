@@ -103,3 +103,16 @@ hello.txt", then `tell` "also create bye.txt", then `collect --wait-ms 400000`.
 
 `agy` took `gemini-4-hydrogen-low` as `gemini-4-hydrogen` with `thought_level=low`; Claude's adapter mapped
 `claude-haiku-5-5` to its alias `haiku`.
+
+## `answer` smoke (2026-12-15)
+
+An interactive `--runner acp` run of `agy-gemini-4-hydrogen-low` (no `--dangerously-skip-permissions`) in a
+throwaway repo, task "run `date > stamp.txt`, then commit stamp.txt". agy asked four times, once per shell command:
+`date > stamp.txt && cat stamp.txt`, `git add … && git commit …`, a `git config user.name/email … && git commit`
+retry (the repo had no identity), and `sha256sum` of `result.md`. Each time `collect` returned `blocked` with
+`diagnostic_tail` "COMMAND: allow (allow_once), deny (reject_once)", `answer --option allow` returned `sent`, and
+the next `collect` showed the next request. After the fourth answer the run settled `completed` / `success`.
+
+The first attempt showed the old request once more: `collect` right after `answer` read `acp_pending.json`
+before the host (which checks every 0.2 s) had taken the answer. `acp.pending` now ignores a request that
+already has its answer on file.
