@@ -371,12 +371,12 @@ def _wiki(args):
 
 
 def _status(args):
-    from . import data
+    from . import data, herdr
     try:
         cfg_hash = r.config_hash(*_config(args))
     except r.InputError:
         cfg_hash = None
-    return data.status(args.cache_dir, datetime.now(timezone.utc), cfg_hash)
+    return {**data.status(args.cache_dir, datetime.now(timezone.utc), cfg_hash), "runners": herdr.runner_support()}
 
 
 def _profiles(args):
@@ -730,10 +730,11 @@ def main(argv=None):
     ap.add_argument("--herdr-space", "--herdr-session", dest="herdr_session", metavar="SPACE",
                     default=os.environ.get("BENCH_ROUTER_SPACE") or os.environ.get("BENCH_ROUTER_HERDR_SESSION") or None,
                     help="local Shepherdr space id for dispatch (BENCH_ROUTER_SPACE); --herdr-session is a legacy alias")
-    ap.add_argument("--runner", choices=("auto", "herdr", "herdr-tui", "local", "external"),
+    ap.add_argument("--runner", choices=("auto", "herdr", "herdr-tui", "local", "acp", "external"),
                     default=os.environ.get("BENCH_ROUTER_RUNNER") or "auto",
                     help="live route/parallel executor: Shepherdr task/core terminal, herdr-tui agent (or headless one-shot CLI) in its own "
-                         "herdr TUI workspace, local one-shot CLI subprocess (headless tasks), "
+                         "herdr TUI workspace, local one-shot CLI subprocess (headless tasks), acp (a local Agent "
+                         "Client Protocol session; tell queues follow-up turns), "
                          "or external (returns an invocation; you run the agent, then collect). auto = herdr when "
                          "herdr-task and hc are on PATH, else local. Recorded runs keep theirs (default: %(default)s)")
     rp = sub.add_parser("route", help="select a profile and delegate via Shepherdr (--dry-run: select only)")

@@ -86,7 +86,7 @@ Default evaluate formats 1 and 2 provide candidate `quality`, `coverage`, `cover
 
 Legacy vendor-guided selection schemas 3.0 and 4.0 must be re-evaluated. `select` returns a 6.0 record within the `selection` object of a schema 1.0 envelope; only that object should be used as input. Schemas 5.0 and 6.0 include replayable task, stages, evaluation, uncertainty, and input digests. For field details, refer to [Upstream Integration](docs/orchestrator.md).
 
-Live responses append: `receipt_path`, result path, `task_outcome`, `delivery_state`, `reassignment`, `coordination_key`, `thread_id`, `worktree`, `branch`, etc. On `completed`, the result path is a valid absolute path. Per-source dates are preserved rather than collapsed into a single composite date.
+Live responses append: `receipt_path`, result path, `task_outcome`, `delivery_state`, `reassignment`, `coordination_key`, `thread_id`, `worktree`, `branch`, `capabilities` (see [Run Capabilities](#run-capabilities)), etc. On `completed`, the result path is a valid absolute path. Per-source dates are preserved rather than collapsed into a single composite date.
 
 ## Execution and Deduplication
 
@@ -114,6 +114,19 @@ The worker completes `result.md` within `.bench-router/runs/<run_id>/` in its wo
 Manifest `status` is `success|partial|fail`, and `checks.outcome` is `passed|failed|not_run`. `checks` accepts an empty array and represents the worker's claims; the router does not automatically execute these commands. The Markdown file records modifications, verifications, and incomplete items. Examples: [result.synthetic.json](examples/result.synthetic.json) and [result.synthetic.md](examples/result.synthetic.md).
 
 The router validates run ID, nonce, fingerprint, status, UTF-8 validity, regular file status, path locality, symlink escaping, size, and hash. `result.md` must be non-empty and ≤10 MiB; the manifest must be ≤64 KiB. Validated results are copied to the original cwd run directory. A `DONE` terminal line is secondary telemetry and does not substitute for the result contract. The nonce prevents confusion with stale files but does not serve as an anti-tamper security token.
+
+## Run Capabilities
+
+`collect` and `stop` work on every run. Other operations are optional: the `CAPABILITIES` table in `bench_router/herdr.py` names them per backend, gates the commands, and is reported as `capabilities` in every live response and per runner in `status` (`runners.<name>.available`, `runners.<name>.capabilities`). A caller reads those fields instead of branching on the runner name; an unsupported operation fails with `<op>: not supported … (supports: …)` and sends nothing. A headless run has no optional operations.
+
+| Operation | `herdr` (Shepherdr board) | `herdr-tui` | `local` (one-shot CLI) | `acp` | `external` |
+|---|---|---|---|---|---|
+| `tell`: follow-up message | interactive | interactive | – | interactive: queued, sent as the next `session/prompt` of the same session while the run is live (`status: queued`) | – |
+| `resume`: reopen the conversation | interactive | – | – | – | – |
+| Answer a `blocked` run | on the board | in the pane | never asks (approvals off) | never blocks: `session/request_permission` is answered `allow_once` | caller |
+| Ready handoff | yes | – | – | – | – |
+
+The `acp` runner uses what `agy acp`, `claude-agent-acp` and `codex-acp` did on 2026-12-14 ([evidence](docs/evidence/2026-12-14-acp-capability-probe.md)). The protocol also offers turn cancel with the session kept (`session/cancel`), `session/resume`/`session/load` and `session/fork`; the runner does not expose them yet. Each would be a new name in its `CAPABILITIES` row, limited to what the agent advertises at `initialize`, and callers keep reading `capabilities`.
 
 ## States and Follow-up Actions
 

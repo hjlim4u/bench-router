@@ -1,6 +1,7 @@
 """Herdr-free execution behind the same receipts, admission and result contract as herdr.py.
 
 local: the profile's one-shot CLI runs as a detached local subprocess in a router git worktree.
+acp: as local, but the subprocess is the ACP host (acp.py), which keeps one agent session open for `tell`.
 herdr-tui: the same one-shot CLI, typed into the root pane of its own herdr TUI workspace (herdr CLI only, no
 plugin), so a human can watch it; the workspace is closed once the run settles.
 external: the router prepares worktree, prompt and receipt, returns an `invocation`, and the caller runs the
@@ -207,6 +208,11 @@ def start(rc, prompt, profile, wait_ms, runner=subprocess.run):
                              f"{h.MAX_PROMPT_ARG_BYTES} bytes; nothing started")
     elif rc["backend"] in (h.LOCAL_BACKEND, h.TUI_BACKEND) and argv is None:
         return _fail(rc, f"{rc['backend']}: no one-shot CLI for kind {profile.get('kind')!r} or args beyond model/effort")
+    if rc["backend"] == h.ACP_BACKEND:
+        from . import acp
+        me = h.model_effort(profile) if profile.get("kind") in acp.AGENTS else None
+        if me is None:
+            return _fail(rc, f"acp: no ACP agent for kind {profile.get('kind')!r} or args beyond model/effort; nothing started")
     try:
         _prepare(rc, prompt)
     except (r.InputError, OSError) as e:
@@ -223,14 +229,16 @@ def start(rc, prompt, profile, wait_ms, runner=subprocess.run):
         return _start_tui(rc, argv, runner, wait_ms, (profile, prompt) if chat else None)
     rc["delivery_state"] = "submission_attempted"
     h.save(rc)  # Persist before starting: a lost response must never start a second CLI.
+    # acp: the host process speaks ACP to the agent and writes exit_code itself; the rest is the local path
+    cmd, env = acp.host(rc, profile, *me) if rc["backend"] == h.ACP_BACKEND else (["sh", "-c", h.headless_script(rc, argv)], None)
     try:
         with open(Path(rc["run_dir"]) / "output.log", "wb") as log:
-            # A new session makes the pid a process group: stop ends the shell and the CLI together.
-            p = subprocess.Popen(["sh", "-c", h.headless_script(rc, argv)], stdin=subprocess.DEVNULL, stdout=log,
-                                 stderr=subprocess.STDOUT, start_new_session=True)
+            # A new session makes the pid a process group: stop ends the shell (or host) and the agent together.
+            p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                 start_new_session=True, env=env)
     except OSError as e:
         rc["process_exited"] = True
-        return _fail(rc, f"local: could not start sh ({e})")
+        return _fail(rc, f"{rc['backend']}: could not start {cmd[0]} ({e})")
     rc["pid"] = p.pid
     h.save(rc)
     if rc.get("codex_notify_thread"):

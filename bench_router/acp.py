@@ -1,0 +1,201 @@
+"""ACP runner: a detached host process holds one Agent Client Protocol session for a run.
+
+The router starts `python -m bench_router.acp` like the local runner's one-shot CLI: same router worktree, process
+group, output.log and exit_code, so collect and stop reuse the local paths. The host starts the profile's ACP agent
+on stdio, opens a session in the worktree, applies the profile's model and effort as session config options, sends
+input.txt, then every message `tell` queued meanwhile as a further turn of the same session, and exits. Permission
+requests are answered allow_once (approvals off, as in the local runner); other client requests are refused.
+
+Measured agents, options and modes: docs/evidence/2026-12-14-acp-capability-probe.md.
+"""
+import hashlib
+import json
+import os
+import queue
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+from . import locking
+from . import routing as r
+
+# kind -> (ACP stdio server argv, the session mode that never asks, or None). Adapter versions are pinned to the
+# measured ones; agy's own flag approves everything, so its mode stays the default.
+AGENTS = {
+    "agy": (["agy", "acp", "--dangerously-skip-permissions"], None),
+    "claude": (["npx", "-y", "@agentclientprotocol/claude-agent-acp@0.117.1"], "bypassPermissions"),
+    "codex": (["npx", "-y", "@agentclientprotocol/codex-acp@2.14.1"], "agent-full-access"),
+}
+SETUP_S = 180  # initialize/session/config calls; the first npx run downloads the adapter
+QUEUE, CLOSED, LOCK = "acp_queue", "acp_closed", "acp.lock"
+
+
+class AcpError(Exception):
+    pass
+
+
+def probe(p, which):
+    """Reason the ACP runner cannot run this profile, or None."""
+    if p.get("kind") not in AGENTS:
+        return "acp_agent_unsupported"
+    return None if which(AGENTS[p["kind"]][0][0]) else "acp_launcher_not_found"
+
+
+def host(rc, profile, model, effort):
+    """(argv, env) of the host process; env makes this package importable from the worktree."""
+    root = str(Path(__file__).resolve().parent.parent)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, (root, os.environ.get("PYTHONPATH"))))}
+    agent, mode = AGENTS[profile["kind"]]
+    spec = {"agent": agent, "model": model, "effort": effort, "mode": mode}  # resolved here: the host reads no tables
+    return [sys.executable, "-m", "bench_router.acp", rc["run_dir"], rc["worktree"], json.dumps(spec)], env
+
+
+def tell(rc, text):
+    """Queue one message as the session's next turn. Refused once the host has taken its last turn."""
+    from . import herdr as h
+    rd, digest = Path(rc["run_dir"]), hashlib.sha256(text.encode("utf-8")).hexdigest()
+    with locking.exclusive(rd / LOCK, r.InputError("ACP message queue is busy; retry"), wait_s=5):
+        if (rd / CLOSED).exists() or rc["status"] in h.SETTLED_STATUSES:
+            raise r.InputError("the run's ACP session has ended; dispatch a new round")
+        (rd / QUEUE).mkdir(exist_ok=True)
+        r.atomic_write(rd / QUEUE / f"{time.time_ns():020d}.txt", text.encode("utf-8"))
+        log = h._log_event(rc, {"sha256": digest, "state": "queued", "bytes": len(text.encode("utf-8")), "text": text})
+    return {"schema_version": r.SCHEMA_VERSION, "status": "queued", "run_id": rc["run_id"], "thread_id": None,
+            "sha256": digest, "messages_path": str(log)}
+
+
+def _queue_lock(rd):
+    return locking.exclusive(rd / LOCK, AcpError("ACP message queue is busy"), wait_s=30)
+
+
+def _next_message(rd):
+    """The oldest queued message, or None after marking the session closed to new messages."""
+    from . import herdr as h
+    with _queue_lock(rd):
+        files = sorted((rd / QUEUE).glob("[0-9]*.txt")) if (rd / QUEUE).exists() else []
+        if not files:
+            (rd / CLOSED).touch()
+            return None
+        text = files[0].read_text("utf-8")
+        files[0].unlink()
+    h._log_event({"run_dir": str(rd)}, {"sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), "state": "delivered"})
+    return text
+
+
+def _answer(m):
+    if m["method"] == "session/request_permission":
+        opts = m["params"].get("options") or []
+        pick = next((o for o in opts if o.get("kind") == "allow_once"),
+                    next((o for o in opts if str(o.get("kind", "")).startswith("allow")), None))
+        print(f"\n[acp] permission {pick and pick['kind']}: {(m['params'].get('toolCall') or {}).get('title')}", flush=True)
+        outcome = {"outcome": "selected", "optionId": pick["optionId"]} if pick else {"outcome": "cancelled"}
+        return {"jsonrpc": "2.0", "id": m["id"], "result": {"outcome": outcome}}
+    return {"jsonrpc": "2.0", "id": m["id"], "error": {"code": -32601, "message": f"{m['method']} not offered"}}
+
+
+def _show(update):
+    kind = update.get("sessionUpdate")
+    if kind == "agent_message_chunk" and (update.get("content") or {}).get("type") == "text":
+        print(update["content"]["text"], end="", flush=True)
+    elif kind == "tool_call":
+        print(f"\n[acp] tool: {update.get('title')}", flush=True)
+
+
+class Rpc:
+    """JSON-RPC client over the agent's stdio; agent requests are answered while a call waits."""
+
+    def __init__(self, argv, cwd, stderr):
+        self.p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
+                                  text=True, encoding="utf-8")
+        self.lines, self.n = queue.Queue(), 0
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self):
+        for line in self.p.stdout:
+            self.lines.put(line)
+        self.lines.put(None)
+
+    def _send(self, msg):
+        self.p.stdin.write(json.dumps(msg) + "\n")
+        self.p.stdin.flush()
+
+    def call(self, method, params, timeout=None):
+        self.n += 1
+        self._send({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params})
+        end = None if timeout is None else time.monotonic() + timeout
+        while True:
+            try:
+                line = self.lines.get(timeout=None if end is None else max(0, end - time.monotonic()))
+            except queue.Empty:
+                raise AcpError(f"{method}: no answer within {timeout}s") from None
+            if line is None:
+                raise AcpError(f"{method}: agent exited ({self.p.wait()})")
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            if "method" in m:
+                if "id" in m:
+                    self._send(_answer(m))
+                elif m["method"] == "session/update":
+                    _show(m["params"].get("update") or {})
+            elif m.get("id") == self.n:
+                if "error" in m:
+                    raise AcpError(f"{method}: {(m['error'] or {}).get('message')}")
+                return m.get("result") or {}
+
+    def close(self):
+        self.p.terminate()
+        try:
+            self.p.wait(10)
+        except subprocess.TimeoutExpired:
+            self.p.kill()
+
+
+def run(run_dir, cwd, spec):
+    """One session: the task prompt, then queued messages. Returns the exit code the router settles on."""
+    rd = Path(run_dir)
+    with open(rd / "agent.stderr.log", "ab") as err:
+        agent = Rpc(spec["agent"], cwd, err)
+        try:
+            agent.call("initialize", {"protocolVersion": 1, "clientCapabilities": {},
+                                      "clientInfo": {"name": "bench-router", "version": "1"}}, SETUP_S)
+            new = agent.call("session/new", {"cwd": cwd, "mcpServers": []}, SETUP_S)
+            sid, options = new["sessionId"], new.get("configOptions") or []
+            for category, value in (("model", spec["model"]), ("thought_level", spec["effort"]), ("mode", spec["mode"])):
+                oid = next((o["id"] for o in options if o.get("category") == category), None)
+                if value and not oid:
+                    raise AcpError(f"agent offers no {category} option for {value!r}; nothing sent")
+                if value:  # an agent may map the value (claude-opus-5-5 -> opus); a refused value is an error
+                    options = agent.call("session/set_config_option",
+                                         {"sessionId": sid, "configId": oid, "value": value}, SETUP_S).get("configOptions", options)
+            r.atomic_write(rd / "acp.json", json.dumps({"session_id": sid, "config": {
+                o["id"]: o.get("currentValue") for o in options}}).encode("utf-8"))
+            text, stop = (rd / "input.txt").read_text("utf-8"), None
+            while text is not None:
+                stop = agent.call("session/prompt", {"sessionId": sid, "prompt": [{"type": "text", "text": text}]}).get("stopReason")
+                print(f"\n[acp] turn ended: {stop}", flush=True)
+                text = _next_message(rd)
+            return 0 if stop == "end_turn" else 1
+        finally:
+            agent.close()
+
+
+def main(argv):
+    run_dir, cwd, spec = argv
+    rd, code = Path(run_dir), 1
+    try:
+        code = run(run_dir, cwd, json.loads(spec))
+    except Exception as e:  # the router reads the reason from output.log and settles on the exit code
+        print(f"\n[acp] failed: {e}", flush=True)
+    finally:
+        with _queue_lock(rd):  # after a failure, refuse further tell; queued messages stay undelivered
+            (rd / CLOSED).touch()
+        r.atomic_write(rd / "exit_code", f"{code}\n".encode("utf-8"))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
