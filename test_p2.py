@@ -2377,7 +2377,7 @@ class P2(unittest.TestCase):
         gate = Path(self.tmp.name) / "go"
         log = self._acp(gate=str(gate))
         out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
-        self.assertEqual((out["backend"], out["capabilities"]), (hd.ACP_BACKEND, ["answer", "cancel", "tell"]))
+        self.assertEqual((out["backend"], out["capabilities"]), (hd.ACP_BACKEND, ["answer", "cancel", "fork", "resume", "tell"]))
         self.assertEqual(hd.tell_run(self.cwd, out["run_id"], "second turn")["status"], "queued")
         gate.touch()
         res = self._settle(out)
@@ -2426,6 +2426,75 @@ class P2(unittest.TestCase):
         self.assertEqual((Path(self.receipt(res)["run_dir"]) / "output.log").read_text("utf-8").count("turn ended: cancelled"), 2)
         with self.assertRaisesRegex(r.InputError, "no turn is running"):
             hd.cancel_run(self.cwd, out["run_id"])
+
+    def test_v251_acp_resume_reopens_a_settled_run_for_tell(self):
+        from bench_router import acp
+        from bench_router import coordination as co
+        log = self._acp()
+        out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
+        self.assertEqual(self._settle(out)["status"], "blocked")
+        self.assertEqual(self._answer(out, "yes")["status"], "completed")
+        key = co.key_for(self.receipt(out))
+        self.assertFalse(co.load(key)["active"])
+        with self.assertRaisesRegex(r.InputError, "`resume` it"):
+            hd.tell_run(self.cwd, out["run_id"], "too late")
+        with patch.object(co, "MAX_ACTIVE", 0), self.assertRaisesRegex(r.InputError, "active task limit"):
+            hd.resume_run(self.cwd, out["run_id"])
+        got = hd.resume_run(self.cwd, out["run_id"])
+        self.assertEqual((got["status"], got["resumed"]["session_id"], got["task_outcome"]), ("timed_out", "s1", None))
+        self.assertTrue(co.load(key)["active"])  # holds an admission slot again
+        with self.assertRaisesRegex(r.InputError, "still live"):
+            hd.resume_run(self.cwd, out["run_id"])
+        self.assertEqual(hd.tell_run(self.cwd, out["run_id"], "follow-up")["status"], "queued")
+        self.assertEqual(self._settle(out)["diagnostic_tail"][:14], "write result 1")  # the new agent process counts from 1
+        res = self._answer(out, "yes")
+        self.assertEqual((res["status"], res["task_outcome"]), ("completed", "success"), res["last_observation"])
+        self.assertFalse(co.load(key)["active"])
+        with patch.object(acp, "RESUME_IDLE_S", 0.3):  # no tell: the session closes again, the result stays valid
+            hd.resume_run(self.cwd, out["run_id"])
+        res = self._settle(out)
+        self.assertEqual((res["status"], self.receipt(res)["exit_code"]), ("completed", "0"), res["last_observation"])
+        calls = [json.loads(x) for x in log.read_text("utf-8").splitlines()]
+        self.assertEqual([c["resume"] for c in calls if "resume" in c], ["s1", "s1"])
+        self.assertEqual([c["prompt"] for c in calls if "prompt" in c][1:], ["follow-up"])
+        self.assertEqual([e["state"] for e in hd._events(self.receipt(res))],
+                         ["answered", "resumed", "queued", "delivered", "answered", "resumed"])
+        self.assertEqual((Path(self.receipt(res)["run_dir"]) / "output.log").read_text("utf-8").count("[acp] resumed session s1"), 2)
+
+    def test_v252_acp_fork_starts_from_the_source_branch_and_session(self):
+        from bench_router import acp
+        log = self._acp()
+        src = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
+        fork = (self.cwd, src["run_id"])
+        with self.assertRaisesRegex(r.InputError, "settled acp run required"):
+            self.run_(FakeProjects(), self.task(task_id="f1"), backend=hd.ACP_BACKEND, wait_ms=0, fork=fork)
+        self.assertEqual(self._settle(src)["status"], "blocked")
+        self.assertEqual(self._answer(src, "yes")["status"], "completed")
+        wt = self.receipt(src)["worktree"]
+        Path(wt, "explored.txt").write_text("found\n")
+        for cmd in (["add", "explored.txt"], ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "x"]):
+            subprocess.run(["git", "-C", wt, *cmd], check=True)
+        with self.assertRaisesRegex(r.InputError, "needs --runner acp"):
+            self.run_(FakeProjects(), self.task(task_id="f1"), backend=hd.LOCAL_BACKEND, fork=fork)
+        with self.assertRaisesRegex(r.InputError, "source run's profile a"):
+            hd.dispatch(self.task(task_id="f1"), self.cfg, MAPPING, None, [], profile_id="b", backend=hd.ACP_BACKEND, fork=fork)
+        out = self.run_(FakeProjects(), self.task(task_id="f1", prompt="try variant one"), backend=hd.ACP_BACKEND,
+                        wait_ms=0, fork=fork)
+        self.assertEqual(self._settle(out)["status"], "blocked")
+        res = self._answer(out, "yes")
+        self.assertEqual((res["status"], res["task_outcome"]), ("completed", "success"), res["last_observation"])
+        rc = self.receipt(res)
+        self.assertEqual(Path(rc["worktree"], "explored.txt").read_text(), "found\n")  # the source's work
+        self.assertEqual((rc["acp_fork"]["run_id"], "fork" in rc["acp_spec"]), (src["run_id"], False))
+        self.assertEqual(json.loads((Path(rc["run_dir"]) / "acp.json").read_text())["session_id"], "fork-s1")
+        with patch.object(acp, "RESUME_IDLE_S", 0.3):  # the fork's resume reopens the fork's own session
+            hd.resume_run(self.cwd, out["run_id"])
+        self.assertEqual(self._settle(out)["status"], "completed")
+        calls = [json.loads(x) for x in log.read_text("utf-8").splitlines()]
+        self.assertEqual(([c["fork"] for c in calls if "fork" in c], [c["resume"] for c in calls if "resume" in c]),
+                         (["s1"], ["fork-s1"]))
+        self.assertEqual([c["prompt"][:15] for c in calls if "prompt" in c][1], "try variant one")
+        self.assertEqual([c["config"] for c in calls if "config" in c][2:], [["model", "m"], ["effort", "high"]] * 2)
 
     def test_v249_acp_headless_run_never_asks(self):
         log = self._acp()

@@ -2,6 +2,7 @@
 
 FAKE_ACP_LOG: JSON lines of what it was asked. FAKE_ACP_GATE: turn 1 waits until this file exists.
 FAKE_ACP_REFUSE: a config value it rejects. A session/cancel ends the turn with stopReason cancelled.
+session/resume reopens the session it names; session/fork answers fork-<id>. Turns count again from 1 in each process.
 """
 import json
 import os
@@ -53,10 +54,14 @@ cwd, turns = None, 0
 while (m := read()) is not None:
     i, p = m.get("id"), m.get("params") or {}
     if m["method"] == "initialize":
-        send({"jsonrpc": "2.0", "id": i, "result": {"protocolVersion": 1, "agentCapabilities": {}}})
-    elif m["method"] == "session/new":
+        send({"jsonrpc": "2.0", "id": i, "result": {"protocolVersion": 1, "agentCapabilities": {
+            "sessionCapabilities": {"resume": {}, "fork": {}}}}})
+    elif m["method"] in ("session/new", "session/resume", "session/fork"):
         cwd = p["cwd"]
-        send({"jsonrpc": "2.0", "id": i, "result": {"sessionId": "s1", "configOptions": [
+        if m["method"] != "session/new":
+            note(**{m["method"][8:]: p["sessionId"]})
+        sid = f"fork-{p['sessionId']}" if m["method"] == "session/fork" else "s1"
+        send({"jsonrpc": "2.0", "id": i, "result": {"sessionId": sid, "configOptions": [
             {"id": "model", "category": "model"}, {"id": "effort", "category": "thought_level"},
             {"id": "mode", "category": "mode"}]}})
     elif m["method"] == "session/set_config_option":

@@ -324,6 +324,11 @@ class P3(unittest.TestCase):
         self.assertEqual(self.group(schema_version="2.0", tasks=entries[:2])["fanout"], 8)
         with self.assertRaisesRegex(r.InputError, "total agents"):
             self.group(schema_version="2.0", tasks=entries)
+        forked = {**entries[2], "fork_from": {"cwd": self.cwd, "run_id": "r1"}}
+        self.assertEqual(self.group(schema_version="2.0", tasks=[forked, entries[0]])["forks"], [(self.cwd, "r1"), None])
+        for bad in ({"cwd": self.cwd}, {"cwd": self.cwd, "run_id": ""}, "r1"):
+            with self.assertRaisesRegex(r.InputError, "fork_from"):
+                self.group(schema_version="2.0", tasks=[{**entries[2], "fork_from": bad}])
 
     def test_v36_board_members_are_not_told_to_leave_work_uncommitted(self):
         # Shepherdr's ready refuses a worktree with uncommitted changes, so only Herdr-free members keep theirs uncommitted.

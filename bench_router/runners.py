@@ -7,11 +7,14 @@ plugin), so a human can watch it; the workspace is closed once the run settles.
 external: the router prepares worktree, prompt and receipt, returns an `invocation`, and the caller runs the
 agent however its environment allows (API, host Agent tool, remote job); `collect` then checks the result files.
 """
+import json
 import os
 import re
 import shlex
+import shutil
 import signal
 import subprocess
+from datetime import timedelta
 from pathlib import Path
 
 from . import herdr as h
@@ -21,8 +24,8 @@ from . import routing as r
 def _prepare(rc, prompt):
     """Router worktree from HEAD + input.txt. Nothing has been started yet, so a failure settles as not attempted."""
     wt, branch = h.run_worktree(rc), f"br/{rc['run_id']}"
-    from . import parallel
-    parallel._git(h.repo_cwd(rc), "worktree", "add", "-b", branch, str(wt), "HEAD")
+    from . import parallel  # a fork starts from its source run's work
+    parallel._git(h.repo_cwd(rc), "worktree", "add", "-b", branch, str(wt), (rc.get("acp_fork") or {}).get("branch", "HEAD"))
     rc.update(worktree=str(wt), branch=branch)
     r.atomic_write(Path(rc["run_dir"]) / "input.txt", prompt.encode("utf-8"))
     (wt / h.RESULT_REL / rc["run_id"]).mkdir(parents=True, exist_ok=True)
@@ -230,23 +233,72 @@ def start(rc, prompt, profile, wait_ms, runner=subprocess.run):
     rc["delivery_state"] = "submission_attempted"
     h.save(rc)  # Persist before starting: a lost response must never start a second CLI.
     # acp: the host process speaks ACP to the agent and writes exit_code itself; the rest is the local path
-    cmd, env = acp.host(rc, profile, *me) if rc["backend"] == h.ACP_BACKEND else (["sh", "-c", h.headless_script(rc, argv)], None)
-    try:
-        with open(Path(rc["run_dir"]) / "output.log", "wb") as log:
-            # A new session makes the pid a process group: stop ends the shell (or host) and the agent together.
-            p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                                 start_new_session=True, env=env)
-    except OSError as e:
-        rc["process_exited"] = True
-        return _fail(rc, f"{rc['backend']}: could not start {cmd[0]} ({e})")
-    rc["pid"] = p.pid
-    h.save(rc)
+    if rc["backend"] == h.ACP_BACKEND:
+        rc["acp_spec"] = acp.spec(rc, profile, *me)  # without the fork: a later resume reopens this run's own session
+        fork = {"fork": rc["acp_fork"]["session_id"]} if rc.get("acp_fork") else {}
+        cmd, env = acp.host(rc, {**rc["acp_spec"], **fork})
+    else:
+        cmd, env = ["sh", "-c", h.headless_script(rc, argv)], None
+    if not _launch(rc, cmd, env):
+        return rc
     if rc.get("codex_notify_thread"):
         from . import codex_notify
         if not codex_notify.spawn_local_observer(rc):
             rc["monitor"] = {"error": "local observer could not start; collect the recorded run"}
             h.save(rc)
     return h.collect(rc, h._wait(rc, wait_ms))
+
+
+def _launch(rc, cmd, env, append=False):
+    """Start the run's process and record its pid; False, and the run failed, when it could not start."""
+    try:
+        with open(Path(rc["run_dir"]) / "output.log", "ab" if append else "wb") as log:
+            # A new session makes the pid a process group: stop ends the shell (or host) and the agent together.
+            p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                 start_new_session=True, env=env)
+    except OSError as e:
+        rc["process_exited"] = True
+        _fail(rc, f"{rc['backend']}: could not start {cmd[0]} ({e})")
+        return False
+    rc["pid"] = p.pid
+    h.save(rc)
+    return True
+
+
+def resume_acp(rc):
+    """Reopen a settled acp run: admit it again, then a new host resumes the recorded session and waits for `tell`.
+    The run is live again until that host exits; collect then validates the result files again."""
+    from . import acp
+    from . import coordination as co
+    rd = Path(rc["run_dir"])
+    if rc["status"] not in h.SETTLED_STATUSES:
+        raise r.InputError("run is still live; `tell` it instead")
+    try:
+        sid = json.loads((rd / "acp.json").read_text("utf-8"))["session_id"]
+    except (OSError, ValueError, KeyError):
+        sid = None
+    if not sid or not rc.get("acp_spec"):
+        raise r.InputError("no ACP session recorded for this run; dispatch a new round")
+    if not rc.get("worktree") or not Path(rc["worktree"]).is_dir():
+        raise r.InputError("the run's worktree is gone; dispatch a new round")
+    try:
+        co.reopen(rc)
+    except co.Conflict as e:
+        raise r.InputError(f"resume: {e}") from e
+    for name in (acp.CLOSED, acp.CANCEL, acp.TURN, acp.PENDING, acp.ANSWER, "exit_code"):
+        (rd / name).unlink(missing_ok=True)
+    shutil.rmtree(rd / acp.QUEUE, ignore_errors=True)  # messages the ended session never took are not sent later
+    for key in ("pid", "exit_code", "exit_signal", "process_exited", "diagnostic_tail"):
+        rc.pop(key, None)
+    now = h._now()
+    rc.update(status="timed_out", delivery_state="activity_observed", task_outcome=None, settled_contract=False,
+              result_path=None, manifest_path=None, deadline_at=h._iso(now + timedelta(milliseconds=rc["timeout_ms"])),
+              resumed={"at": h._iso(now), "session_id": sid})
+    h._observe(rc, "working", note="ACP session resumed; waiting for `tell`")
+    h._log_event(rc, {"state": "resumed", "session_id": sid})
+    cmd, env = acp.host(rc, {**rc["acp_spec"], "resume": sid, "idle_s": acp.RESUME_IDLE_S})
+    _launch(rc, cmd, env, append=True)
+    return rc
 
 
 def poll(rc, runner=subprocess.run, wait_s=0):

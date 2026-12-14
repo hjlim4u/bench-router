@@ -109,7 +109,7 @@ def _load(args):
                               profile_id=args.profile, context=context, selection_mode="orchestrator_pinned",
                               selection=selection, decision_options={**options, "allow_network": True},
                               wait_ms=args.wait_ms, backend=herdr.resolve_runner(args.runner),
-                              notify_codex=getattr(args, "notify_codex", False))
+                              notify_codex=getattr(args, "notify_codex", False), fork=args.fork_from)
     now = datetime.now(timezone.utc)
     if args.cmd == "evaluate":
         availability = None
@@ -698,7 +698,12 @@ updated for DAYS and not referenced by an active admission lose the evaluate
 assessment in decision.json; receipt, results, feedback and logs stay.""",
     "resume": """Example: bench-router resume --cwd /absolute/path/to/repo --run-id RUN
 Reopens the completed agent's conversation without sending a message. Use tell
-afterwards to provide new instructions. For parallel use the router worktree.""",
+afterwards to provide new instructions. For parallel use the router worktree.
+herdr: the run stays completed. acp (interactive): the settled run becomes live
+again (collect reports it working) and takes an admission slot, refused at the limit;
+a new host resumes the recorded session (session/resume) and waits 300 s for the
+first tell, then sends each queued tell as a turn. collect waits for those turns
+and validates the result files again; with no tell the session closes again.""",
     "answer": """Example: bench-router answer --cwd /absolute/path/to/repo --run-id RUN --option allow
 A blocked acp run lists the waiting permission request and its option ids in
 diagnostic_tail. The host replies with the chosen option and the turn continues;
@@ -770,6 +775,9 @@ def main(argv=None):
     rp.add_argument("--notify-codex", action="store_true",
                     help="notify the calling Codex CLI thread when a live local headless run settles")
     rp.add_argument("--state-dir", help=STATE_HELP + "; route uses the folder's selection and writes nothing there")
+    rp.add_argument("--fork-from", nargs=2, metavar=("CWD", "RUN_ID"),
+                    help="--runner acp: start from a settled acp run's branch and a fork of its session (session/fork), "
+                         "with its profile; the task prompt is the fork's first turn")
     rp.add_argument("--wait-ms", type=_wait_ms, help="nonnegative milliseconds to wait after submission; default: task deadline (constraints.timeout_ms, default 900000); 0: return at once, collect later; unused with --dry-run")
     vp = sub.add_parser("evaluate", help="report facts, constraint results and evaluations for every profile; no selection")
     vp.add_argument("--task", required=True, help=TASK_HELP)

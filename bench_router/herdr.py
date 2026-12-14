@@ -32,7 +32,7 @@ RUNNERS = {"herdr": BACKEND, "herdr-tui": TUI_BACKEND, "local": LOCAL_BACKEND, "
 RUNNER_BINS = {"herdr": (PROJECTS_BIN, HERDR_BIN), "herdr-tui": (TUI_BIN,)}
 # Optional operations of an interactive run, per backend; collect and stop work on every run, and a headless run
 # takes neither. This table gates the commands and is what output() and status report: a new runner adds a row.
-CAPABILITIES = {BACKEND: ("resume", "tell"), TUI_BACKEND: ("tell",), ACP_BACKEND: ("answer", "cancel", "tell")}
+CAPABILITIES = {BACKEND: ("resume", "tell"), TUI_BACKEND: ("tell",), ACP_BACKEND: ("answer", "cancel", "fork", "resume", "tell")}
 OBSERVE_FLOOR_S = 2  # one task observation; keeps calls inside a 5s task budget
 MAX_PROMPT_ARG_BYTES = 120 * 1024  # the prompt is one argv entry (--desc); Linux caps one at 128 KiB
 DISCOVERED_KIND = {"claude": ("claude", "claude-code", "--model"),
@@ -903,15 +903,31 @@ def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
         time.sleep(min(1, max(0, deadline - time.monotonic())))
 
 
+def _fork_source(fork, backend, selection, profile_id):
+    """The settled acp run a new run forks; refused for another runner or a profile other than the source's."""
+    if backend != ACP_BACKEND:
+        raise r.InputError("--fork-from needs --runner acp")
+    from . import acp
+    src = acp.fork_source(*fork)
+    if ((selection or {}).get("profile") or profile_id or src["profile"]) != src["profile"]:
+        raise r.InputError(f"a fork runs its source run's profile {src['profile']}")
+    return src
+
+
 def dispatch(t, cfg, mapping, snap, snap_warnings, session=None, runner=subprocess.run, which=shutil.which,
              profile_id=None, context=None, selection_mode="parallel_pinned",
              selection=None, check_digest=True, decision_options=None, wait_ms=None, availability=None,
-             backend=BACKEND, repo_cwd=None, repo_prepared=False, notify_codex=False):
+             backend=BACKEND, repo_cwd=None, repo_prepared=False, notify_codex=False, fork=None):
     """wait_ms: how long to wait after submission (None = until the task deadline; 0 = return at once).
-    backend: BACKEND (Herdr), LOCAL_BACKEND or EXTERNAL_BACKEND; a recorded run keeps its own backend."""
+    backend: BACKEND (Herdr), LOCAL_BACKEND or EXTERNAL_BACKEND; a recorded run keeps its own backend.
+    fork: (cwd, run_id) of a settled acp run whose session and branch this run starts from, with its profile."""
     from . import coordination as co
     key = co.key_for(t)
     caller = None
+    if fork:
+        caller = {"acp_fork": _fork_source(fork, backend, selection, profile_id)}
+        if selection is None:
+            profile_id, selection_mode = caller["acp_fork"]["profile"], "fork_pinned"
     if notify_codex:
         if backend != LOCAL_BACKEND or repo_prepared or t["execution"] != "headless":
             raise r.InputError("--notify-codex requires a single local headless route")
@@ -1083,6 +1099,12 @@ def resume_run(cwd, run_id, runner=subprocess.run):
     with dispatch_lock(cwd):
         rc = load_receipt(cwd, run_id)
         _require(rc, "resume")  # a headless card has no conversation; resume would rerun the saved argv
+        if rc["backend"] == ACP_BACKEND:  # the run becomes live again; collect waits for its new turns
+            from . import coordination as co
+            from . import runners
+            rc = runners.resume_acp(rc)
+            co.observe_receipt(rc)
+            return {**output(None, rc), "resumed": rc["resumed"]}
         if not rc.get("thread_id"):
             raise r.InputError("run has no board task yet; collect it first")
         if rc.get("resume_attempted") and rc.get("resume_state") != "confirmed":
