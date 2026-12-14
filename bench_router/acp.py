@@ -3,8 +3,10 @@
 The router starts `python -m bench_router.acp` like the local runner's one-shot CLI: same router worktree, process
 group, output.log and exit_code, so collect and stop reuse the local paths. The host starts the profile's ACP agent
 on stdio, opens a session in the worktree, applies the profile's model and effort as session config options, sends
-input.txt, then every message `tell` queued meanwhile as a further turn of the same session, and exits. Permission
-requests are answered allow_once (approvals off, as in the local runner); other client requests are refused.
+input.txt, then every message `tell` queued meanwhile as a further turn of the same session, and exits. Headless runs
+never ask and any permission request is answered allow_once, as in the local runner. Interactive runs keep the user's
+permission settings, as on herdr-tui: a permission request waits in acp_pending.json (the run collects as `blocked`)
+until `answer` writes acp_answer.json. Other client requests are refused.
 
 Measured agents, options and modes: docs/evidence/2026-12-14-acp-capability-probe.md.
 """
@@ -21,15 +23,17 @@ from pathlib import Path
 from . import locking
 from . import routing as r
 
-# kind -> (ACP stdio server argv, the session mode that never asks, or None). Adapter versions are pinned to the
-# measured ones; agy's own flag approves everything, so its mode stays the default.
+# kind -> (ACP stdio server argv, extra args of a headless run, session mode of a headless run, of an interactive run).
+# Headless runs never ask. Interactive runs keep the user's settings, except Codex: its sandbox cannot commit in a git
+# worktree (as on herdr-tui). Adapter versions are pinned to the measured ones.
 AGENTS = {
-    "agy": (["agy", "acp", "--dangerously-skip-permissions"], None),
-    "claude": (["npx", "-y", "@agentclientprotocol/claude-agent-acp@0.117.1"], "bypassPermissions"),
-    "codex": (["npx", "-y", "@agentclientprotocol/codex-acp@2.14.1"], "agent-full-access"),
+    "agy": (["agy", "acp"], ["--dangerously-skip-permissions"], None, None),
+    "claude": (["npx", "-y", "@agentclientprotocol/claude-agent-acp@0.117.1"], [], "bypassPermissions", None),
+    "codex": (["npx", "-y", "@agentclientprotocol/codex-acp@2.14.1"], [], "agent-full-access", "agent-full-access"),
 }
 SETUP_S = 180  # initialize/session/config calls; the first npx run downloads the adapter
 QUEUE, CLOSED, LOCK = "acp_queue", "acp_closed", "acp.lock"
+PENDING, ANSWER = "acp_pending.json", "acp_answer.json"
 
 
 class AcpError(Exception):
@@ -47,8 +51,10 @@ def host(rc, profile, model, effort):
     """(argv, env) of the host process; env makes this package importable from the worktree."""
     root = str(Path(__file__).resolve().parent.parent)
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, (root, os.environ.get("PYTHONPATH"))))}
-    agent, mode = AGENTS[profile["kind"]]
-    spec = {"agent": agent, "model": model, "effort": effort, "mode": mode}  # resolved here: the host reads no tables
+    agent, headless_args, headless_mode, interactive_mode = AGENTS[profile["kind"]]
+    ask = rc.get("execution") != "headless"
+    spec = {"agent": agent + ([] if ask else headless_args), "model": model, "effort": effort,
+            "mode": interactive_mode if ask else headless_mode, "ask": ask}  # resolved here: the host reads no tables
     return [sys.executable, "-m", "bench_router.acp", rc["run_dir"], rc["worktree"], json.dumps(spec)], env
 
 
@@ -64,6 +70,55 @@ def tell(rc, text):
         log = h._log_event(rc, {"sha256": digest, "state": "queued", "bytes": len(text.encode("utf-8")), "text": text})
     return {"schema_version": r.SCHEMA_VERSION, "status": "queued", "run_id": rc["run_id"], "thread_id": None,
             "sha256": digest, "messages_path": str(log)}
+
+
+def pending(rc):
+    """The permission request an interactive run waits on, or None once answered (the host takes up to 0.2 s to see it)."""
+    rd = Path(rc["run_dir"])
+    try:
+        req = json.loads((rd / PENDING).read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+    try:
+        if json.loads((rd / ANSWER).read_text("utf-8")).get("request_id") == req.get("request_id"):
+            return None
+    except (OSError, ValueError):
+        pass
+    return req
+
+
+def answer(rc, option_id):
+    """Answer the waiting permission request with one of its options. Logged; the host replies to the agent."""
+    from . import herdr as h
+    req = pending(rc) if rc["status"] not in h.SETTLED_STATUSES else None
+    if req is None:
+        raise r.InputError("no permission request is waiting; collect the run")
+    ids = [o["optionId"] for o in req["options"]]
+    if option_id not in ids:
+        raise r.InputError(f"--option must be one of {ids}")
+    r.atomic_write(Path(rc["run_dir"]) / ANSWER,
+                   json.dumps({"request_id": req["request_id"], "option_id": option_id}).encode("utf-8"))
+    log = h._log_event(rc, {"state": "answered", "request": req["title"], "option_id": option_id})
+    return {"schema_version": r.SCHEMA_VERSION, "status": "sent", "run_id": rc["run_id"], "request": req["title"],
+            "option_id": option_id, "messages_path": str(log)}
+
+
+def _wait_answer(rd, m, title, options):
+    """Publish the request, then block until `answer` names one of its options; the agent waits meanwhile."""
+    r.atomic_write(rd / PENDING, json.dumps({"request_id": m["id"], "title": title, "options": [
+        {k: o.get(k) for k in ("optionId", "kind", "name")} for o in options]}).encode("utf-8"))
+    print(f"\n[acp] waiting for `answer`: {title}", flush=True)
+    while True:
+        try:
+            a = json.loads((rd / ANSWER).read_text("utf-8"))
+            if a.get("request_id") == m["id"]:
+                break
+        except (OSError, ValueError):
+            pass
+        time.sleep(0.2)
+    (rd / PENDING).unlink()
+    (rd / ANSWER).unlink()
+    return a["option_id"]
 
 
 def _queue_lock(rd):
@@ -84,13 +139,19 @@ def _next_message(rd):
     return text
 
 
-def _answer(m):
+def _reply(m, ask_dir=None):
+    """Reply to an agent request: permission from `answer` (ask_dir set) or allow_once; anything else refused."""
     if m["method"] == "session/request_permission":
         opts = m["params"].get("options") or []
-        pick = next((o for o in opts if o.get("kind") == "allow_once"),
-                    next((o for o in opts if str(o.get("kind", "")).startswith("allow")), None))
-        print(f"\n[acp] permission {pick and pick['kind']}: {(m['params'].get('toolCall') or {}).get('title')}", flush=True)
-        outcome = {"outcome": "selected", "optionId": pick["optionId"]} if pick else {"outcome": "cancelled"}
+        title = (m["params"].get("toolCall") or {}).get("title")
+        if ask_dir:
+            choice = _wait_answer(ask_dir, m, title, opts)
+        else:
+            pick = next((o for o in opts if o.get("kind") == "allow_once"),
+                        next((o for o in opts if str(o.get("kind", "")).startswith("allow")), None))
+            choice = pick and pick["optionId"]
+        print(f"\n[acp] permission {choice}: {title}", flush=True)
+        outcome = {"outcome": "selected", "optionId": choice} if choice else {"outcome": "cancelled"}
         return {"jsonrpc": "2.0", "id": m["id"], "result": {"outcome": outcome}}
     return {"jsonrpc": "2.0", "id": m["id"], "error": {"code": -32601, "message": f"{m['method']} not offered"}}
 
@@ -106,7 +167,8 @@ def _show(update):
 class Rpc:
     """JSON-RPC client over the agent's stdio; agent requests are answered while a call waits."""
 
-    def __init__(self, argv, cwd, stderr):
+    def __init__(self, argv, cwd, stderr, ask_dir=None):
+        self.ask_dir = ask_dir
         self.p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
                                   text=True, encoding="utf-8")
         self.lines, self.n = queue.Queue(), 0
@@ -138,7 +200,7 @@ class Rpc:
                 continue
             if "method" in m:
                 if "id" in m:
-                    self._send(_answer(m))
+                    self._send(_reply(m, self.ask_dir))
                 elif m["method"] == "session/update":
                     _show(m["params"].get("update") or {})
             elif m.get("id") == self.n:
@@ -158,7 +220,7 @@ def run(run_dir, cwd, spec):
     """One session: the task prompt, then queued messages. Returns the exit code the router settles on."""
     rd = Path(run_dir)
     with open(rd / "agent.stderr.log", "ab") as err:
-        agent = Rpc(spec["agent"], cwd, err)
+        agent = Rpc(spec["agent"], cwd, err, rd if spec["ask"] else None)
         try:
             agent.call("initialize", {"protocolVersion": 1, "clientCapabilities": {},
                                       "clientInfo": {"name": "bench-router", "version": "1"}}, SETUP_S)

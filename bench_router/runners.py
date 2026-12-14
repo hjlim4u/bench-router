@@ -302,10 +302,17 @@ def poll(rc, runner=subprocess.run, wait_s=0):
             rc["exit_signal"] = os.WTERMSIG(status)
     except ChildProcessError:
         pass  # started by another router process
+    rc.pop("diagnostic_tail", None)  # an answered ACP request must not linger on the receipt
     try:
         os.killpg(rc["pid"], 0)
-        rc["status"] = "timed_out"
-        h._observe(rc, "working", note="local CLI still running")
+        from . import acp
+        if rc["backend"] == h.ACP_BACKEND and (req := acp.pending(rc)):
+            options = ", ".join(f"{o['optionId']} ({o['kind']})" for o in req["options"])
+            rc.update(status="blocked", delivery_state="activity_observed", diagnostic_tail=f"{req['title']}: {options}")
+            h._observe(rc, "blocked", note="ACP permission request waits for `answer --option`")
+        else:
+            rc["status"] = "timed_out"
+            h._observe(rc, "working", note="local CLI still running")
     except ProcessLookupError:
         if h.settle_exit(rc):  # Publication can race the PID check.
             return

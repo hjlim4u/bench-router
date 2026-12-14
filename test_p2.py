@@ -2353,8 +2353,17 @@ class P2(unittest.TestCase):
                                                   "FAKE_ACP_REFUSE": refuse or ""}))
         from bench_router import acp
         self.enterContext(patch.dict(acp.AGENTS, {"claude": ([sys.executable, str(Path(__file__).parent / "fake_acp.py")],
-                                                             "full")}))
+                                                             ["--never-ask"], "full", None)}))
         return log
+
+    def _answer(self, out, option):
+        """Answer the waiting request; collect must not report it again while the host picks the answer up."""
+        from bench_router import acp
+        rc = self.receipt(out)
+        self.assertIsNotNone(acp.pending(rc))
+        self.assertEqual(hd.answer_run(self.cwd, out["run_id"], option)["status"], "sent")
+        self.assertIsNone(acp.pending(rc))
+        return self._settle(out)
 
     def _settle(self, out):
         for _ in range(100):
@@ -2364,23 +2373,44 @@ class P2(unittest.TestCase):
             time.sleep(0.1)
         return res
 
-    def test_v246_acp_runner_holds_a_session_and_queues_tell_as_next_turn(self):
+    def test_v246_acp_interactive_run_waits_for_answer_and_queues_tell(self):
         gate = Path(self.tmp.name) / "go"
         log = self._acp(gate=str(gate))
         out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
-        self.assertEqual((out["backend"], out["capabilities"]), (hd.ACP_BACKEND, ["tell"]))
+        self.assertEqual((out["backend"], out["capabilities"]), (hd.ACP_BACKEND, ["answer", "tell"]))
         self.assertEqual(hd.tell_run(self.cwd, out["run_id"], "second turn")["status"], "queued")
         gate.touch()
         res = self._settle(out)
+        self.assertEqual((res["status"], res["diagnostic_tail"]), ("blocked", "write result 1: no (reject_once), yes (allow_once)"))
+        with self.assertRaisesRegex(r.InputError, "must be one of"):
+            hd.answer_run(self.cwd, out["run_id"], "maybe")
+        res = self._answer(out, "yes")
+        self.assertEqual((res["status"], res["diagnostic_tail"]), ("blocked", "write result 2: no (reject_once), yes (allow_once)"))
+        res = self._answer(out, "no")
         self.assertEqual((res["status"], res["task_outcome"]), ("completed", "success"), res["last_observation"])
+        self.assertNotIn("diagnostic_tail", self.receipt(res))
         calls = [json.loads(x) for x in log.read_text("utf-8").splitlines()]
-        self.assertEqual([c["config"] for c in calls if "config" in c], [["model", "m"], ["effort", "high"], ["mode", "full"]])
+        self.assertEqual(calls[0]["argv"], [])  # an interactive run keeps the user's permission settings
+        self.assertEqual([c["config"] for c in calls if "config" in c], [["model", "m"], ["effort", "high"]])
         self.assertEqual([c["prompt"][:11] for c in calls if "prompt" in c][1], "second turn")
-        self.assertEqual([c["permission"] for c in calls if "permission" in c][0], {"outcome": "selected", "optionId": "yes"})
-        self.assertEqual([e["state"] for e in hd._events(self.receipt(res))], ["queued", "delivered"])
+        self.assertEqual([c["permission"]["optionId"] for c in calls if "permission" in c], ["yes", "no"])
+        self.assertEqual([e["state"] for e in hd._events(self.receipt(res))], ["queued", "answered", "delivered", "answered"])
         self.assertIn("[acp] turn ended: end_turn", (Path(self.receipt(res)["run_dir"]) / "output.log").read_text("utf-8"))
         with self.assertRaisesRegex(r.InputError, "ACP session has ended"):
             hd.tell_run(self.cwd, out["run_id"], "too late")
+        with self.assertRaisesRegex(r.InputError, "no permission request is waiting"):
+            hd.answer_run(self.cwd, out["run_id"], "yes")
+
+    def test_v249_acp_headless_run_never_asks(self):
+        log = self._acp()
+        res = self._settle(self.run_(FakeProjects(), self.task(execution="headless"), backend=hd.ACP_BACKEND, wait_ms=0))
+        self.assertEqual((res["status"], res["capabilities"]), ("completed", []), res["last_observation"])
+        calls = [json.loads(x) for x in log.read_text("utf-8").splitlines()]
+        self.assertEqual(calls[0]["argv"], ["--never-ask"])
+        self.assertEqual([c["config"] for c in calls if "config" in c], [["model", "m"], ["effort", "high"], ["mode", "full"]])
+        self.assertEqual([c["permission"]["optionId"] for c in calls if "permission" in c], ["yes"])
+        with self.assertRaisesRegex(r.InputError, "answer: not supported by this headless"):
+            hd.answer_run(self.cwd, res["run_id"], "yes")
 
     def test_v247_acp_refused_model_fails_before_any_prompt(self):
         log = self._acp(refuse="m")
