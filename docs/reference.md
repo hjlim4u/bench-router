@@ -372,7 +372,7 @@ WantedBy=timers.target
 <a id="runners"></a>
 ### Runners
 
-The global `--runner auto|herdr|herdr-tui|local|acp|external` option (env `BENCH_ROUTER_RUNNER`, default `auto`) selects the executor of a new live `route`/`parallel` run. `auto` resolves to `herdr` when both `herdr-task` and `hc` are on PATH and to `local` otherwise; `herdr-tui` and `acp` are never chosen automatically. The choice is recorded as the receipt `backend` (`shepherdr-3`, `herdr-tui-1`, `local-1`, `acp-1`, `external-1`). `collect`, `stop` and re-dispatch of the same task/round follow the recorded backend, not the current flag. Every runner shares the receipt, coordination (four-active limit, overlap guard), nonce and result contract below.
+The global `--runner auto|herdr|herdr-tui|local|acp|external` option (env `BENCH_ROUTER_RUNNER`, default `auto`) selects the executor of a new live `route`/`parallel` run. `auto` resolves to `herdr` when both `herdr-task` and `hc` are on PATH; otherwise to `local` for a headless task and to `acp` for an interactive one (a parallel group with any interactive task uses `acp`). `herdr-tui` is never chosen automatically. The choice is recorded as the receipt `backend` (`shepherdr-3`, `herdr-tui-1`, `local-1`, `acp-1`, `external-1`). `collect`, `stop` and re-dispatch of the same task/round follow the recorded backend, not the current flag. Every runner shares the receipt, coordination (four-active limit, overlap guard), nonce and result contract below.
 
 | Runner | Executes | Tasks | Worktree | `stop` | `tell`/`resume` |
 |---|---|---|---|---|---|

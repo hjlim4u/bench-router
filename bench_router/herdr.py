@@ -33,6 +33,10 @@ RUNNER_BINS = {"herdr": (PROJECTS_BIN, HERDR_BIN), "herdr-tui": (TUI_BIN,)}
 # Optional operations of an interactive run, per backend; collect and stop work on every run, and a headless run
 # takes neither. This table gates the commands and is what output() and status report: a new runner adds a row.
 CAPABILITIES = {BACKEND: ("resume", "tell"), TUI_BACKEND: ("tell",), ACP_BACKEND: ("answer", "cancel", "fork", "resume", "tell")}
+# acp operations that act on a settled run; the others act on a live one. (A settled herdr board task takes tell
+# once resumed, so herdr runs are not filtered by state.)
+SETTLED_OPS = {"fork", "resume"}
+PROCESS_BACKENDS = (LOCAL_BACKEND, ACP_BACKEND)  # one local process group per run: pid, exit_code, SIGTERM
 OBSERVE_FLOOR_S = 2  # one task observation; keeps calls inside a 5s task budget
 MAX_PROMPT_ARG_BYTES = 120 * 1024  # the prompt is one argv entry (--desc); Linux caps one at 128 KiB
 DISCOVERED_KIND = {"claude": ("claude", "claude-code", "--model"),
@@ -63,6 +67,7 @@ def _iso(t):
 # backend id -> adapter factory(runner). New runs get their backend from resolve_runner, recorded runs from
 # rc["backend"]. project_call is looked up at call time so it stays the one replaceable Shepherdr seam.
 BOARDS = {BACKEND: lambda runner: shepherdr.ShepherdrBoard(runner, project_call)}
+RUNNER_BACKENDS = tuple(b for b in RUNNERS.values() if b not in BOARDS)  # driven by runners.py, not a board
 
 
 def _board(backend, runner):
@@ -74,32 +79,43 @@ def project_binding(session=None, runner=subprocess.run, core_session=None):
     return shepherdr.project_binding(session, runner, core_session, project_call)
 
 
-def resolve_runner(name=None, which=shutil.which):
-    """--runner → receipt backend. auto: Shepherdr when its task and core CLIs are on PATH, else a local subprocess."""
+def resolve_runner(name=None, which=shutil.which, execution="headless"):
+    """--runner → receipt backend. auto: Shepherdr when its task and core CLIs are on PATH; else a local subprocess
+    for headless work and an ACP session for interactive work (the local runner takes no interactive task)."""
     name = name or os.environ.get("BENCH_ROUTER_RUNNER") or "auto"
     if name == "auto":
-        name = "herdr" if all(which(b) for b in RUNNER_BINS["herdr"]) else "local"
+        name = ("herdr" if all(which(b) for b in RUNNER_BINS["herdr"]) else
+                "local" if execution == "headless" else "acp")
     if name not in RUNNERS:
         raise r.InputError(f"runner must be one of {['auto', *RUNNERS]} (got {name!r})")
     return RUNNERS[name]
 
 
 def runner_support(which=shutil.which):
-    """Every runner: whether this environment can use it, and the optional operations of its interactive runs."""
-    return {name: {"available": all(which(b) for b in RUNNER_BINS.get(name, ())),
+    """Every runner: whether this environment can use it, and the optional operations of its interactive runs.
+    local and external probe agent CLIs per profile; acp needs at least one of its agent launchers."""
+    from . import acp
+    launchers = {argv[0] for argv, *_ in acp.AGENTS.values()}
+    return {name: {"available": all(which(b) for b in RUNNER_BINS.get(name, ()))
+                                and (backend != ACP_BACKEND or any(which(b) for b in launchers)),
                    "capabilities": list(CAPABILITIES.get(backend, ()))} for name, backend in RUNNERS.items()}
 
 
 def capabilities(rc):
-    """Optional operations this run takes, besides collect and stop."""
-    return [] if rc.get("execution") == "headless" else list(CAPABILITIES.get(rc.get("backend"), ()))
+    """Optional operations this run takes now, besides collect and stop."""
+    if rc.get("execution") == "headless":
+        return []
+    ops = CAPABILITIES.get(rc.get("backend"), ())
+    if rc.get("backend") == ACP_BACKEND and "status" in rc:
+        ops = [op for op in ops if (op in SETTLED_OPS) == (rc["status"] in SETTLED_STATUSES)]
+    return list(ops)
 
 
 def _require(rc, op):
     if op not in capabilities(rc):
         kind = "headless" if rc.get("execution") == "headless" else "interactive"
         raise r.InputError(f"{op}: not supported by this {kind} {rc.get('backend') or 'legacy'} run (supports: "
-                           f"{', '.join(['collect', 'stop', *capabilities(rc)])}); dispatch a new round instead")
+                           f"{', '.join(['collect', 'stop', *capabilities(rc)])}); use one of those or dispatch a new round")
 
 
 def runner_binding(backend, session=None, runner=subprocess.run, cwd=None):
@@ -764,7 +780,7 @@ def _killed_before_execute(rc):
     if b == EXTERNAL_BACKEND:
         started = bool(rc.get("invocation"))
     else:
-        started = rc["delivery_state"] != "not_attempted" or (b in (LOCAL_BACKEND, ACP_BACKEND) and bool(rc.get("pid")))
+        started = rc["delivery_state"] != "not_attempted" or (b in PROCESS_BACKENDS and bool(rc.get("pid")))
     if started:
         return False
     if b == TUI_BACKEND and (rc.get("workspace_id") or rc.get("agent_name")):
@@ -781,7 +797,7 @@ def _killed_before_execute(rc):
 
 def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
     """Observe the recorded board task only; never delegate, retry or re-prompt it."""
-    if rc.get("backend") not in (*BOARDS, LOCAL_BACKEND, ACP_BACKEND, EXTERNAL_BACKEND, TUI_BACKEND):
+    if rc.get("backend") not in (*BOARDS, *RUNNERS.values()):
         raise r.InputError("legacy receipt: inspect the original worker; automatic backend migration is refused")
     if rc["status"] not in SETTLED_STATUSES and _killed_before_execute(rc):
         return rc  # before the core binding check: nothing was submitted, so there is no core to verify
@@ -946,7 +962,7 @@ def dispatch(t, cfg, mapping, snap, snap_warnings, session=None, runner=subproce
                 backend = existing[0].get("backend", BACKEND)
             elif backend == LOCAL_BACKEND and t["execution"] != "headless":
                 raise r.InputError('the local runner runs one-shot CLIs: set "execution": "headless", '
-                                   "or use --runner herdr|herdr-tui|external")
+                                   "or use --runner herdr|herdr-tui|acp|external")
             if not existing:
                 availability = _availability(availability, cfg, which, backend, [(t, context)])
             if not existing and profile_id is None and selection is None:
@@ -1204,7 +1220,7 @@ def stop_run(cwd, run_id, runner=subprocess.run):
     rc = _target(os.path.realpath(cwd), run_id)
     if rc["status"] in SETTLED_STATUSES:
         raise r.InputError(f"run is already settled ({rc['status']}); nothing to stop")
-    if rc.get("backend") in (LOCAL_BACKEND, ACP_BACKEND, EXTERNAL_BACKEND, TUI_BACKEND):
+    if rc.get("backend") in RUNNER_BACKENDS:
         from . import runners
         external = rc["backend"] == EXTERNAL_BACKEND
         try:

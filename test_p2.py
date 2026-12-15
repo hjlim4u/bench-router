@@ -1259,6 +1259,8 @@ class P2(unittest.TestCase):
     def test_v114_auto_runner_follows_herdr_projects_on_path(self):
         self.assertEqual(hd.resolve_runner("auto", which), hd.BACKEND)
         self.assertEqual(hd.resolve_runner("auto", lambda _: None), hd.LOCAL_BACKEND)
+        self.assertEqual(hd.resolve_runner("auto", lambda _: None, execution="interactive"), hd.ACP_BACKEND)
+        self.assertEqual(hd.resolve_runner("auto", which, execution="interactive"), hd.BACKEND)
         self.assertEqual(hd.resolve_runner("external", lambda _: None), hd.EXTERNAL_BACKEND)
         with patch.dict(os.environ, {"BENCH_ROUTER_RUNNER": "local"}):
             self.assertEqual(hd.resolve_runner(None, which), hd.LOCAL_BACKEND)
@@ -2341,7 +2343,8 @@ class P2(unittest.TestCase):
             hd._require({"backend": hd.BACKEND, "execution": "headless"}, "tell")
         support = hd.runner_support(lambda name: None)
         self.assertEqual({n: s["available"] for n, s in support.items()},
-                         {"herdr": False, "herdr-tui": False, "local": True, "acp": True, "external": True})
+                         {"herdr": False, "herdr-tui": False, "local": True, "acp": False, "external": True})
+        self.assertTrue(hd.runner_support(lambda name: "/bin/npx" if name == "npx" else None)["acp"]["available"])
         self.assertEqual(support["herdr"]["capabilities"], ["resume", "tell"])
         self.assertTrue(hd.runner_support(lambda name: "/bin/x")["herdr"]["available"])
 
@@ -2377,7 +2380,7 @@ class P2(unittest.TestCase):
         gate = Path(self.tmp.name) / "go"
         log = self._acp(gate=str(gate))
         out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
-        self.assertEqual((out["backend"], out["capabilities"]), (hd.ACP_BACKEND, ["answer", "cancel", "fork", "resume", "tell"]))
+        self.assertEqual((out["backend"], out["capabilities"]), (hd.ACP_BACKEND, ["answer", "cancel", "tell"]))  # live: no resume or fork yet
         self.assertEqual(hd.tell_run(self.cwd, out["run_id"], "second turn")["status"], "queued")
         gate.touch()
         res = self._settle(out)
@@ -2396,9 +2399,10 @@ class P2(unittest.TestCase):
         self.assertEqual([c["permission"]["optionId"] for c in calls if "permission" in c], ["yes", "no"])
         self.assertEqual([e["state"] for e in hd._events(self.receipt(res))], ["queued", "answered", "delivered", "answered"])
         self.assertIn("[acp] turn ended: end_turn", (Path(self.receipt(res)["run_dir"]) / "output.log").read_text("utf-8"))
-        with self.assertRaisesRegex(r.InputError, "ACP session has ended"):
+        self.assertEqual(res["capabilities"], ["fork", "resume"])  # settled
+        with self.assertRaisesRegex(r.InputError, "tell: not supported .*supports: collect, stop, fork, resume"):
             hd.tell_run(self.cwd, out["run_id"], "too late")
-        with self.assertRaisesRegex(r.InputError, "no permission request is waiting"):
+        with self.assertRaisesRegex(r.InputError, "answer: not supported"):
             hd.answer_run(self.cwd, out["run_id"], "yes")
 
     def test_v250_acp_cancel_ends_the_turn_and_the_session_takes_the_queued_message(self):
@@ -2424,7 +2428,7 @@ class P2(unittest.TestCase):
         self.assertEqual([e["state"] for e in hd._events(self.receipt(res))],
                          ["answered", "queued", "cancel_requested", "delivered", "cancel_requested"])
         self.assertEqual((Path(self.receipt(res)["run_dir"]) / "output.log").read_text("utf-8").count("turn ended: cancelled"), 2)
-        with self.assertRaisesRegex(r.InputError, "no turn is running"):
+        with self.assertRaisesRegex(r.InputError, "cancel: not supported"):
             hd.cancel_run(self.cwd, out["run_id"])
 
     def test_v251_acp_resume_reopens_a_settled_run_for_tell(self):
@@ -2436,14 +2440,19 @@ class P2(unittest.TestCase):
         self.assertEqual(self._answer(out, "yes")["status"], "completed")
         key = co.key_for(self.receipt(out))
         self.assertFalse(co.load(key)["active"])
-        with self.assertRaisesRegex(r.InputError, "`resume` it"):
+        with self.assertRaisesRegex(r.InputError, "supports: collect, stop, fork, resume"):
             hd.tell_run(self.cwd, out["run_id"], "too late")
         with patch.object(co, "MAX_ACTIVE", 0), self.assertRaisesRegex(r.InputError, "active task limit"):
             hd.resume_run(self.cwd, out["run_id"])
+        other, _ = co.reserve(self.task(task_id="other"), hd.ACP_BACKEND, {"runner": hd.ACP_BACKEND})
+        with self.assertRaisesRegex(r.InputError, "workspace overlaps"):  # another active task writes in this cwd
+            hd.resume_run(self.cwd, out["run_id"])
+        co.discard(other["key"])
         got = hd.resume_run(self.cwd, out["run_id"])
         self.assertEqual((got["status"], got["resumed"]["session_id"], got["task_outcome"]), ("timed_out", "s1", None))
         self.assertTrue(co.load(key)["active"])  # holds an admission slot again
-        with self.assertRaisesRegex(r.InputError, "still live"):
+        self.assertEqual(got["capabilities"], ["answer", "cancel", "tell"])
+        with self.assertRaisesRegex(r.InputError, "resume: not supported"):
             hd.resume_run(self.cwd, out["run_id"])
         self.assertEqual(hd.tell_run(self.cwd, out["run_id"], "follow-up")["status"], "queued")
         self.assertEqual(self._settle(out)["diagnostic_tail"][:14], "write result 1")  # the new agent process counts from 1
@@ -2466,7 +2475,7 @@ class P2(unittest.TestCase):
         log = self._acp()
         src = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
         fork = (self.cwd, src["run_id"])
-        with self.assertRaisesRegex(r.InputError, "settled acp run required"):
+        with self.assertRaisesRegex(r.InputError, "fork: not supported"):  # the source is still live
             self.run_(FakeProjects(), self.task(task_id="f1"), backend=hd.ACP_BACKEND, wait_ms=0, fork=fork)
         self.assertEqual(self._settle(src)["status"], "blocked")
         self.assertEqual(self._answer(src, "yes")["status"], "completed")

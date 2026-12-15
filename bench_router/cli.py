@@ -108,14 +108,15 @@ def _load(args):
         return herdr.dispatch(task, cfg, mapping, snap, snap_warnings, args.herdr_session,
                               profile_id=args.profile, context=context, selection_mode="orchestrator_pinned",
                               selection=selection, decision_options={**options, "allow_network": True},
-                              wait_ms=args.wait_ms, backend=herdr.resolve_runner(args.runner),
+                              wait_ms=args.wait_ms, backend=herdr.resolve_runner(args.runner, execution=task["execution"]),
                               notify_codex=getattr(args, "notify_codex", False), fork=args.fork_from)
     now = datetime.now(timezone.utc)
     if args.cmd == "evaluate":
         availability = None
         if getattr(args, "preflight", False):
             from . import herdr
-            availability = herdr._availability(None, cfg, herdr.shutil.which, herdr.resolve_runner(args.runner), [(task, context)])
+            availability = herdr._availability(None, cfg, herdr.shutil.which,
+                                               herdr.resolve_runner(args.runner, execution=task["execution"]), [(task, context)])
         if args.format == "3":
             from . import decision
             result = decision.evaluate(task, cfg, mapping, snap, snap_warnings, now,
@@ -176,7 +177,8 @@ def _parallel(args):
     if not isinstance(responses, dict):
         raise r.InputError("parallel decision response: object keyed by member label required")
     return parallel.run_group(g, cfg, mapping, snap, snap_warnings, args.herdr_session, dry_run=args.dry_run, wait_ms=args.wait_ms,
-                              backend=herdr.resolve_runner(args.runner),
+                              backend=herdr.resolve_runner(args.runner, execution=next(
+                                  (t["execution"] for t in g["tasks"] if t["execution"] != "headless"), "headless")),
                               decision_options={"host": args.host,
                                                 "index": evidence.load_index(args.cache_dir),
                                                 "allow_network": not args.dry_run,
@@ -764,7 +766,8 @@ def main(argv=None):
                          "herdr TUI workspace, local one-shot CLI subprocess (headless tasks), acp (a local Agent "
                          "Client Protocol session; tell queues follow-up turns), "
                          "or external (returns an invocation; you run the agent, then collect). auto = herdr when "
-                         "herdr-task and hc are on PATH, else local. Recorded runs keep theirs (default: %(default)s)")
+                         "herdr-task and hc are on PATH, else local for headless and acp for interactive tasks. "
+                         "Recorded runs keep theirs (default: %(default)s)")
     rp = sub.add_parser("route", help="select a profile and delegate via Shepherdr (--dry-run: select only)")
     rp.add_argument("--task", required=True, help=TASK_HELP)
     rp.add_argument("--context", help="optional context JSON file (1.0|2.0) of caller-supplied estimates, prices and signals; see docs/routing-contracts.md")

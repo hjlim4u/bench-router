@@ -72,7 +72,7 @@ def tell(rc, text):
     from . import herdr as h
     rd, digest = Path(rc["run_dir"]), hashlib.sha256(text.encode("utf-8")).hexdigest()
     with locking.exclusive(rd / LOCK, r.InputError("ACP message queue is busy; retry"), wait_s=5):
-        if (rd / CLOSED).exists() or rc["status"] in h.SETTLED_STATUSES:
+        if (rd / CLOSED).exists():  # the host took its last turn before the receipt shows it settled
             raise r.InputError("the run's ACP session has ended; `resume` it or dispatch a new round")
         (rd / QUEUE).mkdir(exist_ok=True)
         r.atomic_write(rd / QUEUE / f"{time.time_ns():020d}.txt", text.encode("utf-8"))
@@ -104,7 +104,7 @@ def pending(rc):
 def answer(rc, option_id):
     """Answer the waiting permission request with one of its options. Logged; the host replies to the agent."""
     from . import herdr as h
-    req = pending(rc) if rc["status"] not in h.SETTLED_STATUSES else None
+    req = pending(rc)  # herdr._require already refused a settled run
     if req is None:
         raise r.InputError("no permission request is waiting; collect the run")
     ids = [o["optionId"] for o in req["options"]]
@@ -125,7 +125,7 @@ def cancel(rc):
         turn = int((rd / TURN).read_text("utf-8"))
     except (OSError, ValueError):
         turn = None
-    if turn is None or rc["status"] in h.SETTLED_STATUSES:
+    if turn is None:
         raise r.InputError("no turn is running; collect the run")
     r.atomic_write(rd / CANCEL, str(turn).encode("utf-8"))  # a turn that ends first is not cancelled
     queued = len(list((rd / QUEUE).glob("[0-9]*.txt"))) if (rd / QUEUE).exists() else 0
@@ -300,9 +300,7 @@ def fork_source(cwd, run_id):
     """What a new run needs to fork a settled acp run's session: its session, branch and profile."""
     from . import herdr as h
     src = h.load_receipt(os.path.realpath(cwd), run_id)
-    h._require(src, "fork")  # `fork` names the run a new run may fork, by `route --fork-from`
-    if src["status"] not in h.SETTLED_STATUSES:
-        raise r.InputError("--fork-from: a settled acp run required; collect it first")
+    h._require(src, "fork")  # a settled interactive acp run; `route --fork-from` names it
     try:
         sid = json.loads((Path(src["run_dir"]) / "acp.json").read_text("utf-8"))["session_id"]
     except (OSError, ValueError, KeyError):

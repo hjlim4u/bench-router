@@ -270,9 +270,7 @@ def resume_acp(rc):
     The run is live again until that host exits; collect then validates the result files again."""
     from . import acp
     from . import coordination as co
-    rd = Path(rc["run_dir"])
-    if rc["status"] not in h.SETTLED_STATUSES:
-        raise r.InputError("run is still live; `tell` it instead")
+    rd = Path(rc["run_dir"])  # herdr._require already refused a live run
     try:
         sid = json.loads((rd / "acp.json").read_text("utf-8"))["session_id"]
     except (OSError, ValueError, KeyError):

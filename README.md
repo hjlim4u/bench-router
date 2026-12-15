@@ -229,7 +229,7 @@ profiles (raw pPERCENTILE effort; effort≠profile effort means a different effo
 <a id="runners-herdr-optional"></a>
 ## Runners (Herdr Optional)
 
-Select the live execution backend via global `--runner auto|herdr|herdr-tui|local|acp|external` (or `BENCH_ROUTER_RUNNER`, default `auto`). `auto` picks `herdr` when `herdr-task` and `hc` are on `PATH`, and `local` otherwise. Every run binds its runner in `receipt.json` so `collect` and `stop` always recover through the original backend.
+Select the live execution backend via global `--runner auto|herdr|herdr-tui|local|acp|external` (or `BENCH_ROUTER_RUNNER`, default `auto`). `auto` picks `herdr` when `herdr-task` and `hc` are on `PATH`; otherwise `local` for headless tasks and `acp` for interactive ones (a parallel group with any interactive task uses `acp`). Every run binds its runner in `receipt.json` so `collect` and `stop` always recover through the original backend.
 
 | Runner | Requirements | Execution Mode | Capabilities |
 |---|---|---|---|

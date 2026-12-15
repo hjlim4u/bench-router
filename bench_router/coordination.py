@@ -173,7 +173,7 @@ def resolve(key, note):
         raise r.InputError("a reason confirming the worker stopped and effects were inspected is required")
     with operation(key):
         rec = load(key)
-        if rec["backend"] in (herdr.LOCAL_BACKEND, herdr.ACP_BACKEND) and rec.get("reference") and rec["status"] == "delivery_uncertain":
+        if rec["backend"] in herdr.PROCESS_BACKENDS and rec.get("reference") and rec["status"] == "delivery_uncertain":
             ref = rec["reference"]
             try:
                 with herdr.dispatch_lock(ref["cwd"]):

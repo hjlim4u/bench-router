@@ -120,7 +120,7 @@ The router validates run ID, nonce, fingerprint, status, UTF-8 validity, regular
 
 ## Run Capabilities
 
-`collect` and `stop` work on every run. Other operations are optional: the `CAPABILITIES` table in `bench_router/herdr.py` names them per backend, gates the commands, and is reported as `capabilities` in every live response and per runner in `status` (`runners.<name>.available`, `runners.<name>.capabilities`). A caller reads those fields instead of branching on the runner name; an unsupported operation fails with `<op>: not supported … (supports: …)` and sends nothing. A headless run has no optional operations.
+`collect` and `stop` work on every run. Other operations are optional: the `CAPABILITIES` table in `bench_router/herdr.py` names them per backend, gates the commands, and is reported as `capabilities` in every live response and per runner in `status` (`runners.<name>.available`, `runners.<name>.capabilities`). A run's `capabilities` lists what it takes now: an `acp` run lists `answer`, `cancel` and `tell` while live and `fork` and `resume` once settled. `available` means the runner's own programs are on PATH (`acp`: at least one agent launcher, `agy` or `npx`); agent CLIs are still probed per profile. A caller reads those fields instead of branching on the runner name; an unsupported operation fails with `<op>: not supported … (supports: …)` and sends nothing. A headless run has no optional operations.
 
 | Operation | `herdr` (Shepherdr board) | `herdr-tui` | `local` (one-shot CLI) | `acp` | `external` |
 |---|---|---|---|---|---|
