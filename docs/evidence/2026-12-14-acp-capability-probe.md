@@ -129,3 +129,34 @@ commit it, and finish", then `cancel` (`sent`, `turn: 1`, `queued: 1`).
 | `codex-gpt-6-luna-low` | `sleep 300 …` running (no permission asked) | `session/cancel`, turn ended `cancelled` | the queued message | `completed` / `success`, `fast.txt` committed |
 
 No `sleep` process was left after either run.
+
+## `resume` smoke (2026-12-15)
+
+The three agents ran in parallel, each in its own throwaway repo. Round 1 was "create a.txt containing alpha and commit it", with agy's permission requests answered `allow`. Once each run had settled, `resume`, then `tell` "What is the name of the file you created earlier in this conversation? Create b.txt whose only content is that file name, commit it, and update the result files", then `collect`.
+
+| Profile | Round 1 | After `resume` + `tell` | `b.txt` |
+| --- | --- | --- | --- |
+| `agy-gemini-4-hydrogen-low` | `completed` / `success` | `session/resume` of the recorded session; two permission requests answered; `completed` / `success` | `a.txt` |
+| `claude-haiku-5-5-low` | `completed` / `success` | `completed` / `success` | `a.txt` |
+| `codex-gpt-6-luna-low` | `result_invalid`: its own `printf` quoting broke `result.json` | `result_invalid` for the same reason | `a.txt` |
+
+Each new agent process resumed the session that an earlier, exited process had opened, and answered from round 1's
+conversation. After resume each agent listed its config options again, so the host set the model, effort and mode
+again (Claude `model=haiku`, `effort=low`; Codex `mode=agent-full-access`). Once all three runs had settled,
+`coordination status` reported 0 active slots.
+A second `resume` + `tell` round on the same three runs (by accident, through a script import) also worked.
+
+## `fork` smoke (2026-12-15)
+
+`--runner acp route --task T --fork-from CWD RUN` for each of the settled runs above. No profile was given: the
+router pinned the source's (`selection.source: fork_pinned`). Prompt: "What is the name of the first file you
+created in this conversation? Create c.txt whose only content is that file name, and commit it."
+
+| Profile | Source session -> fork session | Fork worktree | `c.txt` | Run |
+| --- | --- | --- | --- | --- |
+| `agy-gemini-4-hydrogen-low` | `548ed7a2…` -> `230a0bc2…` | has the source's `a.txt`, `b.txt` | `a.txt` | `completed` / `success` (two permissions answered) |
+| `claude-haiku-5-5-low` | `d1ba08c5…` -> `7fe96e28…` | has the source's `a.txt`, `b.txt` | `a.txt` | `completed` / `success` |
+| `codex-gpt-6-luna-low` | `01a276e7…` -> `01a276ee…` | has the source's `a.txt`, `b.txt` | `a.txt` | `result_invalid`: its `printf` quoting again broke `result.json` |
+
+Each fork answered from the source conversation, and the source worktree got no `c.txt`. Codex listed its options
+after `session/fork`, so the host set `mode=agent-full-access` again, which the fork had dropped in the turn probe.

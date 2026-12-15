@@ -8,7 +8,9 @@ never ask and any permission request is answered allow_once, as in the local run
 permission settings, as on herdr-tui: a permission request waits in acp_pending.json (the run collects as `blocked`)
 until `answer` writes acp_answer.json. `cancel` names the running turn (acp_turn) in acp_cancel: the host sends
 session/cancel, answers a waiting permission request `cancelled`, and goes on with the next queued message, if any.
-Other client requests are refused.
+Other client requests are refused. `resume` starts a new host on a settled run: it resumes the recorded session
+(session/resume) and sends the messages `tell` queues, waiting RESUME_IDLE_S for the first one. A run dispatched
+with a fork source starts from that run's branch and forks its session (session/fork) instead of opening a new one.
 
 Measured agents, options and modes: docs/evidence/2026-12-14-acp-capability-probe.md.
 """
@@ -34,6 +36,7 @@ AGENTS = {
     "codex": (["npx", "-y", "@agentclientprotocol/codex-acp@2.14.1"], [], "agent-full-access", "agent-full-access"),
 }
 SETUP_S = 180  # initialize/session/config calls; the first npx run downloads the adapter
+RESUME_IDLE_S = 300  # a resumed session waits this long for its first `tell`, then closes again
 QUEUE, CLOSED, LOCK = "acp_queue", "acp_closed", "acp.lock"
 PENDING, ANSWER, CANCEL, TURN = "acp_pending.json", "acp_answer.json", "acp_cancel", "acp_turn"
 
@@ -49,14 +52,18 @@ def probe(p, which):
     return None if which(AGENTS[p["kind"]][0][0]) else "acp_launcher_not_found"
 
 
-def host(rc, profile, model, effort):
+def spec(rc, profile, model, effort):
+    """What the host runs, resolved here so the host reads no tables; kept in the receipt for `resume`."""
+    agent, headless_args, headless_mode, interactive_mode = AGENTS[profile["kind"]]
+    ask = rc.get("execution") != "headless"
+    return {"agent": agent + ([] if ask else headless_args), "model": model, "effort": effort,
+            "mode": interactive_mode if ask else headless_mode, "ask": ask}
+
+
+def host(rc, spec):
     """(argv, env) of the host process; env makes this package importable from the worktree."""
     root = str(Path(__file__).resolve().parent.parent)
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, (root, os.environ.get("PYTHONPATH"))))}
-    agent, headless_args, headless_mode, interactive_mode = AGENTS[profile["kind"]]
-    ask = rc.get("execution") != "headless"
-    spec = {"agent": agent + ([] if ask else headless_args), "model": model, "effort": effort,
-            "mode": interactive_mode if ask else headless_mode, "ask": ask}  # resolved here: the host reads no tables
     return [sys.executable, "-m", "bench_router.acp", rc["run_dir"], rc["worktree"], json.dumps(spec)], env
 
 
@@ -65,8 +72,8 @@ def tell(rc, text):
     from . import herdr as h
     rd, digest = Path(rc["run_dir"]), hashlib.sha256(text.encode("utf-8")).hexdigest()
     with locking.exclusive(rd / LOCK, r.InputError("ACP message queue is busy; retry"), wait_s=5):
-        if (rd / CLOSED).exists() or rc["status"] in h.SETTLED_STATUSES:
-            raise r.InputError("the run's ACP session has ended; dispatch a new round")
+        if (rd / CLOSED).exists():  # the host took its last turn before the receipt shows it settled
+            raise r.InputError("the run's ACP session has ended; `resume` it or dispatch a new round")
         (rd / QUEUE).mkdir(exist_ok=True)
         r.atomic_write(rd / QUEUE / f"{time.time_ns():020d}.txt", text.encode("utf-8"))
         log = h._log_event(rc, {"sha256": digest, "state": "queued", "bytes": len(text.encode("utf-8")), "text": text})
@@ -97,7 +104,7 @@ def pending(rc):
 def answer(rc, option_id):
     """Answer the waiting permission request with one of its options. Logged; the host replies to the agent."""
     from . import herdr as h
-    req = pending(rc) if rc["status"] not in h.SETTLED_STATUSES else None
+    req = pending(rc)  # herdr._require already refused a settled run
     if req is None:
         raise r.InputError("no permission request is waiting; collect the run")
     ids = [o["optionId"] for o in req["options"]]
@@ -118,7 +125,7 @@ def cancel(rc):
         turn = int((rd / TURN).read_text("utf-8"))
     except (OSError, ValueError):
         turn = None
-    if turn is None or rc["status"] in h.SETTLED_STATUSES:
+    if turn is None:
         raise r.InputError("no turn is running; collect the run")
     r.atomic_write(rd / CANCEL, str(turn).encode("utf-8"))  # a turn that ends first is not cancelled
     queued = len(list((rd / QUEUE).glob("[0-9]*.txt"))) if (rd / QUEUE).exists() else 0
@@ -153,16 +160,21 @@ def _queue_lock(rd):
     return locking.exclusive(rd / LOCK, AcpError("ACP message queue is busy"), wait_s=30)
 
 
-def _next_message(rd):
-    """The oldest queued message, or None after marking the session closed to new messages."""
+def _next_message(rd, wait_s=0):
+    """The oldest queued message, waiting up to wait_s for one; None after marking the session closed to new messages."""
     from . import herdr as h
-    with _queue_lock(rd):
-        files = sorted((rd / QUEUE).glob("[0-9]*.txt")) if (rd / QUEUE).exists() else []
-        if not files:
-            (rd / CLOSED).touch()
-            return None
-        text = files[0].read_text("utf-8")
-        files[0].unlink()
+    end = time.monotonic() + wait_s
+    while True:
+        with _queue_lock(rd):
+            files = sorted((rd / QUEUE).glob("[0-9]*.txt")) if (rd / QUEUE).exists() else []
+            if files:
+                text = files[0].read_text("utf-8")
+                files[0].unlink()
+                break
+            if time.monotonic() >= end:
+                (rd / CLOSED).touch()
+                return None
+        time.sleep(0.5)
     h._log_event({"run_dir": str(rd)}, {"sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), "state": "delivered"})
     return text
 
@@ -264,18 +276,54 @@ class Rpc:
             self.p.kill()
 
 
+def _open(agent, cwd, spec):
+    """A new session; the recorded one when spec names it to resume; a copy of another run's when it names one to
+    fork (the copy works in this run's cwd). Returns (session id, config options)."""
+    init = agent.call("initialize", {"protocolVersion": 1, "clientCapabilities": {},
+                                     "clientInfo": {"name": "bench-router", "version": "1"}}, SETUP_S)
+    method = next((m for m in ("resume", "fork") if spec.get(m)), None)
+    if method is None:
+        new = agent.call("session/new", {"cwd": cwd, "mcpServers": []}, SETUP_S)
+        return new["sessionId"], new.get("configOptions") or []
+    if ((init.get("agentCapabilities") or {}).get("sessionCapabilities") or {}).get(method) is None:
+        raise AcpError(f"agent offers no session/{method}; dispatch a new round")
+    source = spec[method]
+    res = agent.call(f"session/{method}", {"sessionId": source, "cwd": cwd, "mcpServers": []}, SETUP_S)
+    sid = source if method == "resume" else res.get("sessionId")
+    if not sid:  # never fall back to the source: its turns would land in the other run's session
+        raise AcpError("session/fork returned no sessionId")
+    print(f"\n[acp] {method.rstrip('e')}ed session {source}" + (f" -> {sid}" if sid != source else ""), flush=True)
+    return sid, res.get("configOptions") or []
+
+
+def fork_source(cwd, run_id):
+    """What a new run needs to fork a settled acp run's session: its session, branch and profile."""
+    from . import herdr as h
+    src = h.load_receipt(os.path.realpath(cwd), run_id)
+    h._require(src, "fork")  # a settled interactive acp run; `route --fork-from` names it
+    try:
+        sid = json.loads((Path(src["run_dir"]) / "acp.json").read_text("utf-8"))["session_id"]
+    except (OSError, ValueError, KeyError):
+        sid = None
+    if not sid or not src.get("acp_spec") or not src.get("branch"):
+        raise r.InputError("--fork-from: no ACP session recorded for that run")
+    return {"cwd": src["cwd"], "run_id": run_id, "session_id": sid, "branch": src["branch"], "profile": src["profile"]}
+
+
 def run(run_dir, cwd, spec):
-    """One session: the task prompt, then queued messages. Returns the exit code the router settles on."""
+    """One session: the task prompt (or, resumed, the first queued message), then queued messages.
+    Returns the exit code the router settles on."""
     rd = Path(run_dir)
+    resume = spec.get("resume")
     with open(rd / "agent.stderr.log", "ab") as err:
         agent = Rpc(spec["agent"], cwd, err, rd, spec["ask"])
         try:
-            agent.call("initialize", {"protocolVersion": 1, "clientCapabilities": {},
-                                      "clientInfo": {"name": "bench-router", "version": "1"}}, SETUP_S)
-            new = agent.call("session/new", {"cwd": cwd, "mcpServers": []}, SETUP_S)
-            sid, options = new["sessionId"], new.get("configOptions") or []
+            sid, options = _open(agent, cwd, spec)
             agent.sid = sid
-            for category, value in (("model", spec["model"]), ("thought_level", spec["effort"]), ("mode", spec["mode"])):
+            config = (("model", spec["model"]), ("thought_level", spec["effort"]), ("mode", spec["mode"]))
+            if (resume or spec.get("fork")) and not options:
+                config = ()  # the agent kept the session's settings and lists none to change
+            for category, value in config:
                 oid = next((o["id"] for o in options if o.get("category") == category), None)
                 if value and not oid:
                     raise AcpError(f"agent offers no {category} option for {value!r}; nothing sent")
@@ -284,7 +332,8 @@ def run(run_dir, cwd, spec):
                                          {"sessionId": sid, "configId": oid, "value": value}, SETUP_S).get("configOptions", options)
             r.atomic_write(rd / "acp.json", json.dumps({"session_id": sid, "config": {
                 o["id"]: o.get("currentValue") for o in options}}).encode("utf-8"))
-            text, stop, turn = (rd / "input.txt").read_text("utf-8"), None, 0
+            text = _next_message(rd, spec.get("idle_s", RESUME_IDLE_S)) if resume else (rd / "input.txt").read_text("utf-8")
+            stop, turn = None, 0
             while text is not None:
                 turn += 1
                 r.atomic_write(rd / TURN, str(turn).encode("utf-8"))
@@ -294,7 +343,7 @@ def run(run_dir, cwd, spec):
                 (rd / TURN).unlink()
                 print(f"\n[acp] turn ended: {stop}", flush=True)
                 text = _next_message(rd)
-            return 0 if stop == "end_turn" else 1
+            return 0 if stop in (None, "end_turn") else 1  # None: a resumed session that got no message
         finally:
             agent.close()
 

@@ -229,14 +229,14 @@ profiles (raw pPERCENTILE effort; effort≠profile effort means a different effo
 <a id="runners-herdr-optional"></a>
 ## Runners (Herdr Optional)
 
-Select the live execution backend via global `--runner auto|herdr|herdr-tui|local|acp|external` (or `BENCH_ROUTER_RUNNER`, default `auto`). `auto` picks `herdr` when `herdr-task` and `hc` are on `PATH`, and `local` otherwise. Every run binds its runner in `receipt.json` so `collect` and `stop` always recover through the original backend.
+Select the live execution backend via global `--runner auto|herdr|herdr-tui|local|acp|external` (or `BENCH_ROUTER_RUNNER`, default `auto`). `auto` picks `herdr` when `herdr-task` and `hc` are on `PATH`; otherwise `local` for headless tasks and `acp` for interactive ones (a parallel group with any interactive task uses `acp`). Every run binds its runner in `receipt.json` so `collect` and `stop` always recover through the original backend.
 
 | Runner | Requirements | Execution Mode | Capabilities |
 |---|---|---|---|
 | **`herdr`** | Shepherdr 3.x, `hc` ≥ 0.1.17, Agent CLI | Board worktree + observer (`interactive` or `headless`) | Permission pauses (`blocked`), `tell`, `resume`, `herdr-task ready` handoff ([docs/projects.md](docs/projects.md)). |
 | **`herdr-tui`** | `herdr` TUI ≥ 0.9.2 (server running), Agent CLI | Dedicated Herdr TUI workspace pane (`interactive` or `headless`) | Live human visibility, `blocked` detection, `tell` on interactive runs; closes workspace on completion (no `resume`). |
 | **`local`** | Agent CLI only | Detached one-shot subprocess (`claude -p`, `codex exec`, `agy -p`) | `"execution": "headless"` tasks only; `--notify-codex` completion hook; `stop` terminates process (no `tell`/`resume`). |
-| **`acp`** | `agy`, or `npx` for the pinned Claude/Codex ACP adapters; Agent CLI login | Detached host process holding one Agent Client Protocol session (`interactive` or `headless`) | Model/effort as session options; headless runs approve permissions, interactive runs report a request as `blocked` for `answer --option`; `tell` queues a follow-up turn of the same session while the run is live, and `cancel` ends the current turn so that turn starts now; `stop` terminates host and agent (no `resume`). |
+| **`acp`** | `agy`, or `npx` for the pinned Claude/Codex ACP adapters; Agent CLI login | Detached host process holding one Agent Client Protocol session (`interactive` or `headless`) | Model/effort as session options; headless runs approve permissions, interactive runs report a request as `blocked` for `answer --option`; `tell` queues a follow-up turn of the same session while the run is live, and `cancel` ends the current turn so that turn starts now; `resume` reopens a settled run's session for more `tell`s; `route --fork-from` starts a new run from a settled run's branch and a fork of its session; `stop` terminates host and agent. |
 | **`external`** | None | Router prepares worktree + prompt and returns `handed_off` (`exit 11`) | Caller runs its own API/host Agent tool, writes `result.md` + `result.json` to `invocation.result_dir`, then runs `collect`. |
 
 Task `cwd` must be the root of a Git repository with at least one commit. Uncommitted changes in `cwd` are not copied into agent worktrees.

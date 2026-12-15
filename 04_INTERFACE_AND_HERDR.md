@@ -15,6 +15,7 @@ Global options are `--config-dir`, `--cache-dir`, and `--herdr-session`, placed 
 | `select --assessment FILE --profile ID --policy-id ID --policy-version V --reason TEXT [--accept-provisional]` | Generates selection 6.0 from completed format 3 evaluation. No execution or side-effects |
 | `route --task FILE --selection FILE [--dry-run]` | Validates and replays selection 2.0, 5.0, or 6.0 |
 | `route --task FILE --profile ID [--dry-run]` | Explicit unrecorded override; emits warning |
+| `--runner acp route --task FILE --fork-from CWD RUN_ID` | New run from a settled interactive `acp` run: its branch, a fork of its session (`session/fork`) and its profile; the task prompt is the first turn |
 | `parallel --group FILE [--dry-run] [--wait-ms N]` | Per-task selection, worktree, and group execution with identical plan recovery |
 | `refresh [--source ID] [--force] [--vault DIR]` / `--import FILE` | Collection, wiki index, and snapshot update / Approved SWE & TB manual import |
 | `status` / `profiles discover [--force]` | Inspect cache & config status / Generate profiles (existing files require `--force`) |
@@ -119,17 +120,18 @@ The router validates run ID, nonce, fingerprint, status, UTF-8 validity, regular
 
 ## Run Capabilities
 
-`collect` and `stop` work on every run. Other operations are optional: the `CAPABILITIES` table in `bench_router/herdr.py` names them per backend, gates the commands, and is reported as `capabilities` in every live response and per runner in `status` (`runners.<name>.available`, `runners.<name>.capabilities`). A caller reads those fields instead of branching on the runner name; an unsupported operation fails with `<op>: not supported … (supports: …)` and sends nothing. A headless run has no optional operations.
+`collect` and `stop` work on every run. Other operations are optional: the `CAPABILITIES` table in `bench_router/herdr.py` names them per backend, gates the commands, and is reported as `capabilities` in every live response and per runner in `status` (`runners.<name>.available`, `runners.<name>.capabilities`). A run's `capabilities` lists what it takes now: an `acp` run lists `answer`, `cancel` and `tell` while live and `fork` and `resume` once settled. `available` means the runner's own programs are on PATH (`acp`: at least one agent launcher, `agy` or `npx`); agent CLIs are still probed per profile. A caller reads those fields instead of branching on the runner name; an unsupported operation fails with `<op>: not supported … (supports: …)` and sends nothing. A headless run has no optional operations.
 
 | Operation | `herdr` (Shepherdr board) | `herdr-tui` | `local` (one-shot CLI) | `acp` | `external` |
 |---|---|---|---|---|---|
 | `tell`: follow-up message | interactive | interactive | – | interactive: queued, sent as the next `session/prompt` of the same session while the run is live (`status: queued`) | – |
-| `resume`: reopen the conversation | interactive | – | – | – | – |
+| `resume`: reopen the conversation | interactive | – | – | interactive, settled run: the run is live again (admission slot, fresh deadline); a new host sends `session/resume` and takes queued `tell`s as turns; `collect` validates the result again | – |
 | `answer`: reply to a `blocked` run | on the board | in the pane | never asks (approvals off) | interactive: `answer --option` replies to the waiting `session/request_permission`; headless never asks (`allow_once`) | caller |
 | `cancel`: end the current turn, keep the session | – | – | – | interactive: `session/cancel`; a waiting permission request is answered `cancelled`, then the next queued `tell` is sent; with none queued the run ends and settles as failed | – |
+| `fork`: start a new run from this one (`route --fork-from`, group `fork_from`) | – | – | – | interactive, settled run: the new run's worktree starts from its branch and its host sends `session/fork`; same profile; the new run is independent (own receipt, admission, `resume`) | – |
 | Ready handoff | yes | – | – | – | – |
 
-The `acp` runner uses what `agy acp`, `claude-agent-acp` and `codex-acp` did on 2026-12-14 ([evidence](docs/evidence/2026-12-14-acp-capability-probe.md)). The protocol also offers `session/resume`/`session/load` and `session/fork`; the runner does not expose them yet. Each would be a new name in its `CAPABILITIES` row, limited to what the agent advertises at `initialize`, and callers keep reading `capabilities`.
+The `acp` runner uses what `agy acp`, `claude-agent-acp` and `codex-acp` did on 2026-12-14 ([evidence](docs/evidence/2026-12-14-acp-capability-probe.md)). The runner does not use `session/load`: it replays the whole history, and `session/resume` reopens a session without it. Each would be a new name in its `CAPABILITIES` row, limited to what the agent advertises at `initialize`, and callers keep reading `capabilities`.
 
 ## States and Follow-up Actions
 

@@ -70,6 +70,16 @@ def _overlap(a, b):
         return False
 
 
+def _admit(active, workspace):
+    """Raise Conflict when one more active task in workspace would pass the limit or overlap an active one."""
+    if len(active) >= MAX_ACTIVE:
+        raise Conflict(f"combined active task limit ({MAX_ACTIVE}) reached; collect or inspect existing tasks")
+    paths = [x.get("workspace", x["cwd"]) for x in active]
+    paths += [x["worktree"] for x in active if x.get("worktree")]
+    if any(_overlap(workspace, path) for path in paths):
+        raise Conflict("workspace overlaps an active writer or review; use isolated worktrees or collect first")
+
+
 def reserve(t, backend, binding, workspace=None):
     key = key_for(t)
     digest = r.semantic_task_hash(t)
@@ -80,13 +90,7 @@ def reserve(t, backend, binding, workspace=None):
             if (rec["backend"], rec["request_hash"], rec["binding"]) != (backend, digest, binding):
                 raise Conflict("logical task is already bound to another backend, input or execution configuration")
             return rec, False
-        active = [x for x in _records() if x["active"]]
-        if len(active) >= MAX_ACTIVE:
-            raise Conflict(f"combined active task limit ({MAX_ACTIVE}) reached; collect or inspect existing tasks")
-        paths = [x.get("workspace", x["cwd"]) for x in active]
-        paths += [x["worktree"] for x in active if x.get("worktree")]
-        if any(_overlap(workspace, path) for path in paths):
-            raise Conflict("workspace overlaps an active writer or review; use isolated worktrees or collect first")
+        _admit([x for x in _records() if x["active"]], workspace)
         rec = {"schema_version": "1.0", "key": key, "backend": backend, "cwd": t["cwd"],
                "workspace": workspace,
                "task_id": t["task_id"], "round": t["round"], "request_hash": digest, "binding": binding,
@@ -102,6 +106,17 @@ def update(key, **changes):
         rec.update(changes)
         _save(rec)
         return rec
+
+
+def reopen(rc):
+    """Admit a settled run again (acp `resume`) under the same limit and workspace guard as a new task."""
+    key = key_for(rc)
+    with gate():
+        rec = load(key)
+        _admit([x for x in _records() if x["active"] and x["key"] != key], rec.get("workspace", rec["cwd"]))
+        rec.pop("released", None)
+        rec.update(active=True, status="timed_out")
+        _save(rec)
 
 
 def discard(key):
@@ -158,7 +173,7 @@ def resolve(key, note):
         raise r.InputError("a reason confirming the worker stopped and effects were inspected is required")
     with operation(key):
         rec = load(key)
-        if rec["backend"] in (herdr.LOCAL_BACKEND, herdr.ACP_BACKEND) and rec.get("reference") and rec["status"] == "delivery_uncertain":
+        if rec["backend"] in herdr.PROCESS_BACKENDS and rec.get("reference") and rec["status"] == "delivery_uncertain":
             ref = rec["reference"]
             try:
                 with herdr.dispatch_lock(ref["cwd"]):

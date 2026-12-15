@@ -55,13 +55,18 @@ def validate_group(raw):
     tasks = raw["tasks"]
     if not isinstance(tasks, list) or not tasks:
         raise r.InputError("group.tasks: non-empty array required")
-    g["raw_tasks"], g["tasks"], g["contexts"], g["selections"] = [], [], [], ([] if v2 else None)
+    g["raw_tasks"], g["tasks"], g["contexts"], g["selections"], g["forks"] = [], [], [], ([] if v2 else None), []
     for i, rt in enumerate(tasks):
         if not isinstance(rt, dict):
             raise r.InputError(f"group.tasks[{i}]: object required")
         if v2:  # context는 프로필 목록이 필요해 plan에서 검증한다(실행 전)
-            if set(rt) - {"task", "context", "selections"} or not isinstance(rt.get("task"), dict):
-                raise r.InputError(f"group.tasks[{i}]: task, optional context, selections required")
+            if set(rt) - {"task", "context", "selections", "fork_from"} or not isinstance(rt.get("task"), dict):
+                raise r.InputError(f"group.tasks[{i}]: task, optional context and fork_from, selections required")
+            fork = rt.get("fork_from")  # acp: every member forks this settled run's session; checked at dispatch
+            if fork is not None and (not isinstance(fork, dict) or set(fork) != {"cwd", "run_id"}
+                                     or not all(isinstance(v, str) and v for v in fork.values())):
+                raise r.InputError(f"group.tasks[{i}].fork_from: {{cwd, run_id}} of a settled acp run required")
+            g["forks"].append(fork and (fork["cwd"], fork["run_id"]))
             sels = rt.get("selections")
             if not isinstance(sels, list) or not 1 <= len(sels) <= 8:
                 raise r.InputError(f"group.tasks[{i}].selections: 1..8 selections required")
@@ -71,6 +76,7 @@ def validate_group(raw):
             rt = rt["task"]
         else:
             g["contexts"].append(None)
+            g["forks"].append(None)
         if "cwd" in rt:
             raise r.InputError(f"group.tasks[{i}].cwd: set by group.cwd (each agent gets its own worktree)")
         g["raw_tasks"].append(rt)
@@ -401,7 +407,7 @@ def run_group(g, cfg, mapping, snap, snap_warnings, session=None, runner=subproc
                                  selection_mode="orchestrator_pinned" if sel else "parallel_pinned",
                                   check_digest=False, decision_options=decision_options, wait_ms=wait_ms,
                                   availability=availability, backend=backend, repo_cwd=repo_cwd,
-                                  repo_prepared=layout_version == LAYOUT_VERSION)
+                                  repo_prepared=layout_version == LAYOUT_VERSION, fork=g["forks"][m["index"]])
             rnd = {k: res.get(k) for k in ROUND_KEYS}
             rnd["round"] = t["round"]
             if res["status"] != "completed":
