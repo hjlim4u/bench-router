@@ -1,4 +1,4 @@
-# Official source captures refreshed 2026-12-08 (Sonnet 5.5, Haiku 5.5 and Gemini prompting guides), 2026-12-04 (Codex models and the three Gemini pages) and 2026-11-26 (the rest). Older model-specific passages remain dated by their source captures.
+# Official source captures refreshed 2026-12-17 (GPT-6.3 Astra launch: OpenAI model selection, Codex models and both latest-model guides; Anthropic model selection, effort and Fable 5.2 prompting; the three Gemini pages), 2026-12-08 (Sonnet 5.5, Haiku 5.5 and Gemini prompting guides) and earlier for the rest. Older model-specific passages remain dated by their source captures.
 # Every `strategy`, `role`, `when` text is quoted from that vendor's own page only; never mix vendors.
 # No prefix matching or cross-version aliases. These are model IDs, not CLI flags.
 # `start` rows: (model, effort) starting points as the guide states them. `escalation` rows: effort changes the
@@ -9,13 +9,13 @@
 # Gemini gives model roles and a model-independent thinking rule (`effort_class`), resolved per model from
 # that page's `default`/`supported` levels.
 # Optional `retired = [model IDs]` on a model-list source (never `*_prompting_*`) records that source's official deprecation/retirement notice; `refresh` then disables matching user profiles.
-version = "2026-12-08.2"
-as_of = "2026-12-08"
+version = "2026-12-17.1"
+as_of = "2026-12-17"
 
 [sources.openai]
 url = "https://developers.openai.com/api/docs/guides/model-selection"
 wiki = "references/sources/openai-model-selection.md"
-capture = "_raw/_archived/2026-11-26-openai-model-selection.md"
+capture = "_raw/_archived/2026-12-17-openai-model-selection.md"
 [sources.openai_legacy_2026_11_13]
 url = "https://developers.openai.com/api/docs/guides/model-selection"
 wiki = "references/sources/openai-model-selection.md"
@@ -23,18 +23,18 @@ capture = "_raw/_archived/2026-11-13-openai-model-selection.md"
 [sources.openai_codex_models]
 url = "https://developers.openai.com/codex/models"
 wiki = "references/sources/openai-model-selection.md"
-capture = "_raw/_archived/2026-12-04-openai-codex-models.md"
+capture = "_raw/_archived/2026-12-17-openai-codex-models.md"
 # "GPT-5.6 Sol and Terra retirement" and "Deprecated Codex models" (Codex with ChatGPT sign-in); display names map to the page's own slug form.
 retired = ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "gpt-5.3-codex-spark", "gpt-5.3-codex", "gpt-5.2"]
 [sources.claude_models]
 url = "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"
 wiki = "references/sources/anthropic-model-selection.md"
-capture = "_raw/_archived/2026-11-26-anthropic-model-selection.md"
+capture = "_raw/_archived/2026-12-17-anthropic-model-selection.md"
 
 [sources.claude_effort]
 url = "https://platform.claude.com/docs/en/build-with-claude/effort"
 wiki = "references/sources/anthropic-effort.md"
-capture = "_raw/_archived/2026-11-26-anthropic-effort.md"
+capture = "_raw/_archived/2026-12-17-anthropic-effort.md"
 # "Claude Opus 4.5 is deprecated on Anthropic-operated platforms".
 retired = ["claude-opus-4-5"]
 
@@ -58,10 +58,15 @@ capture = "_raw/_archived/2026-12-08-anthropic-prompting-haiku-5-5.md"
 url = "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra"
 wiki = "references/sources/openai-prompting-guides.md"
 capture = "_raw/_archived/2026-10-24-openai-gpt-6-prompting-best-practices.md"
+# The GPT-6.2 guide moved to its own page when "latest-model" became the GPT-6.3 guide (2026-12-11).
 [sources.openai_prompting_gpt_6_2]
-url = "https://developers.openai.com/api/docs/guides/latest-model"
+url = "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra"
 wiki = "references/sources/openai-gpt-6-2-prompting.md"
-capture = "_raw/_archived/2026-11-18-openai-latest-model-gpt-6-2.md"
+capture = "_raw/_archived/2026-12-17-openai-latest-model-gpt-6-2.md"
+[sources.openai_prompting_gpt_6_3]
+url = "https://developers.openai.com/api/docs/guides/latest-model"
+wiki = "references/sources/openai-gpt-6-3-prompting.md"
+capture = "_raw/_archived/2026-12-17-openai-latest-model-gpt-6-3.md"
 [sources.gemini_prompting_strategies]
 url = "https://ai.google.dev/gemini-api/docs/prompting-strategies"
 wiki = "references/sources/google-gemini-prompting-strategies.md"
@@ -69,19 +74,20 @@ capture = "_raw/_archived/2026-12-08-google-gemini-prompting-strategies.md"
 [sources.gemini_models]
 url = "https://ai.google.dev/gemini-api/docs/models"
 wiki = "references/sources/google-gemini-models.md"
-capture = "_raw/_archived/2026-12-04-google-gemini-models.md"
-# Deprecation callouts (Gemini 4 Argon, 2.5 Flash, 2.5 Pro) and the "Previous models" table (deprecated, shut down).
-retired = ["gemini-4-argon", "gemini-2.5-flash", "gemini-2.5-pro", "gemini-robotics-er-1.6-preview", "gemini-2.5-computer-use-preview-10-2025", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-3.1-flash-lite-preview", "gemini-3-pro-preview"]
+capture = "_raw/_archived/2026-12-17-google-gemini-models.md"
+# Deprecation callouts (Gemini 4 Argon, 2.5 Flash, 2.5 Pro), the "Previous models" table (deprecated, shut down)
+# and the Gemini 2.5 Flash Live row ("scheduled shutdown March 31, 2027").
+retired = ["gemini-4-argon", "gemini-2.5-flash", "gemini-2.5-pro", "gemini-robotics-er-1.6-preview", "gemini-2.5-computer-use-preview-10-2025", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-3.1-flash-lite-preview", "gemini-3-pro-preview", "gemini-2.5-flash-native-audio-preview-12-2025"]
 
 [sources.gemini_thinking]
 url = "https://ai.google.dev/gemini-api/docs/thinking"
 wiki = "references/sources/google-gemini-thinking.md"
-capture = "_raw/_archived/2026-12-04-google-gemini-thinking.md"
+capture = "_raw/_archived/2026-12-17-google-gemini-thinking.md"
 
 [sources.gemini_choosing_a_model]
 url = "https://aistudio.google.com/docs/choosing-a-model.md"
 wiki = "references/sources/google-gemini-choosing-a-model.md"
-capture = "_raw/_archived/2026-12-04-google-gemini-choosing-a-model.md"
+capture = "_raw/_archived/2026-12-17-google-gemini-choosing-a-model.md"
 
 [sources.gemini_whats_new_neon]
 url = "https://aistudio.google.com/docs/whats-new-gemini-4-neon.md"
@@ -91,34 +97,67 @@ capture = "_raw/_archived/2026-11-19-google-whats-new-gemini-4-neon.md"
 [sources.claude_prompting_fable_5_2]
 url = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2"
 wiki = "references/sources/anthropic-prompting-fable-5-2.md"
-capture = "_raw/_archived/2026-11-13-anthropic-fable-5-2-prompting.md"
+capture = "_raw/_archived/2026-12-17-anthropic-fable-5-2-prompting.md"
 
 [vendor.openai]
-revision = "2026-11-26.1"
+revision = "2026-12-17.1"
 sources = ["openai", "openai_codex_models"]
-strategy = "For most API workflows, start with **GPT-6.2 Sol** at medium reasoning effort. Choose **GPT-6.2 Astra** for demanding engineering or analysis. Use **GPT-6 Luna** for small, repeatable tasks. Choose **GPT-6.1 Terra** to interpret visual information, such as charts and screenshots. If you can, experiment using the same inputs to compare results and keep the lightest setting that meets your quality bar."
+strategy = "For most API workflows, start with **GPT-6.2 Sol** at medium reasoning effort. Choose **GPT-6.3 Astra** to trace a bug across services, build an interface from a mockup, or test a research hypothesis with code. Use **GPT-6 Luna** for small, repeatable tasks. Choose **GPT-6.1 Terra** to interpret visual information, such as charts and screenshots. If you can, experiment using the same inputs to compare results and keep the lightest setting that meets your quality bar."
 
-# Interactive recommendation inputs are context, not invented task descriptions.
-# Capture: docs/evidence/2026-10-26-source-audit/openai-interactive.json
+# "Find the right model for your workflow" table cells: the task is `when`, "<work type>; <priority>" is `context`
+# (the page now prints the tables that docs/evidence/2026-10-26-source-audit/openai-interactive.json once captured).
+# A (model, effort) the numbered list below already describes keeps the list's text.
 [[vendor.openai.start]]
 model = "gpt-6-luna"
 effort = "medium"
-when = "Fix a well-scoped bug"
-context = "Software engineering; Balanced"
+when = "Make small edits to existing files"
+context = "Creating deliverables; Balanced"
 [[vendor.openai.start]]
 model = "gpt-6-luna"
 effort = "high"
+when = "Make small edits to existing files"
+context = "Creating deliverables; Higher quality outputs"
+[[vendor.openai.start]]
+model = "gpt-6.1-terra"
+effort = "low"
+when = "Fix a well-scoped bug"
+context = "Software engineering; Balanced"
+[[vendor.openai.start]]
+model = "gpt-6.2-sol"
+effort = "low"
 when = "Fix a well-scoped bug"
 context = "Software engineering; Higher quality outputs"
+# A pair the table names in several cells takes its first cell in page order.
+[[vendor.openai.start]]
+model = "gpt-6.1-terra"
+effort = "high"
+when = "Create a coordinated set of files from input data"
+context = "Creating deliverables; Lower latency & costs"
+[[vendor.openai.start]]
+model = "gpt-6.2-sol"
+effort = "high"
+when = "Create slides or spreadsheets"
+context = "Creating deliverables; Balanced"
+[[vendor.openai.start]]
+model = "gpt-6.3-astra"
+effort = "high"
+when = "Create slides or spreadsheets"
+context = "Creating deliverables; Higher quality outputs"
+# Also a Max escalation for other tasks: the table names Max only for this one.
+[[vendor.openai.start]]
+model = "gpt-6.3-astra"
+effort = "max"
+when = "Animate a 3D model"
+context = "3D and design; Higher quality outputs"
 
 [[vendor.openai.start]]
 model = "gpt-6-luna"
 effort = "low"
-when = "Fine-grained edits, well-scoped problem-solving, and simple data extraction."
+when = "Making small edits to files and extracting fields when the expected result is clear."
 [[vendor.openai.start]]
 model = "gpt-6-luna"
 effort = "xhigh"
-when = "Finding current context across multiple apps, prioritizing work, and solving problems with clear constraints."
+when = "Finding updates across apps, prioritizing follow-ups, and solving problems with clear constraints."
 [[vendor.openai.start]]
 model = "gpt-6.1-sol"
 effort = "medium"
@@ -148,6 +187,19 @@ model = "gpt-6.2-sol"
 effort = "xhigh"
 when = "Working through multistep tasks that need testing and revision along the way."
 [[vendor.openai.start]]
+model = "gpt-6.3-astra"
+effort = "low"
+when = "Turning a clear brief into polished work that follows your existing style and conventions."
+[[vendor.openai.start]]
+model = "gpt-6.3-astra"
+effort = "medium"
+when = "Revising an app to match a mockup while keeping its existing features working."
+[[vendor.openai.start]]
+model = "gpt-6.3-astra"
+effort = "xhigh"
+when = "Comparing conflicting studies and testing which assumptions could change your decision."
+# GPT-6.2 Astra is an "earlier Astra model" in Codex since 2026-12-11; its rows quote the 2026-11-26 capture.
+[[vendor.openai.start]]
 model = "gpt-6.2-astra"
 effort = "low"
 when = "Turning a clear brief into polished work that's ready to use."
@@ -165,11 +217,11 @@ effort = "medium"
 when = "Navigating desktop apps, updating records, and making focused fixes you can verify."
 
 [[vendor.openai.escalation]]
-models = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]
+models = ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]
 efforts = ["max"]
 when = "**Max** gives the selected model more time to reason about a single task. Use it for the hardest problems, when depth matters more than speed or usage. Most tasks do not need Max or Ultra."
 [[vendor.openai.escalation]]
-models = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]
+models = ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra"]
 efforts = ["ultra"]
 when = "**Ultra** uses [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) to handle separate parts of a complex task in parallel. Choose it when you can divide the work into meaningful parts. Most tasks do not need Max or Ultra."
 [[vendor.openai.escalation]]
@@ -177,12 +229,22 @@ model = "gpt-6-luna"
 efforts = ["max"]
 when = "**Max** gives the selected model more time to reason about a single task. Use it for the hardest problems, when depth matters more than speed or usage. GPT-6 Luna supports reasoning efforts up to **Max**, but not **Ultra**."
 
+# "Meet the models": "**<name>** (<label>). <examples>", quoted as "<label>. <examples>".
+[[vendor.openai.model]]
+id = "gpt-6.3-astra"
+role = "Coding, design, and research. Extend an existing app, turn a sketch into a 3D model, or test a study’s assumptions with code."
+[[vendor.openai.model]]
+id = "gpt-6.2-sol"
+role = "Efficient everyday work. Write and test code, draft clear documents, and complete multistep workflows across apps."
 [[vendor.openai.model]]
 id = "gpt-6.1-terra"
-role = "Try GPT-6.1 Terra for concise writing based on supplied material, computer-use tasks with a defined outcome, and scoped code fixes. Provide clear inputs, requirements, and a way to verify the result, such as checking saved records or running regression tests. Compare it with GPT-6.1 Sol on the same inputs and reasoning effort."
+role = "Visual reasoning and computer use. Navigate desktop apps, write concise summaries, and fix narrowly scoped bugs."
+[[vendor.openai.model]]
+id = "gpt-6-luna"
+role = "Frequent, bounded tasks. Edit existing files, extract fields, and triage routine requests."
 
 [vendor.claude]
-revision = "2026-11-26.1"
+revision = "2026-12-17.1"
 sources = ["claude_models", "claude_effort", "claude_prompting_fable_5_1", "claude_prompting_opus_5_5", "claude_prompting_sonnet_5_5", "claude_prompting_haiku_5_5", "claude_prompting_fable_5_2"]
 strategy = "Most workloads start with Claude Opus 5.5. Start efficiency-first: For many applications, starting with a faster, more cost-effective model such as Claude Haiku 5.5 can be the optimal approach (best for: Initial prototyping and development; Applications with tight latency requirements; Cost-sensitive implementations; High-volume, straightforward tasks). Start capability-first: For complex tasks where intelligence and advanced capabilities are paramount, you might want to start capability-first (best for: Complex reasoning tasks; Scientific or mathematical applications; Tasks requiring nuanced understanding; Applications where accuracy outweighs cost considerations; Advanced coding and high-autonomy agentic work). Tuning effort is often a better lever than switching models."
 
@@ -195,7 +257,7 @@ id = "claude-opus-5-5"
 role = "Complex agentic coding and enterprise work. Multihour autonomous coding agents, large-scale refactoring, complex systems engineering, vision-heavy workflows, computer use"
 [[vendor.claude.model]]
 id = "claude-sonnet-5-5"
-role = "Speed and capability for everyday coding, agent, and enterprise workloads. Code generation, data analysis, content creation, visual understanding, agentic tool use"
+role = "Speed and capability for well-scoped coding, agent, and enterprise workloads. Bug fixes, targeted code generation, data analysis, content creation, visual understanding, agentic tool use"
 [[vendor.claude.model]]
 id = "claude-haiku-5-5"
 role = "The lowest latency and price. Real-time applications, high-volume intelligent processing, cost-sensitive deployments needing strong reasoning, subagent tasks"
@@ -274,7 +336,7 @@ efforts = ["max"]
 when = "`max` is for measuring the model\u2019s ceiling or for the rare task where time and tokens don\u2019t matter. It is most reasonable to use `max` for open-ended problems such as scientific discovery and mathematics. Turns are slow and use many more tokens than at `xhigh`."
 
 [vendor.gemini]
-revision = "2026-12-04.1"
+revision = "2026-12-17.1"
 sources = ["gemini_models", "gemini_thinking", "gemini_choosing_a_model", "gemini_whats_new_neon"]
 strategy = "Start with `high` for most complex tasks, and reserve `xhigh` for hard, multi-step problems where `high` falls short. Using `xhigh` increases latency and token use and can cause overthinking or exhaust `max_output_tokens` on simpler prompts such as text or JSON extraction. Run your evaluations at all four levels with a high `max_output_tokens` so the limit doesn’t cut answers short, then pick the lowest `thinking_level` that meets your quality bar."
 
@@ -381,13 +443,12 @@ topic = "GPT-6.1 Terra evaluation"
 when = "Compare it with GPT-6.1 Sol on the same inputs and reasoning effort. For writing, judge audience fit, voice, and useful detail as well as accuracy and length. For computer use, check the saved result and the accuracy of the completion report."
 
 [[vendor.openai.prompt_guidance]]
-models = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"]
+models = ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"]
 source = "openai_codex_models"
 topic = "Know when to use Max or Ultra"
 when = '''
 **Max** gives the selected model more time to reason about a single task. Use it
-for the hardest problems, when depth matters more than speed or usage. If you
-don't see Max in the ChatGPT desktop app, check your app settings.
+for the hardest problems, when depth matters more than speed or usage. If you're using Codex and don't see Max in the desktop app, check your app settings.
 
 **Ultra** uses [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) to handle
 separate parts of a complex task in parallel. Choose it when you can divide the
@@ -480,6 +541,73 @@ When generating webpages or apps with a frontend user interface, follow these in
 
 - When choosing visuals, generally prefer realistic images from ImageGen or image search that suit the project's style and purpose. Use SVGs when the user specifically asks for them.
 - Include a text element only when it provides information the user needs, helps them navigate or act, or fulfills an explicit content request. Remove decorative numbering, filler badges, redundant headings, and explanatory copy that merely restates what the surrounding interface already makes clear, while preserving necessary labels, instructions, and status feedback.
+'''
+
+[[vendor.openai.prompt_guidance]]
+models = ["gpt-6.3-astra"]
+source = "openai"
+topic = "Persistent reasoning"
+when = "For tasks that need many rounds of testing, use [persistent reasoning](https://developers.openai.com/api/docs/guides/persistent-reasoning.md) in the Responses API instead of setting a fixed reasoning effort. This gives GPT-6.3 Astra up to 24 hours to work."
+
+[[vendor.openai.prompt_guidance]]
+models = ["gpt-6.3-astra"]
+source = "openai_codex_models"
+topic = "Pick a reasoning effort (GPT-6.3 Astra)"
+when = '''
+For GPT-6.3 Astra, try **Light** (`low` in configuration) for a quick first pass.
+To generate tokens faster at the same effort, switch from Standard to
+[Fast mode](https://learn.chatgpt.com/docs/agent-configuration/speed#fast-mode).
+'''
+
+[[vendor.openai.prompt_guidance]]
+models = ["gpt-6.3-astra"]
+source = "openai_prompting_gpt_6_3"
+topic = "Start from your existing prompt"
+when = "Start with your existing prompt. Try removing broad instructions about formatting, coding style, and frontend design one at a time. For example, if your app needs a one-line status update, remove any instruction to always include a summary and next steps. Keep the conventions, design requirements, and output formats your application relies on."
+
+[[vendor.openai.prompt_guidance]]
+models = ["gpt-6.3-astra"]
+source = "openai_prompting_gpt_6_3"
+topic = "Independent judgment"
+when = "A user’s suggestion may introduce new information or overlook something important. Give the model room to reconsider its recommendation and challenge assumptions that conflict with the available evidence."
+text = '''
+When the user challenges your work, evaluate the feedback on its merits. If your reasoning still holds, defend it. If you’re unsure, investigate further. If you were wrong, acknowledge the specific mistake and correct it.
+'''
+
+[[vendor.openai.prompt_guidance]]
+models = ["gpt-6.3-astra"]
+source = "openai_prompting_gpt_6_3"
+topic = "Task completion"
+when = "For tasks that run without supervision, define how to verify the result and give the model room to try different approaches. Ask it to check with the user before substituting a different result. If a blocker affects only part of the task, have the model finish the rest and explain what it couldn’t complete and why."
+text = '''
+If your chosen approach creates an obstacle causing you to stop or pause work, change your approach within the task scope and continue unless the user's instructions, an applicable policy, or a genuine technical dependency independently requires that condition.
+'''
+
+[[vendor.openai.prompt_guidance]]
+models = ["gpt-6.3-astra"]
+source = "openai_prompting_gpt_6_3"
+topic = "Progress updates"
+when = "If your application displays progress updates, tell the model how often to send them and what to report. For example, ask it to outline its plan up front and flag key findings or changes in direction while the user can still weigh in. If nothing changes while the model waits, it can skip routine updates."
+text = '''
+During ongoing work, aim to send a brief commentary update roughly every 60 seconds. Send the update at a natural time after the step you are working on. Then carry on with the task.
+'''
+
+[[vendor.openai.prompt_guidance]]
+models = ["gpt-6.3-astra"]
+source = "openai_prompting_gpt_6_3"
+topic = "Writing for others"
+when = "When your application turns internal notes into a message, include the intended audience and purpose with the request. For a customer email about an outage, ask the model to explain which features are affected and when to expect an update, keeping internal troubleshooting notes out of the email."
+text = '''
+Distinguish between context that helps you write and information that belongs in the communication. Leave out irrelevant background, internal deliberations, and information the user would not reasonably intend to share with this audience.
+'''
+
+[[vendor.openai.prompt_guidance]]
+models = ["gpt-6.3-astra"]
+source = "openai_prompting_gpt_6_3"
+topic = "Code-driven animation"
+when = "Describe how the animation should move. Specify that technologies like WebGL and Blender are examples, not requirements. If the model can inspect the rendered sequence, ask it to check the motion between frames. For example, a character’s foot should stay planted until the next step."
+text = '''
+For code-driven 2D and 3D animations in WebGL, Blender, and similar software, high quality generations combine realistic physics, accurate anatomy, and compositional scenes, avoiding flat 2D warping or morphing of ImageGen-generated images.
 '''
 # --- vendor: claude
 
@@ -644,10 +772,10 @@ On [supported platforms](https://platform.claude.com/docs/en/build-with-claude/e
 models = ["claude-fable-5-2"]
 source = "claude_prompting_fable_5_2"
 topic = "Calibrate effort"
-when = "With Claude Fable 5.2, the [effort](https://platform.claude.com/docs/en/build-with-claude/effort) level sets how much the model thinks, how many tool calls it makes, how long a turn takes, and how many tokens it uses. Tune the effort level alongside your prompt.\n\nStart at `high`, the default for Claude Fable 5.2 on the Claude API. Depending on the use case, you might move effort up or down, testing against your own evals. Effort levels rank the same way across Claude models, but the amount of thinking at each level can differ. So, rerun your effort sweep rather than carrying over a setting you tuned on Claude Fable 5.1 or Claude Opus 5.5.\n\n- `low` suits quick back-and-forth, well-specified tasks, and high-volume workloads (intelligent and fast subagents, for example). On coding evaluations, Claude Fable 5.2 performs better than past models at `low` effort. In Anthropic\u2019s testing, it scored close to what Claude Fable 5.1 did at higher effort.\n- `medium` suits interactive coding, chat, and everyday knowledge work.\n- `high` suits hard coding, research, agentic work, and long unattended runs. Turns take noticeably longer to finish than at `medium`.\n- `xhigh` is for your hardest long-running coding and agentic work where you\u2019ve measured a gain. It raised scores slightly on Anthropic\u2019s internal coding evaluations and used many more tokens.\n- `max` is for measuring the model\u2019s ceiling or for the rare task where time and tokens don\u2019t matter. It is most reasonable to use `max` for open-ended problems such as scientific discovery and mathematics. Turns are slow and use many more tokens than at `xhigh`.\n\nYou get most of the capability gain when using `high` effort. The step from `medium` to `high` raised scores on most of the coding and knowledge-work evaluations that Anthropic tracks. That step also uses more tokens and more time, so move down to `medium` wherever your evals hold. Above `high`, gains are uneven and task-dependent.\n\nFor agentic work at `low` or `medium`, add the text in [Finish the whole task](#finish-the-whole-task). The model is more likely to stop early at lower effort levels.\n\nAt `high` and above, the model thinks before almost every reply, including a reply to a greeting. If you find basic requests taking a while or costing you more, use a lower effort for those turns. In Anthropic\u2019s testing, an instruction to answer directly without deliberating didn\u2019t stop the model from thinking at `medium` and above.\n\nEffort has little effect on the length of assistant turn responses. Use prompting to change the length and tone of replies.\n\nYou can also mix levels in one workflow. For example, you might plan and iterate with the model at `medium`, then raise effort for the long, unattended part. To change levels within a conversation and keep the prompt cache, use [Per-message effort](https://platform.claude.com/docs/en/build-with-claude/effort-per-message) (beta, `mid-conversation-output-config-2026-07-01` header). That page lists the platforms where it\u2019s available. A change holds until another one replaces it. Where per-message effort isn\u2019t available, set a new top-level `effort` value on the next request, which can invalidate the cached messages."
+when = "With Claude Fable 5.2, the [effort](https://platform.claude.com/docs/en/build-with-claude/effort) level sets how much the model thinks, how many tool calls it makes, how long a turn takes, and how many tokens it uses. Tune the effort level alongside your prompt.\n\nStart at `high`, the default for Claude Fable 5.2 on the Claude API. Depending on the use case, you might move effort up or down, testing against your own evals. Effort levels rank the same way across Claude models, but the amount of thinking at each level can differ. So, rerun your effort sweep rather than carrying over a setting you tuned on Claude Fable 5.1 or Claude Opus 5.5.\n\n* `low` suits quick back-and-forth, well-specified tasks, and high-volume workloads (intelligent and fast subagents, for example). On coding evaluations, Claude Fable 5.2 performs better than past models at `low` effort. In Anthropic\u2019s testing, it scored close to what Claude Fable 5.1 did at higher effort.\n* `medium` suits interactive coding, chat, and everyday knowledge work.\n* `high` suits hard coding, research, agentic work, and long unattended runs. Turns take noticeably longer to finish than at `medium`.\n* `xhigh` is for your hardest long-running coding and agentic work where you\u2019ve measured a gain. It raised scores slightly on Anthropic\u2019s internal coding evaluations and used many more tokens.\n* `max` is for measuring the model\u2019s ceiling or for the rare task where time and tokens don\u2019t matter. It is most reasonable to use `max` for open-ended problems such as scientific discovery and mathematics. Turns are slow and use many more tokens than at `xhigh`.\n\nYou get most of the capability gain when using `high` effort. The step from `medium` to `high` raised scores on most of the coding and knowledge-work evaluations that Anthropic tracks. That step also uses more tokens and more time, so move down to `medium` wherever your evals hold. Above `high`, gains are uneven and task-dependent.\n\nFor agentic work at `low` or `medium`, add the text in [Finish the whole task](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#finish-the-whole-task). The model is more likely to stop early at lower effort levels.\n\nAt `high` and above, the model thinks before almost every reply, including a reply to a greeting. If you find basic requests taking a while or costing you more, use a lower effort for those turns. In Anthropic\u2019s testing, an instruction to answer directly without deliberating didn\u2019t stop the model from thinking at `medium` and above.\n\nEffort has little effect on the length of assistant turn responses. Use prompting to change the length and tone of replies.\n\nYou can also mix levels in one workflow. For example, you might plan and iterate with the model at `medium`, then raise effort for the long, unattended part. To change levels within a conversation and keep the prompt cache, use [Per-message effort](https://platform.claude.com/docs/en/build-with-claude/effort-per-message) (beta, `mid-conversation-output-config-2026-07-01` header). That page lists the platforms where it\u2019s available. A change holds until another one replaces it. Where per-message effort isn\u2019t available, set a new top-level `effort` value on the next request, which can invalidate the cached messages."
 
 [[vendor.gemini.prompt_guidance]]
-models = ["gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "gemini-4-hydrogen"]
+models = ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen"]
 source = "gemini_thinking"
 topic = "Gemini 4 thinking calibration"
 when = '''
@@ -656,10 +784,10 @@ The `thinking_level` is your main control over quality, latency, and token use i
 | Thinking level | Token use | When to use |
 | :--- | :--- | :--- |
 | `low` | Fewest tokens, lowest latency | Cost- and latency-sensitive workloads, such as fast chat and high-throughput processing. Still capable on agentic tasks. |
-| `medium` | Lower token use, faster responses | Interactive coding, live UI prototyping, responsive chat, and latency-sensitive tool calls. (Default on `gemini-4-carbon`, `gemini-4-argon`, `gemini-3.8-flash`, and `gemini-3.6-flash`.) |
-| `high` (default on `gemini-4-neon` and `gemini-4-hydrogen`) | Balanced intelligence and speed | Recommended default on `gemini-4-neon` and `gemini-4-hydrogen` for most tasks, including complex coding, agentic execution, tool calling, and multimodal knowledge work. Maximum reasoning depth on `gemini-4-carbon`, `gemini-4-argon`, and Gemini 3 models. |
+| `medium` | Lower token use, faster responses | Interactive coding, live UI prototyping, responsive chat, and latency-sensitive tool calls. (Default on `gemini-4-carbon`, `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-nano-banana-3`, and `gemini-nano-banana-2.1`.) |
+| `high` (default on `gemini-4-neon` and `gemini-4-hydrogen`) | Balanced intelligence and speed | Recommended default on `gemini-4-neon` and `gemini-4-hydrogen` for most tasks, including complex coding, agentic execution, tool calling, and multimodal knowledge work. Maximum reasoning depth on `gemini-4-carbon` and Gemini 3 models. |
 | `xhigh` | Most tokens, deepest reasoning | Reserve for hard, multi-step coding and agentic problems where `high` falls short, when you can trade higher latency and token use (supported on `gemini-4-neon` and `gemini-4-hydrogen`). |
-| `minimal` | Near-off thinking, lowest latency | Matches a near-off setting for most queries on `gemini-3.6-flash`, `gemini-3.5-flash-lite` (default), `gemini-3.1-flash-lite`, `gemini-3-flash-preview`, and `gemini-robotics-er-2-preview`. Not supported on Gemini 4 models or `gemini-3.8-flash`. |
+| `minimal` | Near-off thinking, lowest latency | Matches a near-off setting for most queries on `gemini-3.6-flash`, `gemini-3.5-flash-lite` (default), `gemini-3.1-flash-lite`, `gemini-nano-banana-3`, `gemini-nano-banana-2.1`, `gemini-3-flash-preview`, and `gemini-robotics-er-2-preview`. Not supported on Gemini 4 models or `gemini-3.8-flash`. |
 
 Start with `high` for most complex tasks, and reserve `xhigh` for hard, multi-step problems where `high` falls short. Using `xhigh` increases latency and token use and can cause overthinking or exhaust `max_output_tokens` on simpler prompts such as text or JSON extraction. Run your evaluations at all four levels with a high `max_output_tokens` so the limit doesn't cut answers short, then pick the lowest `thinking_level` that meets your quality bar.
 '''
@@ -690,7 +818,7 @@ Gemini 4 Carbon, Neon, and Hydrogen share a 1M unified context window, [long dec
 
 A few details the table leaves out:
 
-* **AI Studio and API access:** Hydrogen and Flash-Lite are available on the free and paid API tiers, and free on all plans in Google AI Studio. Neon and Carbon require the paid API tier. In Google AI Studio, you can also access Neon on AI Pro or Ultra and Carbon on AI Ultra (see [Google AI plans](/docs/google-ai-plans)).
+* **AI Studio and API access:** Hydrogen and Flash-Lite are available on the free and paid API tiers, and free on all plans in Google AI Studio. Neon and Carbon require the paid API tier. In Google AI Studio, you can also access Neon on paid AI Pro or Ultra and Carbon on AI Ultra (see [Google AI plans](/docs/google-ai-plans)).
 * **Context and output:** Flash-Lite has a 1M-token input window and a separate 64K output limit, rather than the unified 1M window.
 '''
 
@@ -702,7 +830,7 @@ when = '''
 * **Gemini 4 Hydrogen (`gemini-4-hydrogen`):** Fast and cost-efficient for everyday coding and agentic workflows. Hydrogen cuts fabricated claims by more than 5x compared to [Gemini 3.8 Flash](/docs/whats-new-gemini-3.8) by flagging missing context instead of guessing, and batches read and search tool calls in parallel. Choose it for interactive web apps, routine code edits, multimodal document pipelines, and parallel worker subagents.
 * **Gemini 4 Neon (`gemini-4-neon`):** Built for complex, interactive software engineering, dense knowledge work, and science workflows. Neon delivers deeper reasoning than Hydrogen while finishing faster with fewer output tokens than Carbon. Choose it for multi-file refactoring, repository-wide debugging, and analytical tasks where a developer or coding agent is waiting on the response.
 * **Gemini 4 Carbon (`gemini-4-carbon`):** Built for long-horizon asynchronous work and deep verification. Carbon spends more thinking tokens per turn to test hypotheses, isolate root causes across repositories, and check fixes against tests. Choose it for multi-hour background runs, deep research, formal proofs, and security audits, or escalate to Carbon when Neon at `high` or `xhigh` thinking gets stuck.
-* **Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`):** Our fastest, lowest-cost general model for high-volume tasks. Choose it for translation, summarization, and structured JSON extraction at scale, or when you have sub-second latency targets. If your code only needs a label, a yes/no, or a score to branch on (classification, routing, or moderation), consider [`gemini-decision-1`](/docs/decisions-api), which returns calibrated answers with zero output tokens.
+* **Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`):** Our fastest, lowest-cost general model for high-volume tasks. Choose it for translation, summarization, and structured JSON extraction at scale, or when you have sub-second latency targets. If your code only needs a label, a yes/no, or a score to branch on (classification, routing, or moderation), consider [`gemini-decision-2`](/docs/decisions-api), which returns calibrated answers with zero output tokens.
 '''
 
 [[vendor.gemini.prompt_guidance]]

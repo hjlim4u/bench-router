@@ -1754,7 +1754,8 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertNotIn("lightest", text[0])  # OpenAI's rule stays in OpenAI's request
         self.assertIn("lightest", text[1])
         self.assertEqual(set(requests[0]["state"]["models"]), {"claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"})
-        self.assertEqual(set(requests[1]["state"]["models"]), {"gpt-6.1-terra"})  # role without a fixed effort
+        # the "Meet the models" roles (2026-12-17 capture)
+        self.assertEqual(set(requests[1]["state"]["models"]), {"gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"})
         guide_claude = guide["vendors"]["claude"]
         self.assertNotIn("claude-fable-5-1:xhigh", guide_claude["options"])  # a step up, never a starting point
         self.assertIn(("claude-fable-5-1", "xhigh"), guide_claude["escalations"])
@@ -1977,10 +1978,12 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertEqual({i["source"]["id"].split("_")[0] for i in self.d.prompt_guidance(guide, "gpt-6-luna")["items"]}, {"openai"})
         self.assertIsNone(self.d.prompt_guidance(guide, "gpt-7-new"))
         terra = guide["models"]["gpt-6.1-terra"]
-        self.assertEqual((terra["vendor"], set(terra["efforts"])), ("openai", {"medium", "max", "ultra"}))
+        self.assertEqual((terra["vendor"], set(terra["efforts"])), ("openai", {"low", "medium", "high", "max", "ultra"}))
         self.assertIn("GPT-6.1 Terra evaluation", {i["topic"] for i in self.d.prompt_guidance(guide, "gpt-6.1-terra")["items"]})
-        # only the selected model's references: the Gemini 3 page does not reach gemini-4-argon
-        self.assertEqual({i["source"]["id"] for i in self.d.prompt_guidance(guide, "gemini-4-argon")["items"]}, {"gemini_thinking"})
+        # only the selected model's references: no current Gemini page covers the deprecated gemini-4-argon
+        self.assertEqual(self.d.prompt_guidance(guide, "gemini-4-argon")["items"], [])
+        self.assertEqual({i["source"]["id"] for i in self.d.prompt_guidance(guide, "gpt-6.3-astra")["items"]},
+                         {"openai", "openai_codex_models", "openai_prompting_gpt_6_3"})
         self.assertIn("gemini_thinking", {i["source"]["id"] for i in self.d.prompt_guidance(guide, "gemini-4-neon")["items"]})
         self.assertTrue(self.d.prompt_guidance(guide, "gemini-3.8-flash")["items"])
         with mock.patch.object(r, "_load_toml", return_value={**r._load_toml(self.d.GUIDELINES)}) as load:
@@ -2023,7 +2026,7 @@ class P0VendorGuidance(unittest.TestCase):
         roles = request["request"]["questions"]["guidance:gemini:model"]["criteria"]
 
         choosing = (wiki / guide["sources"]["gemini_choosing_a_model"]["capture"]).read_text("utf-8")
-        section = choosing.split('id="when-to-choose" %}', 1)[1].split("\n## ", 1)[0]
+        section = choosing.split("{#when-to-choose}", 1)[1].split("\n## ", 1)[0]
         choices = dict(re.findall(r"(?m)^\* \*\*.+? \(`([^`]+)`\):\*\* (.+)$", section))
         self.assertTrue(choices, "Could not find Gemini model roles in the selection guide")
         for model, passage in choices.items():
@@ -2033,7 +2036,7 @@ class P0VendorGuidance(unittest.TestCase):
                 self.assertIn(roles[f"model:{model}"], plain)
 
         catalog = (wiki / guide["sources"]["gemini_models"]["capture"]).read_text("utf-8")
-        flash_card = re.search(r'description="([^"]+)" href="/docs/models/gemini-3\.8-flash"', catalog)
+        flash_card = re.search(r"(?m)^\[Gemini 3\.8 Flash\]\(/docs/models/gemini-3\.8-flash\) — \w+ — (.+)$", catalog)
         self.assertIsNotNone(flash_card)
         self.assertEqual(roles["model:gemini-3.8-flash"], flash_card[1])
 

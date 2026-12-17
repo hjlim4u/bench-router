@@ -81,14 +81,14 @@ id = "codex-astra-medium"
 enabled = true
 kind = "codex"
 executable = "codex"
-args = ["-m", "gpt-6.2-astra", "-c", "model_reasoning_effort=\"medium\""]
-model_id = "gpt-6.2-astra"
+args = ["-m", "gpt-6.3-astra", "-c", "model_reasoning_effort=\"medium\""]
+model_id = "gpt-6.3-astra"
 harness_id = "codex-cli"
 reasoning_effort = "medium"
-config_revision = "2026-12-04"
+config_revision = "2026-12-17"
 cost_tier = "high"
 inference_local = false
-context_tokens = 1000000
+context_tokens = 272000
 capabilities = ["filesystem_write"]
 
 [[profile]]
@@ -103,7 +103,7 @@ reasoning_effort = "medium"
 config_revision = "2026-12-04"
 cost_tier = "low"
 inference_local = false
-context_tokens = 1000000
+context_tokens = 272000
 capabilities = ["filesystem_write"]
 
 [[profile]]

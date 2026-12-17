@@ -7,10 +7,10 @@ sources:
   - "url:https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2"
 source_url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2"
 created: 2026-11-10T00:30:00Z
-updated: 2026-11-13T03:08:44Z
-as_of: 2026-11-13
+updated: 2026-12-17T06:32:17Z
+as_of: 2026-12-17
 summary: >-
-  Fable 5.2 prompting and effort calibration: high by default, conditional xhigh, rare max, and whole-task completion.
+  Fable 5.2 prompting and effort calibration: high by default, conditional xhigh, rare max, whole-task completion, prefix-check note, and the cryptanalysis refusal category.
 provenance:
   extracted: 1.0
   inferred: 0.0
@@ -22,6 +22,7 @@ tier: primary
 snapshots:
   - "[[_raw/_archived/2026-11-10-anthropic-prompting-fable-5-2|2026-11-10-anthropic-prompting-fable-5-2]]"
   - "[[_raw/_archived/2026-11-13-anthropic-fable-5-2-prompting|2026-11-13-anthropic-fable-5-2-prompting]]"
+  - "[[_raw/_archived/2026-12-17-anthropic-fable-5-2-prompting|2026-12-17-anthropic-fable-5-2-prompting]]"
 ---
 
 # Prompting Claude Fable 5.2
@@ -42,6 +43,16 @@ Anthropic's official prompting guide for Claude Fable 5.2 and Claude Mythos 5.2 
 5. **Keep Caution from Piling Up:**
    - Fable 5.2 follows negative constraints strictly. Avoid stacking multiple layers of defensive safety reminders in developer prompts, which can cause excessive refusal or passive execution.
 
+## Current guidance — checked 2026-12-17
+
+The 2026-12-17 capture (`_raw/_archived/2026-12-17-anthropic-fable-5-2-prompting.md`, from the `.md` endpoint) keeps the effort guidance word for word: start at `high`, `xhigh` only where measured, `max` for the ceiling or rare unconstrained tasks. Other changes: ^[extracted]
+
+- Formatting only: `-` bullets become `*`, in-page anchors become absolute URLs, and code fences gain `text wrap`.
+- A new Note near the top: make the suggested system-prompt changes in new conversations only, because on Claude Fable 5.2 "a request that fails the prefix check gets a 400 error" when a stored conversation resumes after `system`, `tools`, or an earlier message changed. To change instructions mid-conversation, put them in the newest turn, or append a mid-conversation system message where available.
+- A new refusal category, `cryptanalysis`: "the request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes." On Fable 5.2 and Mythos 5.2 this narrow safeguard can return a `cryptanalysis` or `cyber` refusal, may also catch some benign math research, is not meant to decline using cryptography in software, and is not lifted by the Cyber Verification Program.
+
+These are prompting and refusal-handling changes, not model-selection inputs. ^[inferred]
+
 ## Current guidance — checked 2026-11-13
 
 Start at high, the Claude API default. Low suits quick interaction, well-specified tasks and high-volume workloads; medium suits interactive coding, chat and everyday knowledge work. High suits hard coding, research, agentic work and long unattended runs. Xhigh is conditional on measured gains in the hardest long-running coding and agentic work. Max is for measuring the ceiling or rare tasks where time and tokens do not matter, especially open-ended scientific discovery and mathematics. Above high, gains are uneven and task-dependent. Re-run effort sweeps for this model. At low and medium, agentic work is more likely to stop early. Effort has little effect on reply length: control length and tone through prompting. The capture also covers task completion, code ownership, subagent expectations, accumulated caution, progress reporting, harness review, final reports and safeguard refusals; these are prompting practices, not additional model-selection scores.
@@ -53,3 +64,4 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 - [[_raw/_archived/2026-11-10-anthropic-prompting-fable-5-2]]
 
 - [[_raw/_archived/2026-11-13-anthropic-fable-5-2-prompting]] — 2026-11-13 capture; extraction limitations are recorded in its frontmatter.
+- [[_raw/_archived/2026-12-17-anthropic-fable-5-2-prompting]] — 2026-12-17 full Markdown capture: prefix-check Note and `cryptanalysis` refusal category; effort guidance unchanged.

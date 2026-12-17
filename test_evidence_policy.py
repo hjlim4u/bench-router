@@ -200,8 +200,8 @@ class EvidencePolicy(unittest.TestCase):
         guide = decision.load_guidelines()
         request = decision.guidance_request({"requirements": {"priority": "balanced"}}, "openai", guide)
         criteria = request["questions"]["guidance:openai"]["criteria"]
-        self.assertEqual(criteria["gpt-6-luna:medium"], "Software engineering; Balanced: Fix a well-scoped bug")
-        self.assertIn("Higher quality outputs", criteria["gpt-6-luna:high"])
+        self.assertEqual(criteria["gpt-6.1-terra:low"], "Software engineering; Balanced: Fix a well-scoped bug")
+        self.assertIn("Higher quality outputs", criteria["gpt-6.2-sol:low"])
 
     def test_model_gap_effort_is_available_for_profile_matching(self):
         rows = data.parse_mg({"benchmarks": [{"id": "test", "variants": ["main"]}],

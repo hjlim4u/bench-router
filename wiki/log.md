@@ -55,3 +55,4 @@
 - [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
 - [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
 - [2026-12-08T14:20:11Z] WIKI_RESEARCH topic="Vendor model catalog and guidance refresh (2026-12-08)" rounds=1 sources_fetched=19 pages_created=0 pages_updated=2 backends_used=none
+- [2026-12-17T06:37:47Z] WIKI_RESEARCH topic="Vendor model catalog and guidance refresh (2026-12-17): GPT-6.3 Astra and Gemini Titanium" rounds=1 sources_fetched=14 pages_created=9 pages_updated=14 backends_used=none memory_operation_id=research-vendor-refresh-2026-12-17 memory_request_sha256=cd15654cda9d60f32c27da24100803d1b9991987edc54256d3e5f532ec02356d
