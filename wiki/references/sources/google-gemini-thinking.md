@@ -5,10 +5,10 @@ category: references
 tags: [source, reasoning, agentic]
 sources: ["url:https://ai.google.dev/gemini-api/docs/thinking"]
 created: 2026-10-19T01:52:29Z
-updated: 2026-12-04T00:30:00Z
-as_of: 2026-12-04
+updated: 2026-12-17T06:32:17Z
+as_of: 2026-12-17
 summary: >-
-  Model-specific thinking defaults and levels, Neon and Hydrogen high starting guidance, conditional xhigh and output-budget constraints.
+  Model-specific thinking defaults and levels, Neon and Hydrogen high starting guidance, conditional xhigh and output-budget constraints; Argon dropped from the level table on 2026-12-17.
 provenance:
   extracted: 1.0
   inferred: 0.0
@@ -22,6 +22,7 @@ snapshots:
   - "[[_raw/_archived/2026-11-13-google-gemini-thinking|2026-11-13-google-gemini-thinking]]"
   - "[[_raw/_archived/2026-11-26-google-gemini-thinking|2026-11-26-google-gemini-thinking]]"
   - "[[_raw/_archived/2026-12-04-google-gemini-thinking|2026-12-04-google-gemini-thinking]]"
+  - "[[_raw/_archived/2026-12-17-google-gemini-thinking|2026-12-17-google-gemini-thinking]]"
 ---
 
 # Google Gemini thinking by workload
@@ -40,7 +41,7 @@ The official guide describes dynamic thinking that adjusts reasoning to request 
 
 | Model | Default | Supported levels |
 |---|---|---|
-| Gemini 4 Argon | `medium` | `low`, `medium`, `high` |
+| Gemini 4 Argon (deprecated; dropped from the table on 2026-12-17) | `medium` | `low`, `medium`, `high` |
 | Gemini 3.8 Flash | `medium` | `low`, `medium`, `high` |
 | Gemini 3.5 Flash-Lite | `minimal` | `minimal`, `low`, `medium`, `high` |
 | Gemini 3.1 Pro preview | `high` | `low`, `medium`, `high` |
@@ -54,6 +55,15 @@ These values were checked on 2026-10-19. Maximum thinking means the selected mod
 - [[references/sources/google-gemini-models]]
 - [[concepts/model-effort-selection]]
 - [[concepts/facets/difficulty]]
+
+## Current guidance — checked 2026-12-17
+
+The 2026-12-17 capture (`_raw/_archived/2026-12-17-google-gemini-thinking.md`) replaces Markdoc markup with plain Markdown and HTML tables and adds C# examples. Content changes: ^[extracted]
+
+- The `gemini-4-argon` row is gone from the thinking-level table (Argon is deprecated; see [[references/sources/google-gemini-models]]), and the Gemini 4 output-limit list now names only `gemini-4-carbon`, `gemini-4-neon` and `gemini-4-hydrogen`. The 32,768-token non-streaming foreground cap now applies to `gemini-4-carbon` alone.
+- New rows: `gemini-nano-banana-3` and `gemini-nano-banana-2.1`, both "On (medium)" with `minimal`, `medium`, `high`. The `medium` and `minimal` rows of the level guide now name both image models.
+
+Defaults and levels of `gemini-4-carbon` (`medium`; `low`, `medium`, `high`), `gemini-4-neon` and `gemini-4-hydrogen` (`high`; `low`, `medium`, `high`, `xhigh`), `gemini-3.8-flash` and `gemini-3.5-flash-lite` are unchanged, as are the "start with `high`, reserve `xhigh`" guidance and the 65,536-token default synchronous cap. Gemini Titanium is not listed. ^[extracted]
 
 ## Current guidance — checked 2026-12-04
 
@@ -76,3 +86,4 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 - [[_raw/_archived/2026-11-13-google-gemini-thinking]] — 2026-11-13 capture; extraction limitations are recorded in its frontmatter.
 - [[_raw/_archived/2026-12-04-google-gemini-thinking]] — 2026-12-04 full Markdown capture; only the Gemini 2.5 rows were removed.
 - [[_raw/_archived/2026-11-26-google-gemini-thinking]] — 2026-11-26 full Markdown capture adding `gemini-4-neon` defaults, `xhigh` guidance, and 65,536 non-streaming cap.
+- [[_raw/_archived/2026-12-17-google-gemini-thinking]] — 2026-12-17 full Markdown capture: Argon row removed, Nano Banana rows added; Gemini 4 defaults unchanged.

@@ -5,13 +5,13 @@ category: references
 tags: [source, agentic, coding]
 sources: ["url:https://ai.google.dev/gemini-api/docs/models"]
 created: 2026-10-19T01:52:29Z
-updated: 2026-12-04T00:30:00Z
-as_of: 2026-12-04
+updated: 2026-12-17T06:32:17Z
+as_of: 2026-12-17
 summary: >-
-  Gemini 4 Carbon, Neon, Hydrogen, and Argon roles; Helium remains unconfirmed/unreleased; dated descriptions of earlier models.
+  Gemini 4 Carbon, Neon, and Hydrogen roles; Argon deprecated; new non-coding Live, Decision 2, Transcribe and Nano Banana 3 models; Gemini 2.5 Flash Live shutdown date; Titanium and Helium not listed; dated descriptions of earlier models.
 provenance:
-  extracted: 1.0
-  inferred: 0.0
+  extracted: 0.95
+  inferred: 0.05
   ambiguous: 0.0
 base_confidence: 0.42
 lifecycle: draft
@@ -23,6 +23,7 @@ snapshots:
   - "[[_raw/_archived/2026-11-13-google-gemini-models|2026-11-13-google-gemini-models]]"
   - "[[_raw/_archived/2026-11-26-google-gemini-models|2026-11-26-google-gemini-models]]"
   - "[[_raw/_archived/2026-12-04-google-gemini-models|2026-12-04-google-gemini-models]]"
+  - "[[_raw/_archived/2026-12-17-google-gemini-models|2026-12-17-google-gemini-models]]"
 ---
 
 # Google Gemini model roles
@@ -31,7 +32,7 @@ The official catalog describes model capabilities and intended uses. The followi
 
 > For any new projects, use our latest models: Gemini 4 Hydrogen or 3.5 Flash-Lite.
 
-(Wording as of the 2026-11-26 capture `_raw/_archived/2026-11-26-google-gemini-models.md`; the 2026-10-24 page named 3.5 Flash-Lite or 3.8 Flash.)
+(Wording as of the 2026-11-26 capture `_raw/_archived/2026-11-26-google-gemini-models.md`, unchanged in the 2026-12-17 capture; the 2026-10-24 page named 3.5 Flash-Lite or 3.8 Flash.)
 
 > Most production apps should use a specific stable model.
 
@@ -51,6 +52,23 @@ A family label does not establish task success, actual spend, or availability in
 - [[references/sources/google-gemini-thinking]]
 - [[synthesis/vendor-guided-model-selection]]
 - [[concepts/facets/task]]
+
+## Current guidance — checked 2026-12-17
+
+The 2026-12-17 capture (`_raw/_archived/2026-12-17-google-gemini-models.md`) switches the `.md` endpoint from Markdoc `{% card %}` blocks to plain Markdown with `{#id}` heading anchors. The Gemini 4 descriptions of Carbon, Neon and Hydrogen are unchanged, and the Argon deprecation callout (automatic routing to `gemini-4-carbon` from December 15, 2026) is still present. ^[extracted]
+
+Changes since 2026-12-04, none of them coding-agent models: ^[extracted]
+
+- New **Gemini Live 1** (`gemini-live-1`, "Production real-time conversational audio and video model") and **Gemini Live Duplex 1** (`gemini-live-duplex-1`, v1beta full-duplex audio-visual model). The choosing-a-model upgrade table sends `gemini-3.8-live`, `gemini-3.8-live-extended-thinking` and `gemini-4-live` to `gemini-live-1`.
+- New **Gemini Decision 2** (`gemini-decision-2`, "Latest multimodal decision model for calibrated yes/no, choice, and score decisions with zero output tokens"); `gemini-decision-1` is still listed.
+- New **Gemini Transcribe 1** and **Gemini Transcribe Live 1**; Gemini 3.5 Transcribe is now "Previous-generation".
+- New **Nano Banana 3** (`gemini-nano-banana-3`) and **Lyria 4** entries.
+- `gemini-omni-1.1-flash` is no longer listed; Gemini Omni Flash still lists `gemini-omni-1.2-flash`.
+- **Gemini 2.5 Flash Live** (`gemini-2.5-flash-native-audio-preview-12-2025`) is described as "Legacy Live API preview model for bidirectional voice and video agents (scheduled shutdown March 31, 2027). We recommend updating to Gemini Live 1."
+
+`bench_router/guidelines.toml` adds `gemini-2.5-flash-native-audio-preview-12-2025` to the `gemini_models` source's `retired` list because of that shutdown notice. No configured profile uses it. ^[inferred]
+
+**Gemini Titanium** (announced 2026-12-16) is not on this page, and neither is `gemini-4-helium`. Titanium is a restricted cybersecurity model; see [[synthesis/Research: Google Gemini Titanium]]. ^[extracted]
 
 ## Current guidance — checked 2026-12-04
 
@@ -80,3 +98,4 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 - [[_raw/_archived/2026-11-13-google-gemini-models]] — 2026-11-13 capture; extraction limitations are recorded in its frontmatter.
 - [[_raw/_archived/2026-12-04-google-gemini-models]] — 2026-12-04 full Markdown capture: Argon deprecated, Gemini 4 Live models added.
 - [[_raw/_archived/2026-11-26-google-gemini-models]] — 2026-11-26 full Markdown capture adding `gemini-4-neon` card and `64K / 1M` output notation.
+- [[_raw/_archived/2026-12-17-google-gemini-models]] — 2026-12-17 full Markdown capture: plain-Markdown format, Gemini Live 1 / Live Duplex 1, Decision 2, Transcribe 1, Nano Banana 3, Gemini 2.5 Flash Live shutdown date; no Titanium.

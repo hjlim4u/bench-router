@@ -4,13 +4,14 @@ title: >-
 category: references
 tags: [source, openai, prompting, responses-api, migration]
 sources:
+  - "url:https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra.md"
   - "url:https://developers.openai.com/api/docs/guides/latest-model.md"
-source_url: "https://developers.openai.com/api/docs/guides/latest-model"
+source_url: "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra"
 created: 2026-11-18T08:00:21Z
-updated: 2026-11-18T08:16:00Z
-as_of: 2026-11-18
+updated: 2026-12-17T06:30:00Z
+as_of: 2026-12-17
 summary: >-
-  Verbatim prompting best practices and migration quickstart from OpenAI's "Using GPT-6.2" guide (gpt-6.2-astra and gpt-6.2-sol).
+  Verbatim prompting best practices and migration quickstart from OpenAI's "Using GPT-6.2" guide (gpt-6.2-astra and gpt-6.2-sol), at /latest-model/gpt-6.2-astra since the GPT-6.3 Astra launch on 2026-12-11.
 provenance:
   extracted: 1.0
   inferred: 0.0
@@ -21,11 +22,14 @@ lifecycle_changed: 2026-11-18
 tier: supporting
 snapshots:
   - "[[_raw/_archived/2026-11-18-openai-latest-model-gpt-6-2|2026-11-18-openai-latest-model-gpt-6-2]]"
+  - "[[_raw/_archived/2026-12-17-openai-latest-model-gpt-6-2|2026-12-17-openai-latest-model-gpt-6-2]]"
 ---
 
 # OpenAI prompting and migration guide — Using GPT-6.2
 
-Quoted verbatim from `https://developers.openai.com/api/docs/guides/latest-model.md` as of 2026-11-18. ^[extracted]
+Quoted verbatim from `https://developers.openai.com/api/docs/guides/latest-model.md` as of 2026-11-18, and checked against `https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra.md` on 2026-12-17. ^[extracted]
+
+**URL move (2026-12-11)**: with the GPT-6.3 Astra launch, `/latest-model` became the "Using GPT-6.3" guide ([[references/sources/openai-gpt-6-3-prompting]]) and this GPT-6.2 guide moved to `/latest-model/gpt-6.2-astra`. The 2026-12-17 capture of the new URL matches the 2026-11-18 capture except for one added "What's new" item (Background mode, below); every quote on this page still matches. bench-router's `openai_prompting_gpt_6_2` source now points at the new URL and capture. ^[extracted]
 
 > Use GPT-6.2 Astra for the most demanding tasks or GPT-6.2 Sol for complex work at lower cost.
 
@@ -33,6 +37,7 @@ Quoted verbatim from `https://developers.openai.com/api/docs/guides/latest-model
 
 - **Prefix edits**: "Starting with GPT-6.2, the Responses API drops reasoning items after mid-conversation edits to the conversation history (prefix edits), certain model changes (including downgrades), or changes to the end user or organization. When the model loses access to reasoning items, answer quality can decline and the model may use more tokens to repeat earlier work. Review your integration to identify edits such as changes to earlier developer messages or tool calls. To preserve reasoning and keep earlier input eligible for prompt caching, keep the prefix unchanged when you change settings between responses."
 - **Changes to the `instructions` field in the Responses API**: "Models starting with GPT-6.2 append top-level `instructions` after `input` in the Responses API. To make reusable instructions eligible for prompt caching, put them in a `developer` message as the first item in `input`. Use top-level `instructions` for developer guidance that applies only to the current request."
+- **Background mode (public beta)** (added by 2026-12-17): "For long-running Responses API requests, use discounted completion windows in background mode as an alternative to Flex processing. Background mode requests support a two-hour or eight-hour completion window with Standard processing. GPT-6.2 Astra and Sol don't support Flex processing (`service_tier: flex`)." (Link target removed; wording unchanged.)
 
 ## Prompting best practices
 
@@ -124,4 +129,10 @@ When generating webpages or apps with a frontend user interface, follow these in
 - [[references/sources/openai-model-selection]]
 - [[references/sources/openai-prompting-guides]]
 - [[synthesis/Research: OpenAI GPT-6.2 Astra and GPT-6.2 Sol]]
-- [[_raw/_archived/2026-11-18-openai-latest-model-gpt-6-2]]
+- [[references/sources/openai-gpt-6-3-prompting]]
+- [[references/openai-gpt-6-3-astra]]
+
+## Sources
+
+- [[_raw/_archived/2026-12-17-openai-latest-model-gpt-6-2]] — complete verbatim Markdown of `/latest-model/gpt-6.2-astra.md`, captured 2026-12-17.
+- [[_raw/_archived/2026-11-18-openai-latest-model-gpt-6-2]] — complete verbatim Markdown of `/latest-model.md` when it was the GPT-6.2 guide, captured 2026-11-18.

@@ -5,8 +5,8 @@ category: references
 tags: [source, reasoning, coding]
 sources: ["url:https://platform.claude.com/docs/en/build-with-claude/effort"]
 created: 2026-10-19T01:52:29Z
-updated: 2026-11-26T00:49:17Z
-as_of: 2026-11-26
+updated: 2026-12-17T06:32:17Z
+as_of: 2026-12-17
 summary: >-
   Model-specific Claude effort guidance, Fable 5.2 calibration from its prompting guide, and explicit capture limitations.
 provenance:
@@ -22,6 +22,7 @@ snapshots:
   - "[[_raw/_archived/2026-10-24-anthropic-effort|2026-10-24-anthropic-effort]]"
   - "[[_raw/_archived/2026-11-13-anthropic-effort|2026-11-13-anthropic-effort]]"
   - "[[_raw/_archived/2026-11-26-anthropic-effort|2026-11-26-anthropic-effort]]"
+  - "[[_raw/_archived/2026-12-17-anthropic-effort|2026-12-17-anthropic-effort]]"
 ---
 
 # Anthropic effort is model-specific
@@ -57,6 +58,15 @@ Model-specific recommendations take precedence over the general table. Support a
 - [[concepts/model-effort-selection]]
 - [[concepts/facets/agent_signal]]
 
+## Current guidance — checked 2026-12-17
+
+The 2026-12-17 capture (`_raw/_archived/2026-12-17-anthropic-effort.md`) differs from 2026-11-26 in two places, neither of which changes an effort recommendation or default: ^[extracted]
+
+- A Rust SDK example (`EffortLevel::Medium` on `Model::ClaudeOpus5_5`) is added to the code samples.
+- In the Managed Agents availability table, the single "Claude API, Claude Platform on AWS" row is split into three rows: Claude API (all listed models), Amazon Bedrock (Fable 5.1, Mythos 5.1, Fable 5, Mythos 5, Opus 5.5, Opus 5, Sonnet 5.5, Sonnet 5, Haiku 5.5, Opus 4.8, Opus 4.7), and Claude Platform on AWS (no Mythos models).
+
+The per-model guidance in the 2026-11-26 section below still applies. ^[extracted]
+
 ## Current guidance — checked 2026-11-26
 
 Full per-model effort recommendations recovered from the `.md` endpoint (`platform.claude.com/docs/en/build-with-claude/effort.md`) confirm five supported levels (`low`, `medium`, `high`, `xhigh`, `max`) across all current Claude 5/5.2/5.5 models: ^[extracted]
@@ -80,3 +90,4 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 
 - [[_raw/_archived/2026-11-13-anthropic-effort]] — 2026-11-13 capture; extraction limitations are recorded in its frontmatter.
 - [[_raw/_archived/2026-11-26-anthropic-effort]] — 2026-11-26 full Markdown capture including per-model recommendations for Fable 5.2, Mythos 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5.
+- [[_raw/_archived/2026-12-17-anthropic-effort]] — 2026-12-17 full Markdown capture; Rust example and Managed Agents platform rows only, recommendations unchanged.

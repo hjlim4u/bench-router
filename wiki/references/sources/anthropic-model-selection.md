@@ -5,10 +5,10 @@ category: references
 tags: [source, agentic, coding]
 sources: ["url:https://platform.claude.com/docs/en/about-claude/models/choosing-a-model"]
 created: 2026-10-19T01:52:29Z
-updated: 2026-11-26T00:49:17Z
-as_of: 2026-11-26
+updated: 2026-12-17T06:32:17Z
+as_of: 2026-12-17
 summary: >-
-  Current Claude model roles including Fable 5.2, Opus 5.5 as the usual starting point, and dated selection strategies.
+  Current Claude model roles including Fable 5.2, Opus 5.5 as the usual starting point, Sonnet 5.5 narrowed to well-scoped work on 2026-12-17, and dated selection strategies.
 provenance:
   extracted: 1.0
   inferred: 0.0
@@ -22,6 +22,7 @@ snapshots:
   - "[[_raw/_archived/2026-10-24-anthropic-model-selection|2026-10-24-anthropic-model-selection]]"
   - "[[_raw/_archived/2026-11-13-anthropic-model-selection|2026-11-13-anthropic-model-selection]]"
   - "[[_raw/_archived/2026-11-26-anthropic-model-selection|2026-11-26-anthropic-model-selection]]"
+  - "[[_raw/_archived/2026-12-17-anthropic-model-selection|2026-12-17-anthropic-model-selection]]"
 ---
 
 # Anthropic model-selection strategies
@@ -75,6 +76,16 @@ The matrix is a starting recommendation dated 2026-10-24. Account access, model 
 - [[synthesis/vendor-guided-model-selection]]
 - [[concepts/facets/agent_signal]]
 
+## Current guidance — checked 2026-12-17
+
+The 2026-12-17 capture (`_raw/_archived/2026-12-17-anthropic-model-selection.md`) differs from 2026-11-26 in one matrix row only. The Claude Sonnet 5.5 row now reads, verbatim: ^[extracted]
+
+| When you need... | Consider starting with... | Example use cases |
+|---|---|---|
+| Speed and capability for well-scoped coding, agent, and enterprise workloads | Claude Sonnet 5.5 | Bug fixes, targeted code generation, data analysis, content creation, visual understanding, agentic tool use |
+
+It replaces "everyday coding, agent, and enterprise workloads" and the example list that started with "Code generation". "Most workloads start with Claude Opus 5.5" and the Fable 5.2, Opus 5.5 and Haiku 5.5 rows are unchanged. ^[extracted] The Claude Sonnet 5.5 role in `bench_router/guidelines.toml` now quotes the new row. ^[inferred]
+
 ## Current guidance — checked 2026-11-26
 
 Official Anthropic docs (`models/overview.md` and `models/choosing-a-model.md`) confirm the active lineup remains **Claude Fable 5.2** ($8/$40 per 1M tokens, public flagship; `high` default), **Claude Mythos 5.2** (restricted Cyber/Life Sciences verification access), **Claude Opus 5.5** ($4/$20, recommended default starting point for most workloads; `medium` default), **Claude Sonnet 5.5** ($2/$10; `high` default), and **Claude Haiku 5.5** ($0.10/$0.50; `medium` default). All share a 1M-token context window, 128K max output, and June 2026 knowledge cutoff. No Claude 5.6 or Fable 5.3 has been officially released (community stealth-routing rumors only). ^[extracted]
@@ -92,3 +103,4 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 
 - [[_raw/_archived/2026-11-13-anthropic-model-selection]] — 2026-11-13 capture; extraction limitations are recorded in its frontmatter.
 - [[_raw/_archived/2026-11-26-anthropic-model-selection]] — 2026-11-26 full Markdown capture confirming Fable 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 lineup.
+- [[_raw/_archived/2026-12-17-anthropic-model-selection]] — 2026-12-17 full Markdown capture; only the Sonnet 5.5 row changed.
