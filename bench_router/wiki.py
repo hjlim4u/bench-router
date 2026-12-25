@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import tomllib
+from collections import Counter
 from pathlib import Path
 
 from . import routing as r
@@ -129,8 +130,6 @@ def write_index(cache_dir, index):
 
 
 def summary(index):
-    adoption = {}
-    for u in index["units"].values():
-        adoption[u["adoption"]] = adoption.get(u["adoption"], 0) + 1
+    adoption = Counter(u["adoption"] for u in index["units"].values())
     return {"wiki_hash": index["wiki_hash"], "facet_values": sum(map(len, index["facets"].values())),
             "units": len(index["units"]), "adoption": dict(sorted(adoption.items())), "postings": len(index["postings"])}

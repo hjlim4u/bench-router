@@ -595,6 +595,42 @@
         "concepts/evaluation-comparability-and-uncertainty.md",
         "concepts/routing-design-provenance.md"
       ]
+    },
+    {
+      "type": "research",
+      "topic": "Claude 5.6 and GPT-6.3 Astra",
+      "researched_at": "2026-12-23T02:49:10Z",
+      "rounds_completed": 2,
+      "sources_fetched": 6,
+      "pages_created": [
+        "synthesis/Research: Claude 5.6 and GPT-6.3 Astra.md"
+      ],
+      "pages_updated": [
+        "references/sources/anthropic-model-selection.md",
+        "references/sources/anthropic-effort.md",
+        "references/sources/anthropic-prompting-effort.md",
+        "synthesis/vendor-guided-model-selection.md"
+      ]
+    },
+    {
+      "type": "research",
+      "topic": "Gemini Helium and Claude 5.6 review follow-up",
+      "researched_at": "2026-12-23T05:14:09Z",
+      "rounds_completed": 2,
+      "sources_fetched": 5,
+      "pages_created": [
+        "synthesis/Research: Gemini Helium.md"
+      ],
+      "pages_updated": [
+        "references/sources/google-gemini-choosing-a-model.md",
+        "references/sources/google-gemini-models.md",
+        "references/sources/google-gemini-thinking.md",
+        "references/sources/anthropic-model-selection.md",
+        "references/sources/anthropic-effort.md",
+        "references/sources/anthropic-prompting-effort.md",
+        "synthesis/vendor-guided-model-selection.md",
+        "synthesis/Research: Claude 5.6 and GPT-6.3 Astra.md"
+      ]
     }
   ]
 }

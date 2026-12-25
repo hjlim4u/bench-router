@@ -8,10 +8,10 @@ sources:
   - "url:https://aistudio.google.com/docs/models/gemini-4-neon.md"
 source_url: "https://aistudio.google.com/docs/choosing-a-model.md"
 created: 2026-11-19T08:02:38Z
-updated: 2026-12-17T06:32:17Z
-as_of: 2026-12-17
+updated: 2026-12-23T05:13:47Z
+as_of: 2026-12-23
 summary: >-
-  Official Google AI Studio model selection guide comparing Gemini 4 Carbon, Neon, Hydrogen, and 3.5 Flash-Lite, thinking levels, multi-step model pairing, specialized models, and upgrade paths.
+  Current Google selection guidance positions Helium alongside Neon and Carbon; previous Hydrogen advice is dated.
 provenance:
   extracted: 0.95
   inferred: 0.05
@@ -26,13 +26,19 @@ snapshots:
   - "[[_raw/_archived/2026-11-26-google-gemini-choosing-a-model|2026-11-26-google-gemini-choosing-a-model]]"
   - "[[_raw/_archived/2026-12-04-google-gemini-choosing-a-model|2026-12-04-google-gemini-choosing-a-model]]"
   - "[[_raw/_archived/2026-12-17-google-gemini-choosing-a-model|2026-12-17-google-gemini-choosing-a-model]]"
+  - "[[_raw/_archived/2026-12-23-google-gemini-choosing-a-model|2026-12-23-google-gemini-choosing-a-model]]"
 ---
 
 # Google AI Studio: Choosing a Gemini model
 
-Google's official selection guide (`aistudio.google.com/docs/choosing-a-model.md`, first checked 2026-11-19, last checked 2026-12-17) recommends matching reasoning depth, response speed, and token price across four general-purpose models. ^[extracted]
+Google's official selection guide (`aistudio.google.com/docs/choosing-a-model.md`, first checked 2026-11-19, historical comparison checked 2026-12-17) recommends matching reasoning depth, response speed, and token price across four general-purpose models. ^[extracted]
 
-## Model Comparison Table
+
+## Current guidance — checked 2026-12-23
+
+Helium is the fast option for high-volume work and parallel subagents, with `minimal`, `low`, `medium`, `high` (default), and `xhigh` thinking. Neon targets interactive engineering; Carbon targets deeper long-horizon work. Google lists Hydrogen → Helium as a recommended upgrade, not a retirement notice. ^[extracted]
+
+## Historical model comparison — 2026-12-17
 
 The Speed, Thinking levels and Price columns are verbatim from the 2026-12-17 capture. The Role column summarizes that capture's "When to choose each model" bullets; the access notes come from the paragraph under the table. ^[inferred]
 
@@ -43,7 +49,7 @@ The Speed, Thinking levels and Price columns are verbatim from the 2026-12-17 ca
 | `gemini-4-hydrogen` | Fast | `low`, `medium`, `high` (default), `xhigh` | $1.50 / $7.50 | Everyday coding and agentic workflows: interactive web apps, routine code edits, multimodal document pipelines, parallel worker subagents; free & paid tiers |
 | `gemini-3.5-flash-lite` | Fastest | `minimal` (default), `low`, `medium`, `high` | $0.30 / $2.50 | High-volume translation, summarization, structured JSON extraction, sub-second latency targets; free & paid tiers |
 
-## Selection Guidance
+## Historical selection guidance — 2026-12-17
 
 - **Default to `gemini-4-hydrogen`**: Cuts fabricated claims by >5x vs Gemini 3.8 Flash by flagging missing context instead of guessing, and batches read/search tool calls in parallel. ^[extracted]
 - **Escalate to `gemini-4-neon`**: Sits between Hydrogen and Carbon. Finishes faster with fewer output tokens than Carbon while handling harder reasoning than Hydrogen. Choose when Hydrogen is not enough and Carbon's extra verification is not required. ^[extracted]
@@ -89,3 +95,5 @@ The 2026-12-04 capture (`_raw/_archived/2026-12-04-google-gemini-choosing-a-mode
 - [[_raw/_archived/2026-11-26-google-gemini-choosing-a-model]]
 - [[_raw/_archived/2026-12-04-google-gemini-choosing-a-model]] — 2026-12-04 full Markdown capture: Carbon price $4.00 / $20.00, Argon migration row.
 - [[_raw/_archived/2026-12-17-google-gemini-choosing-a-model]] — 2026-12-17 full Markdown capture: plain-Markdown format, Decision 2, Gemini Live 1 and Transcribe 1 rows; roles unchanged.
+
+- [[_raw/_archived/2026-12-23-google-gemini-choosing-a-model]] — complete current guide.

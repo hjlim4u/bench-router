@@ -56,3 +56,5 @@
 - [2026-12-04T12:57:29Z] STAGE_COMMIT accepted=1 rejected=0
 - [2026-12-08T14:20:11Z] WIKI_RESEARCH topic="Vendor model catalog and guidance refresh (2026-12-08)" rounds=1 sources_fetched=19 pages_created=0 pages_updated=2 backends_used=none
 - [2026-12-17T06:37:47Z] WIKI_RESEARCH topic="Vendor model catalog and guidance refresh (2026-12-17): GPT-6.3 Astra and Gemini Titanium" rounds=1 sources_fetched=14 pages_created=9 pages_updated=14 backends_used=none memory_operation_id=research-vendor-refresh-2026-12-17 memory_request_sha256=cd15654cda9d60f32c27da24100803d1b9991987edc54256d3e5f532ec02356d
+- [2026-12-23T02:50:07Z] WIKI_RESEARCH topic="Claude 5.6 and GPT-6.3 Astra" rounds=2 sources_fetched=6 pages_created=1 backends_used=none
+- [2026-12-23T05:15:10Z] WIKI_RESEARCH topic="Gemini Helium and Claude 5.6 review follow-up" rounds=2 sources_fetched=5 pages_created=1 pages_updated=8 backends_used=none

@@ -5,10 +5,10 @@ category: references
 tags: [source, reasoning, coding]
 sources: ["url:https://platform.claude.com/docs/en/build-with-claude/effort"]
 created: 2026-10-19T01:52:29Z
-updated: 2026-12-17T06:32:17Z
-as_of: 2026-12-17
+updated: 2026-12-23T02:46:30Z
+as_of: 2026-12-23
 summary: >-
-  Model-specific Claude effort guidance, Fable 5.2 calibration from its prompting guide, and explicit capture limitations.
+  Claude 5.6 effort defaults and model-specific calibration, with earlier model guidance retained historically.
 provenance:
   extracted: 1.0
   inferred: 0.0
@@ -23,15 +23,23 @@ snapshots:
   - "[[_raw/_archived/2026-11-13-anthropic-effort|2026-11-13-anthropic-effort]]"
   - "[[_raw/_archived/2026-11-26-anthropic-effort|2026-11-26-anthropic-effort]]"
   - "[[_raw/_archived/2026-12-17-anthropic-effort|2026-12-17-anthropic-effort]]"
+  - "[[_raw/_archived/2026-12-23-anthropic-effort|2026-12-23-anthropic-effort]]"
 ---
 
 # Anthropic effort is model-specific
 
 Claude's effort setting influences text, tool-call, and thinking token use. The API field is `output_config.effort`; this does not establish the equivalent switch in an agent CLI.
 
+Historical 2026-10-24 quotation:
+
 > Most Claude models default to high effort, spending as many tokens as needed for excellent results; Claude Opus 5.5 and Claude Haiku 5.5 default to medium.
 
 > The per-model recommendations that follow override this table where they differ.
+
+
+## Current guidance — checked 2026-12-23
+
+Opus 5.6 and Sonnet 5.6 each support low, medium, high, xhigh and max; both start at medium. Anthropic recommends evaluating levels on the actual workload. For Sonnet, low checks less, and high or xhigh should be tried before max when medium falls short. These levels are calibrated differently from their 5.5 predecessors. For Haiku 5.5 at `xhigh` or `max`, Anthropic now recommends comparing with Sonnet 5.6. Earlier sections below describe historical captures. ^[extracted]
 
 ## Per-model recommendations as of 2026-10-24 (verbatim)
 
@@ -58,7 +66,7 @@ Model-specific recommendations take precedence over the general table. Support a
 - [[concepts/model-effort-selection]]
 - [[concepts/facets/agent_signal]]
 
-## Current guidance — checked 2026-12-17
+## Historical guidance — checked 2026-12-17
 
 The 2026-12-17 capture (`_raw/_archived/2026-12-17-anthropic-effort.md`) differs from 2026-11-26 in two places, neither of which changes an effort recommendation or default: ^[extracted]
 
@@ -67,7 +75,7 @@ The 2026-12-17 capture (`_raw/_archived/2026-12-17-anthropic-effort.md`) differs
 
 The per-model guidance in the 2026-11-26 section below still applies. ^[extracted]
 
-## Current guidance — checked 2026-11-26
+## Historical guidance — checked 2026-11-26
 
 Full per-model effort recommendations recovered from the `.md` endpoint (`platform.claude.com/docs/en/build-with-claude/effort.md`) confirm five supported levels (`low`, `medium`, `high`, `xhigh`, `max`) across all current Claude 5/5.2/5.5 models: ^[extracted]
 
@@ -77,7 +85,7 @@ Full per-model effort recommendations recovered from the `.md` endpoint (`platfo
 - **Claude Haiku 5.5**: Supports all five levels with `medium` as default. At `low` on long agent prompts, the model is more likely to skip a search, stop early, or skip a check. Supports `thinking: {"type": "disabled"}` at `high` or below (returns HTTP 400 at `xhigh` or `max`).
 - **Mid-conversation per-message effort**: Fable 5.2, Mythos 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5 all support changing `output_config.effort` per message while preserving the prompt cache (except when `between_tools` on Sonnet 5.5 or `disabled` thinking on Haiku 5.5 is active, which returns HTTP 400 on mid-conversation effort change).
 
-## Current guidance — checked 2026-11-13
+## Historical guidance — checked 2026-11-13
 
 The new effort-page extraction omits model-specific recommendation tabs. It establishes supported effort levels but cannot refresh those tab recommendations. The Fable 5.2 prompting capture independently supplies the missing calibration: start at high; low suits quick, well-specified or high-volume work; medium suits interactive coding, chat and everyday knowledge work. Use xhigh only for the hardest long-running work with measured gains. Reserve max for ceiling measurement or rare tasks unconstrained by time and tokens, particularly open-ended science and mathematics. Re-run effort sweeps instead of inheriting 5.1 settings. Earlier per-model tables below retain their original dates; absence from the extracted text is not evidence of changed recommendations.
 
@@ -91,3 +99,5 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 - [[_raw/_archived/2026-11-13-anthropic-effort]] — 2026-11-13 capture; extraction limitations are recorded in its frontmatter.
 - [[_raw/_archived/2026-11-26-anthropic-effort]] — 2026-11-26 full Markdown capture including per-model recommendations for Fable 5.2, Mythos 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5.
 - [[_raw/_archived/2026-12-17-anthropic-effort]] — 2026-12-17 full Markdown capture; Rust example and Managed Agents platform rows only, recommendations unchanged.
+
+- [[_raw/_archived/2026-12-23-anthropic-effort]] — complete 2026-12-23 guide capture.

@@ -62,12 +62,7 @@ def load_bundled_index():
 
 
 def load_holdout_cases(path=HOLDOUT_CASES):
-    prev = retrieval.CASES
-    retrieval.CASES = Path(path)
-    try:
-        cases = retrieval.load_cases(labeled_only=True)
-    finally:
-        retrieval.CASES = prev
+    cases = retrieval.load_cases(path=path)
     if len(cases) <= CASE_INDICES[-1]:
         raise r.InputError(f"holdout cases: expected at least {CASE_INDICES[-1] + 1} labeled cases, got {len(cases)}")
     selected = [cases[i] for i in CASE_INDICES]
@@ -520,7 +515,6 @@ def score_experiment(out_dir, cases=None, index=None):
 
         def _metrics(ranked, pol):
             within = retrieval.retrieval_scores(ranked, cand_gains, TOP_K)
-            within["ndcg"] = retrieval.ndcg(ranked, cand_gains, TOP_K)
             full = retrieval.retrieval_scores(ranked, full_gains, TOP_K)
             return {
                 "ranked": ranked,

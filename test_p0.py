@@ -158,11 +158,7 @@ def snapshot(evidence_by_profile, profiles, last_success="2026-10-11T00:00:00+00
 
 class P0(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.cwd = self.tmp.name
-
-    def tearDown(self):
-        self.tmp.cleanup()
+        self.cwd = self.enterContext(tempfile.TemporaryDirectory())
 
     def task(self, **kw):
         raw = {"schema_version": "1.0", "task_id": "t1", "round": 1, "summary": "general question",
@@ -580,11 +576,9 @@ class P0Evidence(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.t = lambda **kw: r.validate_task({"schema_version": "1.0", "task_id": "t1", "round": 1, "summary": "fix it",
                                                "prompt": "p", "cwd": self.tmp.name, **kw})
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def snap(self, ps, ev, **kw):
         """ev: {pid: {uid: (raw, normalized, effort)}}"""
@@ -1753,7 +1747,7 @@ class P0VendorGuidance(unittest.TestCase):
         self.assertNotIn("claude-", text[1])
         self.assertNotIn("lightest", text[0])  # OpenAI's rule stays in OpenAI's request
         self.assertIn("lightest", text[1])
-        self.assertEqual(set(requests[0]["state"]["models"]), {"claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"})
+        self.assertEqual(set(requests[0]["state"]["models"]), {"claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"})
         # the "Meet the models" roles (2026-12-17 capture)
         self.assertEqual(set(requests[1]["state"]["models"]), {"gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"})
         guide_claude = guide["vendors"]["claude"]
@@ -1928,9 +1922,18 @@ class P0VendorGuidance(unittest.TestCase):
         guide = self.d.load_guidelines()
         claude = guide["vendors"]["claude"]
         self.assertIn("claude-fable-5-2:high", claude["options"])
+        for model in ("claude-opus-5-6", "claude-sonnet-5-6"):
+            self.assertIn(f"{model}:medium", claude["options"])
+            self.assertIn((model, "high"), claude["escalations"])
+            self.assertEqual(self.d.prompt_guidance(guide, model)["vendor"], "claude")
+        self.assertIn("checks its work less", claude["escalations"]["claude-sonnet-5-6", "low"])
         self.assertNotIn("claude-fable-5-2:max", claude["options"])
         self.assertIn("rare task", claude["escalations"]["claude-fable-5-2", "max"])
         gemini = guide["vendors"]["gemini"]
+        self.assertEqual(gemini["levels"]["gemini-helium"]["ordinary"], "high")
+        self.assertEqual(gemini["levels"]["gemini-helium"]["lookup"], "minimal")
+        self.assertIn("falls short", gemini["escalations"]["gemini-helium", "xhigh"])
+        self.assertIn("Sonnet 5.6", claude["escalations"]["claude-haiku-5-5", "max"])
         self.assertEqual(gemini["levels"]["gemini-4-hydrogen"]["advanced"], "high")
         self.assertIn("falls short", gemini["escalations"]["gemini-4-hydrogen", "xhigh"])
         self.assertEqual(gemini["levels"]["gemini-4-carbon"]["ordinary"], "medium")
@@ -1972,6 +1975,13 @@ class P0VendorGuidance(unittest.TestCase):
                 for key in ("when", "text"):
                     if key in row:
                         self.assertIn(flat(row[key]), captures[src["capture"]], (row["topic"], key))
+        for model in ("opus", "sonnet"):
+            items = self.d.prompt_guidance(guide, f"claude-{model}-5-6")["items"]
+            self.assertEqual({i["source"]["id"] for i in items},
+                             {"claude_effort", f"claude_prompting_{model}_5_6"})
+            self.assertTrue(any("text" in i for i in items))
+        helium = self.d.prompt_guidance(guide, "gemini-helium")
+        self.assertTrue(any(i["source"]["id"] == "gemini_thinking" for i in helium["items"]))
         sonnet = self.d.prompt_guidance(guide, "claude-sonnet-5-5")
         self.assertEqual({i["source"]["id"] for i in sonnet["items"]}, {"claude_prompting_sonnet_5_5"})  # one model, one guide
         self.assertEqual(self.d.prompt_guidance(guide, "claude-haiku-5-5")["vendor"], "claude")
@@ -2431,16 +2441,9 @@ class P0VendorGuidance(unittest.TestCase):
         task_path, response_path = root / "task.json", root / "response.json"
         task_path.write_text(json.dumps({"schema_version": "1.0", **self.task}))
         response_path.write_text(json.dumps(response))
-        out = io.StringIO()
-        with mock.patch.object(cli, "_config", return_value=(self.cfg, MAPPING)), \
-                mock.patch.object(cli, "datetime", mock.Mock(now=mock.Mock(return_value=NOW))), \
-                mock.patch.object(r, "load_snapshot", return_value=(snap, [])), \
-                mock.patch.object(r, "env_with_dotenv", return_value={}), \
-                mock.patch.object(self.d.evidence, "load_index", return_value=idx), \
-                contextlib.redirect_stdout(out):
-            code = cli.main(["evaluate", "--format", "3", "--offline", "--host", "codex",
-                             "--task", str(task_path), "--decision-response", str(response_path)])
-        assessment = json.loads(out.getvalue())
+        code, out = self.cli_run(kw, "evaluate", "--format", "3", "--offline", "--host", "codex",
+                                 "--task", str(task_path), "--decision-response", str(response_path))
+        assessment = json.loads(out)
         self.assertEqual((code, assessment["status"]), (0, "ok"))
         evidence = assessment["evidence"]
         self.assertEqual(evidence["certainty"], assessment["decision"]["evaluation"]["certainty"])
@@ -2513,16 +2516,9 @@ class P0VendorGuidance(unittest.TestCase):
         task_path, response_path = root / "task.json", root / "response.json"
         task_path.write_text(json.dumps({"schema_version": "1.0", **self.task}))
         response_path.write_text(json.dumps(response))
-        out = io.StringIO()
-        with mock.patch.object(cli, "_config", return_value=(self.cfg, MAPPING)), \
-                mock.patch.object(cli, "datetime", mock.Mock(now=mock.Mock(return_value=NOW))), \
-                mock.patch.object(r, "load_snapshot", return_value=(kw["snap"], [])), \
-                mock.patch.object(r, "env_with_dotenv", return_value={}), \
-                mock.patch.object(self.d.evidence, "load_index", return_value=kw["index"]), \
-                contextlib.redirect_stdout(out):
-            code = cli.main(["evaluate", "--format", "3", "--offline", "--host", "codex",
-                             "--task", str(task_path), "--decision-response", str(response_path)])
-        assessment = json.loads(out.getvalue())
+        code, out = self.cli_run(kw, "evaluate", "--format", "3", "--offline", "--host", "codex",
+                                 "--task", str(task_path), "--decision-response", str(response_path))
+        assessment = json.loads(out)
         self.assertEqual((code, assessment["status"]), (0, "ok"))
         evidence = assessment["evidence"]
         fallback = [{"child": "repo_coding", "parent": "coding"}]

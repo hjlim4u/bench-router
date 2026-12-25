@@ -37,11 +37,7 @@ RULES = {
 
 
 def all_cases():
-    prev, retrieval.CASES = retrieval.CASES, rel.HOLDOUT_CASES
-    try:
-        cases = retrieval.load_cases(labeled_only=True)
-    finally:
-        retrieval.CASES = prev
+    cases = retrieval.load_cases(path=rel.HOLDOUT_CASES)
     if len(cases) != 30:
         raise r.InputError(f"holdout: expected 30 labeled cases, got {len(cases)}")
     return cases

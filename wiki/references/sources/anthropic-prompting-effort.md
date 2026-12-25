@@ -8,11 +8,13 @@ sources:
   - "url:https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5"
   - "url:https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5"
   - "url:https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5"
+  - "url:https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6"
+  - "url:https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6"
 created: 2026-10-24T13:30:00Z
-updated: 2026-12-08T06:00:00Z
-as_of: 2026-12-08
+updated: 2026-12-23T02:49:10Z
+as_of: 2026-12-23
 summary: >-
-  Verbatim effort and agentic-coding passages from Anthropic's per-model prompting guides for Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5.
+  Official model-specific prompting guidance for Claude 5.6 and earlier Claude models.
 provenance:
   extracted: 1.0
   inferred: 0.0
@@ -26,13 +28,20 @@ snapshots:
   - "[[_raw/_archived/2026-10-24-anthropic-prompting-opus-5-5|2026-10-24-anthropic-prompting-opus-5-5]]"
   - "[[_raw/_archived/2026-12-08-anthropic-prompting-sonnet-5-5|2026-12-08-anthropic-prompting-sonnet-5-5]]"
   - "[[_raw/_archived/2026-12-08-anthropic-prompting-haiku-5-5|2026-12-08-anthropic-prompting-haiku-5-5]]"
+  - "[[_raw/_archived/2026-12-23-anthropic-prompting-opus-5-6|2026-12-23-anthropic-prompting-opus-5-6]]"
+  - "[[_raw/_archived/2026-12-23-anthropic-prompting-sonnet-5-6|2026-12-23-anthropic-prompting-sonnet-5-6]]"
+  - "[[_raw/_archived/2026-12-23-anthropic-prompting-haiku-5-5|2026-12-23-anthropic-prompting-haiku-5-5]]"
 ---
 
 # Anthropic per-model prompting guides — effort and agentic coding
 
 Anthropic publishes one prompting guide per model. Each has an effort section next to the model's behaviour changes. The passages below are quoted verbatim from the pages as of 2026-10-24 (Fable 5.1, Opus 5.5) and 2026-12-08 (Sonnet 5.5, Haiku 5.5; the 2026-12-08 captures changed only the wording of two prompt texts). They add conditions the effort page does not carry, for example what happens at `low` and `medium` on long agentic tasks. The effort page's own statement still applies: "The per-model recommendations that follow override this table where they differ." ([[references/sources/anthropic-effort]]). No page in this set contradicts those recommendations.
 
-Fable 5 and Opus 5 and older models have their own guides and are not captured here; the router registers Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5.
+Fable 5 and Opus 5 and older models have their own guides and are not captured here; the router also registers Fable 5.2, Opus 5.6 and Sonnet 5.6.
+
+## Claude 5.6 — checked 2026-12-23
+
+Both guides recommend starting at medium and evaluating on actual tasks. Opus 5.6 recommends streaming with 128,000 max tokens for agentic coding. The Opus page explicitly scopes its patterns to direct API applications; Claude Code builds its own requests. The Sonnet guide warns that some 5.5 requests require migration. See [[references/sources/anthropic-effort]]. ^[extracted]
 
 ## Claude Fable 5.1
 
@@ -207,3 +216,8 @@ These are observations about the quoted text, not new guidance.
 - [[_raw/_archived/2026-10-24-anthropic-prompting-opus-5-5]]
 - [[_raw/_archived/2026-12-08-anthropic-prompting-sonnet-5-5]]
 - [[_raw/_archived/2026-12-08-anthropic-prompting-haiku-5-5]]
+
+- [[_raw/_archived/2026-12-23-anthropic-prompting-opus-5-6]] — complete official guide.
+- [[_raw/_archived/2026-12-23-anthropic-prompting-sonnet-5-6]] — complete official guide.
+
+- [[_raw/_archived/2026-12-23-anthropic-prompting-haiku-5-5]] — current Haiku prompting guide.

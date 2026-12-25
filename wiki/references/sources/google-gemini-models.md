@@ -5,10 +5,10 @@ category: references
 tags: [source, agentic, coding]
 sources: ["url:https://ai.google.dev/gemini-api/docs/models"]
 created: 2026-10-19T01:52:29Z
-updated: 2026-12-17T06:32:17Z
-as_of: 2026-12-17
+updated: 2026-12-23T05:13:47Z
+as_of: 2026-12-23
 summary: >-
-  Gemini 4 Carbon, Neon, and Hydrogen roles; Argon deprecated; new non-coding Live, Decision 2, Transcribe and Nano Banana 3 models; Gemini 2.5 Flash Live shutdown date; Titanium and Helium not listed; dated descriptions of earlier models.
+  Gemini Helium, Carbon and Neon model roles and dated earlier Gemini catalog entries.
 provenance:
   extracted: 0.95
   inferred: 0.05
@@ -24,13 +24,14 @@ snapshots:
   - "[[_raw/_archived/2026-11-26-google-gemini-models|2026-11-26-google-gemini-models]]"
   - "[[_raw/_archived/2026-12-04-google-gemini-models|2026-12-04-google-gemini-models]]"
   - "[[_raw/_archived/2026-12-17-google-gemini-models|2026-12-17-google-gemini-models]]"
+  - "[[_raw/_archived/2026-12-23-google-gemini-models|2026-12-23-google-gemini-models]]"
 ---
 
 # Google Gemini model roles
 
 The official catalog describes model capabilities and intended uses. The following is a dated subset, not an exhaustive list or a price comparison.
 
-> For any new projects, use our latest models: Gemini 4 Hydrogen or 3.5 Flash-Lite.
+> Historical 2026-11-26 guidance: For any new projects, use our latest models: Gemini 4 Hydrogen or 3.5 Flash-Lite.
 
 (Wording as of the 2026-11-26 capture `_raw/_archived/2026-11-26-google-gemini-models.md`, unchanged in the 2026-12-17 capture; the 2026-10-24 page named 3.5 Flash-Lite or 3.8 Flash.)
 
@@ -43,6 +44,11 @@ The official catalog describes model capabilities and intended uses. The followi
 | Gemini 4 Argon | Our flagship reasoning model with a unified 1M context window and long decodes up to 1M tokens. |
 | Gemini 3.1 Pro preview | Listed as `gemini-3.1-pro-preview` without a description; its preview status must remain explicit. |
 
+
+## Current guidance — checked 2026-12-23
+
+The current catalog includes `gemini-helium`. Consult [[references/sources/google-gemini-choosing-a-model]] for task roles and [[references/sources/google-gemini-thinking]] for thinking levels. Hydrogen remains listed. ^[extracted]
+
 ## Limits
 
 A family label does not establish task success, actual spend, or availability in Antigravity or another agent harness. Thinking defaults and accepted levels belong to the specific model's configuration documentation. Model releases can change these roles.
@@ -53,7 +59,7 @@ A family label does not establish task success, actual spend, or availability in
 - [[synthesis/vendor-guided-model-selection]]
 - [[concepts/facets/task]]
 
-## Current guidance — checked 2026-12-17
+## Historical guidance — checked 2026-12-17
 
 The 2026-12-17 capture (`_raw/_archived/2026-12-17-google-gemini-models.md`) switches the `.md` endpoint from Markdoc `{% card %}` blocks to plain Markdown with `{#id}` heading anchors. The Gemini 4 descriptions of Carbon, Neon and Hydrogen are unchanged, and the Argon deprecation callout (automatic routing to `gemini-4-carbon` from December 15, 2026) is still present. ^[extracted]
 
@@ -99,3 +105,5 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 - [[_raw/_archived/2026-12-04-google-gemini-models]] — 2026-12-04 full Markdown capture: Argon deprecated, Gemini 4 Live models added.
 - [[_raw/_archived/2026-11-26-google-gemini-models]] — 2026-11-26 full Markdown capture adding `gemini-4-neon` card and `64K / 1M` output notation.
 - [[_raw/_archived/2026-12-17-google-gemini-models]] — 2026-12-17 full Markdown capture: plain-Markdown format, Gemini Live 1 / Live Duplex 1, Decision 2, Transcribe 1, Nano Banana 3, Gemini 2.5 Flash Live shutdown date; no Titanium.
+
+- [[_raw/_archived/2026-12-23-google-gemini-models]] — complete current guide.

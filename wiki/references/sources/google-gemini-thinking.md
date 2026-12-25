@@ -5,10 +5,10 @@ category: references
 tags: [source, reasoning, agentic]
 sources: ["url:https://ai.google.dev/gemini-api/docs/thinking"]
 created: 2026-10-19T01:52:29Z
-updated: 2026-12-17T06:32:17Z
-as_of: 2026-12-17
+updated: 2026-12-23T05:13:47Z
+as_of: 2026-12-23
 summary: >-
-  Model-specific thinking defaults and levels, Neon and Hydrogen high starting guidance, conditional xhigh and output-budget constraints; Argon dropped from the level table on 2026-12-17.
+  Thinking levels for Gemini Helium, Neon, Carbon and earlier models.
 provenance:
   extracted: 1.0
   inferred: 0.0
@@ -23,13 +23,19 @@ snapshots:
   - "[[_raw/_archived/2026-11-26-google-gemini-thinking|2026-11-26-google-gemini-thinking]]"
   - "[[_raw/_archived/2026-12-04-google-gemini-thinking|2026-12-04-google-gemini-thinking]]"
   - "[[_raw/_archived/2026-12-17-google-gemini-thinking|2026-12-17-google-gemini-thinking]]"
+  - "[[_raw/_archived/2026-12-23-google-gemini-thinking|2026-12-23-google-gemini-thinking]]"
 ---
 
 # Google Gemini thinking by workload
 
 The official guide describes dynamic thinking that adjusts reasoning to request complexity, with a configurable `thinking_level`.
 
-## Documented workload guidance
+
+## Current guidance — checked 2026-12-23
+
+Helium supports `minimal`, `low`, `medium`, `high`, and `xhigh`; its default is `high`. Hydrogen and Neon support `low` through `xhigh`; Carbon defaults to `medium` and supports `low`, `medium`, and `high`. Evaluate levels and reserve `xhigh` for hard multi-step work when `high` falls short. ^[extracted]
+
+## Historical workload guidance — 2026-10-19
 
 | Workload | Starting advice, paraphrased |
 |---|---|
@@ -56,7 +62,7 @@ These values were checked on 2026-10-19. Maximum thinking means the selected mod
 - [[concepts/model-effort-selection]]
 - [[concepts/facets/difficulty]]
 
-## Current guidance — checked 2026-12-17
+## Historical guidance — checked 2026-12-17
 
 The 2026-12-17 capture (`_raw/_archived/2026-12-17-google-gemini-thinking.md`) replaces Markdoc markup with plain Markdown and HTML tables and adds C# examples. Content changes: ^[extracted]
 
@@ -87,3 +93,5 @@ Related: [[concepts/model-effort-selection]], [[synthesis/vendor-guided-model-se
 - [[_raw/_archived/2026-12-04-google-gemini-thinking]] — 2026-12-04 full Markdown capture; only the Gemini 2.5 rows were removed.
 - [[_raw/_archived/2026-11-26-google-gemini-thinking]] — 2026-11-26 full Markdown capture adding `gemini-4-neon` defaults, `xhigh` guidance, and 65,536 non-streaming cap.
 - [[_raw/_archived/2026-12-17-google-gemini-thinking]] — 2026-12-17 full Markdown capture: Argon row removed, Nano Banana rows added; Gemini 4 defaults unchanged.
+
+- [[_raw/_archived/2026-12-23-google-gemini-thinking]] — complete current guide.

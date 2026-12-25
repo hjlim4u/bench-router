@@ -26,9 +26,6 @@ class P3(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         state = tempfile.TemporaryDirectory()
         self.addCleanup(state.cleanup)
-        env = patch.dict(os.environ, {"BENCH_ROUTER_COORDINATION_DIR": state.name})
-        env.start()
-        self.addCleanup(env.stop)
         projects_environment(self, state.name)
         self.cwd = os.path.realpath(self.tmp.name)
         git = ["git", "-C", self.cwd, "-c", "user.name=t", "-c", "user.email=t@t"]

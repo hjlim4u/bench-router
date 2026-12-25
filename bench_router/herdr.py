@@ -743,6 +743,15 @@ def _poll_headless(rc, runner, timeout_s):
         _observe(rc, "working", note="headless CLI still running")
 
 
+def _settle_board_turn(rc, runner, *, release_ready):
+    """Validate the result before releasing the run's terminals."""
+    if rc.get("terminal_id") or rc["delivery_state"] not in ("uncertain", "submission_attempted"):
+        rc["delivery_state"] = "activity_observed"
+    settle(rc, "done")
+    if rc["status"] == "completed" and release_ready:
+        release(rc, runner)
+
+
 def _observe_board(rc, runner):
     """One Board.observe of a non-Shepherdr board, mapped onto the receipt; success still needs the result files."""
     obs = _board(rc["backend"], runner).observe(rc)
@@ -754,11 +763,7 @@ def _observe_board(rc, runner):
     elif obs["identity"] != "ok":
         raise r.InputError("board card or terminal differs from the receipt; reconcile manually")
     elif task == "turn_done":
-        if rc.get("terminal_id") or rc["delivery_state"] not in ("uncertain", "submission_attempted"):
-            rc["delivery_state"] = "activity_observed"
-        settle(rc, "done")
-        if rc["status"] == "completed":
-            release(rc, runner)
+        _settle_board_turn(rc, runner, release_ready=True)
     elif task == "blocked":
         rc.update(status="blocked", delivery_state="activity_observed", diagnostic_tail=why)
         _observe(rc, "blocked", note=why)
@@ -876,11 +881,7 @@ def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
                         rc["status"] = "delivery_uncertain" if state == "todo" else "timed_out"
                     _observe(rc, status, note="task not started; recovery never calls start")
                 elif finished_with_result:
-                    if rc.get("terminal_id") or rc["delivery_state"] not in ("uncertain", "submission_attempted"):
-                        rc["delivery_state"] = "activity_observed"
-                    settle(rc, "done")
-                    if rc["status"] == "completed" and has_core_id:
-                        release(rc, runner)
+                    _settle_board_turn(rc, runner, release_ready=has_core_id)
                 elif needs == "stopped" or (process in ("exited", "gone") and status not in ("ready", "done")):
                     # Admission holds until every terminal the run recorded shows exit evidence.
                     exited = _all_exited(rc, board, terminal, process, timeout(), addresses)
@@ -897,11 +898,7 @@ def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
                 elif status in ("ready", "done") or (state == "running" and row.get("live") and
                         all(x.get("status") in ("idle", "done") for x in row["live"]) and
                         (Path(rc["worktree"]) / RESULT_REL / rc["run_id"] / "result.json").exists()):
-                    if rc.get("terminal_id") or rc["delivery_state"] not in ("uncertain", "submission_attempted"):
-                        rc["delivery_state"] = "activity_observed"
-                    settle(rc, "done")
-                    if rc["status"] == "completed" and has_core_id:
-                        release(rc, runner)
+                    _settle_board_turn(rc, runner, release_ready=has_core_id)
                 elif status == "needs":
                     rc.update(status="blocked", delivery_state="activity_observed", diagnostic_tail=row.get("why"))
                     _observe(rc, "blocked", note=row.get("why"))

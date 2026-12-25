@@ -9,6 +9,7 @@ The client advertises no fs/terminal, so agents use their own tools.
 Usage: python3 eval/acp_turn_probe.py <out.json> --model M --effort-id ID --effort V --mode MODE -- <agent argv...>
 """
 import argparse, json, os, pathlib, queue, subprocess, sys, tempfile, threading, time
+from collections import Counter
 
 TURN_S = 180
 
@@ -72,11 +73,7 @@ def text(updates):
 
 
 def kinds(updates):
-    out = {}
-    for u in updates:
-        k = u["update"].get("sessionUpdate")
-        out[k] = out.get(k, 0) + 1
-    return out
+    return dict(Counter(u["update"].get("sessionUpdate") for u in updates))
 
 
 def turn(c, sid, prompt, **kw):

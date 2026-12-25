@@ -186,9 +186,8 @@ def prepare(t, cfg, mapping, snap, snap_warnings, now, availability=None, contex
     # Only live dispatch probes CLIs. An unchosen unavailable profile must not change the recorded decision.
     fit = asmt if availability is None else r.assess(t, cfg, mapping, snap, snap_warnings, now, None, context,
                                                    benchmarks=False)
-    base = r._result_v1(asmt, r._legacy_cands(asmt), "ok", None, "vendor-guided", asmt["warnings"])
-    base["candidates"] = [c for c in sorted(base["candidates"], key=lambda c: c["profile"])
-                          if c["profile"] not in omit_profiles]
+    base = r._result_v1(asmt, "vendor-guided")
+    base["candidates"] = [c for c in base["candidates"] if c["profile"] not in omit_profiles]
     base.update(policy_version=POLICY["version"], availability_verified=availability is not None,
                 fit_profiles=[c["profile"] for c in fit["candidates"] if c["eligible"]],
                 candidate_facts={c["profile"]: _stable({k: m for k, m in c["metrics"].items() if k in r.METRICS})

@@ -77,17 +77,13 @@ def tb_import(**kw):
 
 class P1(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.cache = Path(self.enterContext(tempfile.TemporaryDirectory()))
         # Network is forbidden in tests. Individual HTTP tests replace this stub with their response fixture.
         self.enterContext(mock.patch("urllib.request.urlopen", side_effect=AssertionError("network disabled in tests")))
         self.enterContext(mock.patch.object(d.sys, "stderr", io.StringIO()))
-        self.cache = Path(self.tmp.name)
         self.ps = [profile("a", model_id="model-a", reasoning_effort="high"), profile("dflt")]
         self.cfg = config(self.ps)
         self.aliases = {"aa": {"m-a": "model-a"}}
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def refresh(self, http=None, now=NOW, **kw):
         return d.refresh(self.cache, self.cfg, MAPPING, self.aliases, now, get_json=http or FakeHTTP(), env=ENV,
@@ -883,12 +879,8 @@ class P1Sources(unittest.TestCase):
     """wiki unit 수집: arena:* 추가 cohort, Model Gap 어댑터, OpenRouter export."""
 
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.cache = Path(self.tmp.name)
+        self.cache = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.cfg = config([profile("a", model_id="model-a"), profile("b", model_id="model-b")])
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def test_v65_openrouter_representative_row_and_namespace(self):
         rows = [or_row("vendor/model-a", "auto-routing", .7), or_row("vendor/model-a", "Prov1", .9),
@@ -1026,6 +1018,7 @@ class P1Wiki(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.vault, self.cache = Path(self.tmp.name) / "wiki", Path(self.tmp.name) / "cache"
         self.write("AGENTS.md", "schema")
         self.write("concepts/facets/task.md", wiki_page("reviewed", "facet", [
@@ -1033,9 +1026,6 @@ class P1Wiki(unittest.TestCase):
             {"id": "math", "desc": "d", "detect": "self", "evidence": "official"}]))
         self.write("concepts/facets/lang.md", wiki_page("draft", "facet", [
             {"id": "ko", "desc": "d", "detect": "rule:script(hangul)", "evidence": "official"}]))
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def write(self, rel, text):
         p = self.vault / rel

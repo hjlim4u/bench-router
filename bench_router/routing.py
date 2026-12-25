@@ -1021,33 +1021,31 @@ def _complexity_v1(context):
     return {"level": m["value"], "reason": m.get("reason")} if "value" in m else None
 
 
-def _legacy_cands(asmt):
-    """select()가 읽는 1.0 후보 형태. benchmark 결과를 그대로 펼친다."""
-    return [{"profile": c["profile"], "profile_fingerprint": c["profile_fingerprint"], "cost_tier": c["cost_tier"],
-              "context_facts": c["context_facts"], **c["evaluations"].get("benchmark", {
-                  "quality": None, "coverage": 0, "exact_evidence_weight": 0,
-                  "evidence": []})}
-            for c in asmt["candidates"] if c["eligible"]]
-
-
-def _result_v1(asmt, cands, status, selected, mode, warnings):
+def _result_v1(asmt, mode):
     """route/evaluate 1.0 출력. 후보는 profile ID순이며 순위가 아니다."""
     context = asmt["context"]
-    cands = sorted(cands, key=lambda c: c["profile"])
-    out_cands = [{"profile": c["profile"], "quality": _r(c["quality"]),
-                  "coverage": _r(c["coverage"]), "coverage_band": coverage_band(c["coverage"]),
-                  "exact_evidence_weight": _r(c["exact_evidence_weight"]),
-                  "evidence": c["evidence"], "availability_verified": asmt["availability_verified"],
-                  **({"context_facts": c["context_facts"]} if context is not None else {})} for c in cands]
+    out_cands = []
+    for c in asmt["candidates"]:  # assess orders candidates by profile ID.
+        if not c["eligible"]:
+            continue
+        benchmark = c["evaluations"].get("benchmark", {})
+        coverage = benchmark.get("coverage", 0)
+        out_cands.append({
+            "profile": c["profile"], "quality": _r(benchmark.get("quality")),
+            "coverage": _r(coverage), "coverage_band": coverage_band(coverage),
+            "exact_evidence_weight": _r(benchmark.get("exact_evidence_weight", 0)),
+            "evidence": benchmark.get("evidence", []), "availability_verified": asmt["availability_verified"],
+            **({"context_facts": c["context_facts"]} if context is not None else {}),
+        })
     t = asmt["task"]
-    return {"schema_version": SCHEMA_VERSION, "status": status,
-            "task_id": t["task_id"], "round": t["round"], "run_id": None, "selected": selected,
+    return {"schema_version": SCHEMA_VERSION, "status": "ok",
+            "task_id": t["task_id"], "round": t["round"], "run_id": None, "selected": None,
             "selection_mode": mode, "classification": asmt["classification"], "candidates": out_cands,
             "excluded": [{"profile": c["profile"], "reasons": [f["code"] for f in c["constraints"] if not f["passed"]]}
                          for c in asmt["candidates"] if not c["eligible"]],
             "snapshot_id": asmt["snapshot_id"], "policy_version": POLICY_VERSION,
             "config_hash": asmt["config_hash"], "task_hash": asmt["task_hash"],
-            "warnings": warnings, "sources": asmt["sources"],
+            "warnings": asmt["warnings"], "sources": asmt["sources"],
             **({"preflight": asmt["preflight"]} if "preflight" in asmt else {}),
             "assessment_digest": canonical_hash(_inputs(asmt)),
             **({"decision_context": context, "context_hash": canonical_hash(context), "complexity": _complexity_v1(context),
@@ -1068,7 +1066,7 @@ def route(t, cfg, mapping, snap, snap_warnings, now, availability=None, context=
 def evaluate_v1(t, cfg, mapping, snap, snap_warnings, now, availability=None, context=None):
     """1.0 형식의 선택 없는 후보 목록. route --profile 경로와 `evaluate --format 1`이 쓴다."""
     asmt = assess(t, cfg, mapping, snap, snap_warnings, now, availability, context)
-    return _result_v1(asmt, _legacy_cands(asmt), "ok", None, "orchestrator_choice", asmt["warnings"])
+    return _result_v1(asmt, "orchestrator_choice")
 
 
 def evaluate(t, cfg, mapping, snap, snap_warnings, now, availability=None, context=None):

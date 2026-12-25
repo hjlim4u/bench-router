@@ -103,6 +103,14 @@ These boundaries are research interpretations. ^[inferred]
 - [[concepts/facets/difficulty]]
 - [[concepts/facets/agent_signal]]
 
+## Google update (2026-12-23)
+
+Gemini Helium (`gemini-helium`) is listed for high-volume work, parallel subagents, and complex everyday tasks. Its API thinking default is `high` and five levels are supported. Hydrogen remains listed and Google recommends Helium as an upgrade. [[references/sources/google-gemini-choosing-a-model]] [[references/sources/google-gemini-thinking]] ^[extracted]
+
+## Anthropic update (2026-12-23)
+
+Opus 5.6 and Sonnet 5.6 replace 5.5 in the official selection matrix. Both default to medium effort; Sonnet 5.6 differs from Sonnet 5.5, which defaulted to high. Validate effort against the actual task. See [[references/sources/anthropic-model-selection]] and [[references/sources/anthropic-effort]]. ^[extracted]
+
 ## OpenAI update (2026-12-17)
 
 **GPT-6.3 Astra** (released 2026-12-11) replaces GPT-6.2 Astra in OpenAI's model-selection guide and as the Codex flagship; GPT-6.2 Astra stays in Codex as "An earlier Astra model for complex coding and research tasks." The API default is unchanged: "For most API workflows, start with **GPT-6.2 Sol** at medium reasoning effort." The Astra bullet now reads "Choose **GPT-6.3 Astra** to trace a bug across services, build an interface from a mockup, or test a research hypothesis with code." ^[extracted]
@@ -127,7 +135,7 @@ See [[references/sources/openai-model-selection]], [[references/sources/openai-g
 
 See [[references/sources/google-gemini-models]], [[references/sources/google-gemini-choosing-a-model]], [[references/sources/google-gemini-thinking]], [[references/sources/anthropic-model-selection]], [[references/sources/anthropic-effort]] and [[references/sources/anthropic-prompting-fable-5-2]].
 
-## Current vendor calibration (2026-11-26)
+## Historical vendor calibration (2026-11-26)
 
 Google's official model-selection and thinking guides (`aistudio.google.com/docs/choosing-a-model.md`, `thinking.md`, `models.md`) now position **Gemini 4 Hydrogen** (`high` default; `low`/`medium`/`high`/`xhigh`) as the everyday default, **Gemini 4 Neon** (released 2026-11-18; `high` default; `low`/`medium`/`high`/`xhigh`) between Hydrogen and Carbon for complex high-frequency engineering, and **Gemini 4 Carbon** (`medium` default; `low`/`medium`/`high`; promo $2/$10 thru 2026-11-30, $4/$20 from 2026-12-01) for the hardest architecture, debugging, and security work. `gemini-4-argon` remains in the catalog (`medium` default; `low`/`medium`/`high`). **Gemini 4 Helium** is not officially released (404 on official docs; unconfirmed rumors only). ^[extracted]
 

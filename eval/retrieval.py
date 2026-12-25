@@ -33,7 +33,7 @@ from bench_router import evidence, routing as r  # noqa: E402
 from bench_router import decision_provider as decide  # noqa: E402
 
 OUT = HERE / "results" / "retrieval"
-CASES = HERE / "retrieval_cases.json"  # --cases로 교체(보류 검증 세트 등)
+CASES = HERE / "retrieval_cases.json"
 KS = (6, 12, 24)
 TAG_VARIANTS = ("llm_all", "rule_llm", "rule_llm_axis", "rule_llm_v2")  # (b) 전체, (c) rule이 켠 것 제외, (c) 축별, (c)+경계 사례
 # v2: jev1에서 과잉 태깅된 facet에 경계 사례를 붙인다. skills/bench-router/references/decision.md 2항과 같은 문구를 유지한다.
@@ -61,10 +61,10 @@ def est_tokens(text):
 
 
 # ---------- 데이터 ----------
-def load_cases(labeled_only=True):
+def load_cases(labeled_only=True, *, path=CASES):
     ws = {t[0]: t for t in TASKS}
     out = []
-    for c in json.loads(CASES.read_text("utf-8"))["cases"]:
+    for c in json.loads(Path(path).read_text("utf-8"))["cases"]:
         if "workset" in c:
             t = ws[c["workset"]]
             c = {**c, "summary": t[2], "prompt": t[3], "context_files": sorted(t[4])}
@@ -251,7 +251,7 @@ def run_filter(c, tags, index, gains):
 
 
 def cmd_filter(args, index):
-    cases = load_cases()
+    cases = load_cases(path=args.cases)
     gidx = gold_index(index)
     print(f"# 필터링 · 태그 {args.tags} · labeled case {len(cases)}\n")
     print("| 태그 | 인덱스 | k | P@k | R@k | R(전체) | nDCG@k | 무관/case | 묻힌 핵심 | 빈 정답 일치 | R(필터 끔) | 후보 수 | R@k(등급2) |")
@@ -279,7 +279,7 @@ def cmd_packets(args, index):
     base = OUT / args.tag / args.stage
     n = 0
     if args.stage == "tag":
-        for c in load_cases(labeled_only=False):
+        for c in load_cases(labeled_only=False, path=args.cases):
             for variant in TAG_VARIANTS:
                 skip = rule_tags(c, index) if variant != "llm_all" else ()
                 for part, req in tag_packets(state_of(c), index, variant, skip).items():
@@ -296,7 +296,7 @@ def cmd_packets(args, index):
         snap, warns = r.load_snapshot(args.cache_dir)
         ids = sorted(p["id"] for p in cfg["profile"] if p["enabled"])  # shortcut: enabled 전체, evaluate의 eligible로 좁히려면 교체
         criteria = {**{i: None for i in ids}, "abstain": "Evidence is insufficient to choose"}
-        for c in load_cases():
+        for c in load_cases(path=args.cases):
             pred = predicted_tags(f"{args.tag}:{args.source}:{args.rep}", c, index, args.threshold)
             for name, tags in (("pred", pred), ("gold", set(c["facets_required"]))):
                 if tags is None:
@@ -342,7 +342,7 @@ def write(p, obj):
 
 def cmd_score(args, index):
     base = OUT / args.tag
-    cases = load_cases()
+    cases = load_cases(path=args.cases)
     lines = [f"# 태깅·토큰 채점 · {args.tag} · labeled case {len(cases)}", "",
              "| tagger | th | P | R | F1 | 환각률 | 누락률 | exact | Jaccard(반복) | in tok | out tok | 추정/실측 in | 토큰/F1점 |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -464,7 +464,6 @@ def selftest():
 
 
 def main():
-    global CASES
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("index-audit", "filter", "packets", "run", "score", "selftest"))
     ap.add_argument("--tag", default="t1")
@@ -479,7 +478,6 @@ def main():
     ap.add_argument("--config-dir", type=Path, default=_xdg("XDG_CONFIG_HOME", ".config"))
     ap.add_argument("--cache-dir", type=Path, default=_xdg("XDG_CACHE_HOME", ".cache"))
     args = ap.parse_args()
-    CASES = args.cases
     if args.cmd == "selftest":
         return selftest()
     index = evidence.load_index(args.cache_dir)
