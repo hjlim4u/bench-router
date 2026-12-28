@@ -85,7 +85,7 @@ while (m := read()) is not None:
         if cancelled:
             send({"jsonrpc": "2.0", "id": i, "result": {"stopReason": "cancelled"}})
             continue
-        if turns == 1:
+        if turns == 1 and "결과 디렉터리" in text:  # a resumed process starts with a follow-up message, not the task
             write_result()(SimpleNamespace(worktree_of=lambda _: cwd), text)
         send({"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "s1", "update": {
             "sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": f"turn {turns} done"}}}})

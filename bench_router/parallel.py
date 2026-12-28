@@ -170,7 +170,7 @@ def prepare_repo(cwd):
 
 
 # router가 만든 브랜치만: local/headless `br/<run_id>`, parallel `br/<group>/<label>`, 보드 태스크 `work/<n>-br-<run_id>`
-ROUTER_BRANCH = re.compile(r"br/.+|work/\d+-br-[0-9a-f-]+")
+ROUTER_BRANCH = re.compile(rf"br/{herdr.RUN_ID_RE.pattern}|work/\d+-br-[0-9a-f-]+")
 PRUNE_MIN_AGE_S = 3600  # 갓 끝난 run은 결과를 읽고 resume할 시간을 둔다
 
 
@@ -185,10 +185,6 @@ def prune(cwd, dry_run=False, now=None):
     Everything else is kept with a reason. Nothing is forced, so git refuses anything it would lose."""
     now = time.time() if now is None else now
     out = {"status": "ok", "removed": [], "kept": []}
-    live = [f.parent.name for f in _receipt_files(cwd)
-            if json.loads(f.read_text("utf-8")).get("status") not in herdr.SETTLED_STATUSES]
-    if live:
-        return {**out, "status": "skipped", "reason": f"run {live[0]} is not settled"}
     head, wts, cur = _git(cwd, "rev-parse", "HEAD"), [], {}
     for line in _git(cwd, "worktree", "list", "--porcelain").splitlines() + [""]:
         if line.startswith(("worktree ", "branch ")):
@@ -197,11 +193,19 @@ def prune(cwd, dry_run=False, now=None):
         elif not line and cur:
             wts.append(cur)
             cur = {}
+    # git lists the worktrees of the whole repository, so the open-run check covers every checkout, not only cwd
+    live = [f.parent.name for root in dict.fromkeys([str(cwd), *(w["worktree"] for w in wts)])
+            for f in _receipt_files(root)
+            if json.loads(f.read_text("utf-8")).get("status") not in herdr.SETTLED_STATUSES]
+    if live:
+        return {**out, "status": "skipped", "reason": f"run {live[0]} is not settled"}
     for w in sorted(wts[1:], key=lambda w: -len(w["worktree"])):  # 중첩 worktree를 바깥보다 먼저
         path, branch = w["worktree"], w.get("branch")
-        if not branch or not ROUTER_BRANCH.fullmatch(branch):
-            continue
         p = Path(path)
+        # A group branch br/<group>/<label> has no run id in its name: it is the router's only inside .bench-router/.
+        if not branch or not (ROUTER_BRANCH.fullmatch(branch)
+                              or branch.startswith("br/") and ".bench-router" in p.parts):
+            continue
         merged = subprocess.run(["git", "-C", str(cwd), "merge-base", "--is-ancestor", branch, head],
                                 capture_output=True).returncode == 0
         # squash·rebase 병합: 커밋은 남아도 HEAD에 병합해 봤을 때 tree가 그대로면 더할 내용이 없다

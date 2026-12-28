@@ -303,15 +303,18 @@ def guided_fits(vendor, profiles, answers, guide):
     """Map one vendor answer to profile states; the guide picks one starting point, others stay alternatives."""
     v = guide["vendors"][vendor]
     choice, target = _guided_target(vendor, v, answers)
-    registered = any((p["model_id"], p["reasoning_effort"]) == target for p in profiles)
+    # A factored guide can name the model and leave the effort class unknown: only that model's profiles stay open.
+    named = _choice(answers, f"guidance:{vendor}:model") if target is None and v["kind"] != "combos" else None
+    named = named[6:] if named and named not in GUIDANCE_OPTIONS else None
+    registered = any((p["model_id"], p["reasoning_effort"]) == target or p["model_id"] == named for p in profiles)
     fits = {}
     for p in profiles:
         config = (p["model_id"], p["reasoning_effort"])
-        fit = {"rule": choice, "guided": None if target is None else f"{target[0]}:{target[1]}",
+        fit = {"rule": choice, "guided": named if target is None else f"{target[0]}:{target[1]}",
                "guidance": guide["models"][p["model_id"]], "diagnostics": []}
         if choice == "__none__":
             fit["status"] = "unsuitable"
-        elif target is None:
+        elif target is None and named in (None, p["model_id"]):
             fit.update(status="provisional", diagnostics=["guidance_fit_unresolved"])
         elif config == target:
             fit["status"] = "documented"
@@ -550,7 +553,7 @@ def _stage_response(request, raw, host, env, verify_model=True):
         raise r.InputError("decision response.provider: subagent|jev required")
     if backend == "subagent" and verify_model:
         expected = env.get("BENCH_ROUTER_DECISION_MODEL") or provider.NATIVE_MODELS.get(host)
-        if model != expected:
+        if expected and model != expected:  # no host and no override: the request asked for "cheapest_available"
             raise r.InputError("native_model_unverified")
     usage = raw.get("usage", {})
     if not isinstance(usage, dict):

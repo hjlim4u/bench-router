@@ -60,7 +60,7 @@ def run_pair(t, pid, profiles, root):
     spec.parent.mkdir(parents=True, exist_ok=True)
     spec.write_text(json.dumps(task_json(t, d, [p for p in profiles if p != pid]), ensure_ascii=False), "utf-8")
     t0 = time.monotonic()
-    out, code = cli("route", "--task", str(spec), timeout=900)
+    out, code = cli("route", "--task", str(spec), "--profile", pid, timeout=900)  # pinned: no decision stage to answer
     secs = round(time.monotonic() - t0, 1)
     ok, detail = check(t[0], d)
     if out.get("workspace_id"):  # 쌍마다 새 workspace; 결과를 회수했으면 정리

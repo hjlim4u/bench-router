@@ -149,6 +149,11 @@ def _board_folders(folder):
     return out
 
 
+def _label(rc):
+    """The core label that marks a terminal as this run's: the card's once it exists, the run's own before that."""
+    return f"herdr.task={rc['thread_id']}" if rc.get("thread_id") else f"bench-router.run={rc['run_id']}"
+
+
 def matches_binding(current, recorded, require_core_id=True):
     keys = ("task_protocol", "space", "session", "core_id") if require_core_id or recorded.get("core_id") else ("task_protocol", "space", "session")
     return all(current.get(k) == recorded.get(k) for k in keys)
@@ -243,23 +248,25 @@ class ShepherdrBoard:
         return obj
 
     def verify_terminal(self, rc, terminal):
-        label = f"herdr.task={rc['thread_id']}" if rc.get("thread_id") else f"bench-router.run={rc['run_id']}"
-        obj, err = self._core(["ls", "--all", "--label", label, "--json"])
-        terminals = obj.get("terminals") if not err and isinstance(obj, dict) else None
+        obj, err = self._core(["ls", "--all", "--label", _label(rc), "--json"])
+        if err:
+            raise BoardCallError(f"core terminal list failed: {err.get('message') or 'no message'}")
+        terminals = obj.get("terminals") if isinstance(obj, dict) else None
         if isinstance(terminals, list) and any(
                 t.get("address") == terminal for t in terminals if isinstance(t, dict)):
             return
-        if not err and isinstance(obj, dict) and obj.get("hidden_finished"):
+        if isinstance(obj, dict) and obj.get("hidden_finished"):
             if self.terminal_state(terminal, SHORT_CALL_S, rc) != "gone":
                 return
         raise r.InputError("recorded terminal is absent from the task's core session")
 
     def find_terminal(self, rc, live_addresses=(), timeout_s=SHORT_CALL_S):
         """Recover a single terminal owned by this run (including finished terminals) after a lost start response."""
-        label = f"herdr.task={rc['thread_id']}" if rc.get("thread_id") else f"bench-router.run={rc['run_id']}"
-        obj, err = self._core(["ls", "--all", "--label", label, "--json"], timeout_s=timeout_s)
-        found = [t["address"] for t in (obj.get("terminals") or [])
-                 if not err and isinstance(obj, dict) and isinstance(t, dict) and isinstance(t.get("address"), str)]
+        obj, err = self._core(["ls", "--all", "--label", _label(rc), "--json"], timeout_s=timeout_s)
+        if err:
+            raise BoardCallError(f"core terminal list failed: {err.get('message') or 'no message'}")
+        found = [t["address"] for t in (obj.get("terminals") if isinstance(obj, dict) else None) or []
+                 if isinstance(t, dict) and isinstance(t.get("address"), str)]
         if len(live_addresses) == 1 and live_addresses[0] in found:
             candidate = live_addresses[0]
         elif len(found) == 1:
@@ -278,7 +285,7 @@ class ShepherdrBoard:
                     detail = None
                 if isinstance(detail, dict) and isinstance(detail.get("error"), dict) and detail["error"].get("kind") == "not_found":
                     return "gone", {}
-            raise r.InputError(err["message"])
+            raise BoardCallError(err["message"])
         if not isinstance(obj, dict) or obj.get("state") not in ("live", "finished", "exited"):
             raise r.InputError("unexpected hc terminal response")
         return ("live" if obj["state"] == "live" else "exited"), obj
@@ -353,10 +360,13 @@ class ShepherdrBoard:
                             "--json"], timeout_s=START_CALL_S)
 
     def resumed_identity(self, rc, terminal):
-        """"ok" only when the resumed terminal is listed in the recorded core session and labelled herdr.task=<key>."""
+        """"ok" only when the resumed terminal is listed in the recorded core session and labelled herdr.task=<key>;
+        "unverified" when the core could not be read, which says nothing about whose terminal it is."""
         try:
             self.verify_terminal(rc, terminal)
             self.terminal_state(terminal, SHORT_CALL_S, rc)
+        except BoardCallError:
+            return "unverified"
         except r.InputError:
             return "mismatch"
         return "ok"
@@ -468,9 +478,7 @@ class ShepherdrBoard:
         core_err = self.live_core_error(rc)
         if core_err:
             return {"closed": [], "left_open": core_err["message"], "error": core_err}
-        argv = ["ls", "--label", f"bench-router.run={rc['run_id']}", "--json"] if not rc.get("thread_id") else \
-            ["ls", "--label", f"herdr.task={rc['thread_id']}", "--json"]
-        obj, err = self._core(argv)
+        obj, err = self._core(["ls", "--label", _label(rc), "--json"])
         terminals = obj.get("terminals") if isinstance(obj, dict) else None
         if err or not isinstance(terminals, list):
             return {"closed": [], "left_open": "could not list core terminals, agent left open", "error": err}
@@ -507,7 +515,7 @@ class ShepherdrBoard:
         if err or not isinstance(obj, dict) or not obj.get("terminal"):
             raise BoardError(err or {"code": "shepherdr_error", "message": "resume returned no terminal"})
         return {"terminal_id": obj["terminal"], "resumed": obj.get("resumed") is True,
-                "identity": self.resumed_identity(rc, obj["terminal"])}
+                "identity": "ok" if self.resumed_identity(rc, obj["terminal"]) == "ok" else "mismatch"}
 
     @_board_operation
     def create(self, rc):

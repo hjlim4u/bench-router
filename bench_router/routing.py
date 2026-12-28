@@ -866,6 +866,9 @@ def _check(passed, code, metric=None, observed=None, limit=None, **kw):
 
 def _context_capacity(p, t, x):
     # task 최소 요구와 context의 필요 토큰 중 큰 쪽이 기준. 용량 미설정(0)은 결측 → 제외.
+    # A stated requirement that expired is unknown, not zero: exclude, as an unknown cost under a cap does.
+    if x["metrics"].get("tokens.required_context", {}).get("freshness") == "expired":
+        return _check(False, "context_requirement_expired", "tokens.required_context", None, None, on_missing="exclude")
     reqs = [(t["constraints"]["min_context_tokens"], "min_context_tokens"),
             ((x["facts"] or {}).get("required_context_tokens", 0), "tokens.required_context")]
     required, metric = max(reqs, key=lambda r: r[0])

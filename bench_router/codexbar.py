@@ -6,32 +6,22 @@ import os
 import re
 from . import usage as policy
 from .usage import Availability, fresh, number
-from .usage_process import run_cli
+from .usage_process import cli_json, run_cli  # noqa: F401  (run_cli stays importable from here)
 import shutil
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 BIN = os.environ.get("BENCH_ROUTER_CODEXBAR", "codexbar")
 PROVIDERS = policy.PROVIDERS
-CALL_TIMEOUT_S = 120  # agy's native /usage report can take 90 seconds on a cold start
 
 
 def query(provider, source, runner=None):
     """No inference prompts or Claude/Codex PTY fallback; never log credentials or raw errors."""
-    try:
-        proc = (runner or run_cli)([BIN, "usage", "--provider", provider, "--source", source, "--json"],
-                      capture_output=True, text=True, encoding="utf-8", errors="replace",
-                      timeout=CALL_TIMEOUT_S, shell=False)
-        if len(proc.stdout.encode("utf-8")) > 8 * 1024 * 1024:
-            return {}
-        rows = json.loads(proc.stdout)
-        # A nonzero multi-provider result can retain successful rows. Select exactly one account.
-        rows = [p for p in rows if isinstance(p, dict) and p.get("provider") == provider] if isinstance(rows, list) else []
-        return rows[0] if len(rows) == 1 and isinstance(rows[0].get("source"), str) else {}
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return {}
+    _, rows = cli_json([BIN, "usage", "--provider", provider, "--source", source, "--json"], runner)
+    # A nonzero multi-provider result can retain successful rows. Select exactly one account.
+    rows = [p for p in rows if isinstance(p, dict) and p.get("provider") == provider] if isinstance(rows, list) else []
+    return rows[0] if len(rows) == 1 and isinstance(rows[0].get("source"), str) else {}
 
 
 def usage(payload, now):

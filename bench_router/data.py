@@ -7,6 +7,7 @@ import hashlib
 import http.client
 import io
 import json
+import math
 import os
 import re
 import sqlite3
@@ -138,7 +139,7 @@ def http_get_json(url, headers=None, budget=None):
 def _json(data):
     try:
         return json.loads(data.decode("utf-8"), object_pairs_hook=r._no_dupes, parse_constant=r._reject_const)
-    except (UnicodeDecodeError, json.JSONDecodeError, r.InputError) as e:
+    except (UnicodeDecodeError, json.JSONDecodeError, r.InputError, RecursionError) as e:
         raise SourceError(f"invalid JSON response: {e}")
 
 
@@ -281,7 +282,7 @@ def parse_arena(payload):
             names = [x.get("model_name") for x in rows]
             for x in rows:
                 name, rating = x.get("model_name"), x.get(metric)
-                if not isinstance(name, str) or type(rating) not in (int, float) or rating != rating:
+                if not isinstance(name, str) or type(rating) not in (int, float) or not math.isfinite(rating):
                     raise SourceError(f"Arena {subset}/{category}: invalid row {name!r}")
                 if names.count(name) > 1:
                     # 원본에 같은 이름의 별개 항목 존재(실측: webdev 'gpt-5.3-codex (codex-harness)').
@@ -637,7 +638,25 @@ def refresh_source(db, sid, now, force=False, import_doc=None, get_json=None, en
         if revision is None:
             revision = payload_hash[:16]
         snap_id = f"{sid}-" + r.canonical_hash([sid, ADAPTER_VERSION, payload_hash])[:24]
-    except (SourceError, KeyError, TypeError, ValueError, AttributeError) as e:  # a malformed payload fails this source only
+        with db:
+            unchanged = db.execute("SELECT 1 FROM snapshots WHERE id=?", (snap_id,)).fetchone() is not None
+            if not unchanged:
+                db.execute("INSERT INTO snapshots VALUES (?,?,?,?,?,?,?,?)",
+                           (snap_id, sid, _iso(now), payload_hash, revision, published, ADAPTER_VERSION, payload_text))
+                db.executemany("INSERT INTO observations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                               [(snap_id, o["evidence_id"], o["cohort_id"], o["source_model"], o["harness_id"],
+                                 o["reasoning_effort"], o["raw"], o["normalized"], o["scope"], o["metric_version"],
+                                  o["published_at"], o["evaluated_at"],
+                                  json.dumps(o["conditions"], sort_keys=True) if o.get("conditions") else None) for o in obs])
+            db.execute("UPDATE sources SET last_success_at=?, last_error=NULL, failure_count=0, current_snapshot=?, "
+                       "last_requests=? WHERE id=?", (_iso(now), snap_id, budget["used"], sid))
+            old = [x["id"] for x in db.execute("SELECT id FROM snapshots WHERE source_id=? ORDER BY fetched_at DESC",
+                                               (sid,)).fetchall()[KEEP_PAYLOADS:]]
+            for oid in old:
+                db.execute("DELETE FROM observations WHERE snapshot_id=?", (oid,))
+                db.execute("DELETE FROM snapshots WHERE id=?", (oid,))
+    # a malformed payload fails this source only; sqlite3.Error, OverflowError: a value refused at storage
+    except (SourceError, KeyError, TypeError, ValueError, AttributeError, OverflowError, sqlite3.Error) as e:
         err = str(e) if isinstance(e, SourceError) else repr(e)
         with db:
             db.execute("UPDATE sources SET last_error=?, failure_count=failure_count+1, last_requests=? WHERE id=?",
@@ -645,23 +664,6 @@ def refresh_source(db, sid, now, force=False, import_doc=None, get_json=None, en
         return {"result": "failed", "error": err, "requests": budget["used"],
                 "last_good_kept": src["current_snapshot"] is not None}
 
-    with db:
-        unchanged = db.execute("SELECT 1 FROM snapshots WHERE id=?", (snap_id,)).fetchone() is not None
-        if not unchanged:
-            db.execute("INSERT INTO snapshots VALUES (?,?,?,?,?,?,?,?)",
-                       (snap_id, sid, _iso(now), payload_hash, revision, published, ADAPTER_VERSION, payload_text))
-            db.executemany("INSERT INTO observations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                           [(snap_id, o["evidence_id"], o["cohort_id"], o["source_model"], o["harness_id"],
-                             o["reasoning_effort"], o["raw"], o["normalized"], o["scope"], o["metric_version"],
-                              o["published_at"], o["evaluated_at"],
-                              json.dumps(o["conditions"], sort_keys=True) if o.get("conditions") else None) for o in obs])
-        db.execute("UPDATE sources SET last_success_at=?, last_error=NULL, failure_count=0, current_snapshot=?, "
-                   "last_requests=? WHERE id=?", (_iso(now), snap_id, budget["used"], sid))
-        old = [x["id"] for x in db.execute("SELECT id FROM snapshots WHERE source_id=? ORDER BY fetched_at DESC",
-                                           (sid,)).fetchall()[KEEP_PAYLOADS:]]
-        for oid in old:
-            db.execute("DELETE FROM observations WHERE snapshot_id=?", (oid,))
-            db.execute("DELETE FROM snapshots WHERE id=?", (oid,))
     res = {"result": "unchanged" if unchanged else "updated", "requests": budget["used"], "snapshot": snap_id}
     if sid == "tb_auto":
         res["coverage"] = {"published_rows": len(payload["rows"]), "observations": len(obs),
@@ -832,7 +834,10 @@ def publish(cache_dir, snap, now):
     if current is not None and r.canonical_hash(_snapshot_content(current)) == r.canonical_hash(_snapshot_content(snap)):
         published, snapshot_id = False, current["snapshot_id"]
     else:
-        data = json.dumps(snap, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        try:  # readers reject Infinity/NaN, so fail here and keep the current snapshot instead
+            data = json.dumps(snap, ensure_ascii=False, sort_keys=True, allow_nan=False).encode("utf-8")
+        except ValueError as e:
+            raise r.InputError(f"snapshot: not published: {e}") from e
         if current is not None:
             r.atomic_write(cache_dir / "snapshot.last-good.json", cur.read_bytes())
         r.atomic_write(cur, data)

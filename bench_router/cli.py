@@ -326,11 +326,11 @@ def _refresh(args):
     except OSError as e:
         retired = {"status": "error", "error": {"code": "io", "message": str(e)}}
     cfg, mapping = _config(args)  # again: the snapshot must use the edited profiles
-    from . import wiki
+    from . import evidence, wiki
     try:  # Wiki 오류는 snapshot 갱신을 막지 않는다. 이전 index.json을 그대로 두고 그 수집 대상을 쓴다
         vault = args.vault if args.vault is not None else WIKI_VAULT
         if args.vault is None and not vault.exists():  # installed package has only the compiled index
-            idx = wiki.load_index(args.cache_dir)
+            idx = evidence.load_index(args.cache_dir)
             if idx is None:
                 raise r.InputError("no usable compiled benchmark index")
             wiki_status = {"status": "ok", "source": "compiled_index", **wiki.summary(idx)}
@@ -338,7 +338,7 @@ def _refresh(args):
             idx = wiki.compile_wiki(vault)
             wiki_status = {"status": "ok", **wiki.summary(idx)}
     except r.InputError as e:
-        idx, wiki_status = wiki.load_index(args.cache_dir), {"status": "error", "error": {"code": "validation", "message": str(e)}}
+        idx, wiki_status = evidence.load_index(args.cache_dir), {"status": "error", "error": {"code": "validation", "message": str(e)}}
     try:
         res = data.refresh(args.cache_dir, cfg, mapping, aliases, datetime.now(timezone.utc),
                            only=args.source, force=args.force, import_doc=import_doc, index=idx,
