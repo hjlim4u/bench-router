@@ -110,6 +110,19 @@ class P1(unittest.TestCase):
         self.assertIsNone(ev["aa_coding"]["conditions"]["agent_scaffold"])
         self.assertEqual(self.snap()["unmatched"]["aa"], ["m-b", "m-c"])
 
+    def test_v277_non_finite_arena_rating_fails_the_source(self):
+        self.aliases = {"arena": {"arena-149": "model-a"}}
+        class Inf(FakeHTTP):
+            def __call__(self, url, headers, budget=None):
+                out = super().__call__(url, headers, budget)
+                return [{**x, "rating": float("inf")} if x.get("model_name") == "arena-149" else x
+                        for x in out] if isinstance(out, list) else out
+        res = self.refresh(Inf(), only="arena")
+        self.assertEqual(res["sources"]["arena"]["result"], "failed")
+        self.assertNotIn("Infinity", (self.cache / "snapshot.json").read_text("utf-8"))
+        with self.assertRaisesRegex(r.InputError, "not published"):  # and nothing non-finite is ever written as a snapshot
+            d.publish(self.cache, {"snapshot_id": "x", "bad": float("nan")}, NOW)
+
     def test_v11_arena_paging_and_schema(self):
         self.aliases = {"arena": {"arena-149": "model-a"}}
         http = FakeHTTP()
@@ -412,6 +425,16 @@ class P1(unittest.TestCase):
         self.assertEqual(observations[0]["raw"], 0)
         self.assertEqual(d.model_key(observations[0]["source_model"])[0], "claude-fable-5-1")
         self.assertEqual(observations[0]["conditions"]["dataset_revision"], "dataset-4")
+        # a pending query streams its board as a record of its own (tbench.ai since 2026-12)
+        pending = [None, None, None, {"state": {"queries": [{"state": {"data": "$undefined"}, "promise": "$@27"}]}}, "reasoning_effort"]
+        streamed = "1c:" + json.dumps(pending) + "\n27:" + json.dumps(payload) + "\n"
+        html = "<script>self.__next_f.push(" + json.dumps([1, streamed]) + ")</script>"
+        self.assertEqual(d.fetch_tb_auto(lambda *args: html, {})[0], payload)
+        for host, model in (("platform.claude.com", "claude-fable-5-1"), ("docs.anthropic.com", "claude-fable-5-1"),
+                            ("notclaude.com", "fable-5-1")):
+            linked = deepcopy(payload)
+            linked["rows"][0]["metadata"]["model_display"]["url"] = f"https://{host}/models"
+            self.assertEqual(d.model_key(d.parse_tb_auto(linked)[0]["source_model"])[0], model)
         other_agent = deepcopy(payload)
         other_agent["rows"] = [deepcopy(row)]
         other_agent["rows"][0]["metadata"]["agent_display"]["label"] = "different agent"
@@ -1085,6 +1108,25 @@ class P1Wiki(unittest.TestCase):
             self.assertEqual(cli.main(base), 2)
         self.assertEqual(json.loads(out.getvalue())["error"]["code"], "validation")
         self.assertEqual((self.cache / "index.json").read_bytes(), before)
+
+    def test_v276_payload_refused_at_storage_fails_its_source_only(self):
+        db = d.open_db(Path(self.tmp.name) / "t.db")
+        def mg(url, h, b=None):  # effort must be text: sqlite refuses the list when the row is stored
+            if url.endswith("benchmarks.json"):
+                return [{"id": "swe", "variants": ["verified"]}]
+            return [{"benchmark_id": "swe", "variant": "verified", "model_id": "model-a", "value": 70.0,
+                     "date_observed": "2026-10-01", "effort": ["high"]}]
+        res = d.refresh_source(db, "mg", datetime.now(timezone.utc), get_json=mg, env={})
+        self.assertEqual((res["result"], res["last_good_kept"]), ("failed", False))
+        self.assertEqual(db.execute("SELECT failure_count, current_snapshot FROM sources WHERE id='mg'").fetchone()[:], (1, None))
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0], 0)
+        big = lambda url, h, b=None: ([{"id": "swe", "variants": ["verified"]}] if url.endswith("benchmarks.json") else
+                                      [{"benchmark_id": "swe", "variant": "verified", "model_id": "model-a", "value": 10 ** 30,
+                                        "date_observed": "2026-10-01", "effort": "high"}])
+        res = d.refresh_source(db, "mg", datetime.now(timezone.utc), get_json=big, env={})
+        self.assertEqual((res["result"], res["error"][:13]), ("failed", "OverflowError"))  # past sqlite's 64-bit integer
+        with self.assertRaisesRegex(d.SourceError, "invalid JSON"):
+            d._json(b"[" * 200000)  # nesting deeper than the parser's recursion limit
 
     def test_malformed_payload_fails_one_source_and_keeps_others(self):
         db = d.open_db(Path(self.tmp.name) / "t.db")

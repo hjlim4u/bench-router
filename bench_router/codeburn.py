@@ -1,26 +1,19 @@
 """Optional CodeBurn 0.9.27 quota adapter. No installation or paid probes at runtime."""
-import json
 import os
 import re
 import shutil
-import subprocess
 from datetime import datetime, timezone
 from . import usage as policy
+from .usage_process import cli_json
 
 
 def collect(profiles, *, now, runner=None, which=shutil.which):
     binary = os.environ.get("BENCH_ROUTER_CODEBURN", "codeburn")
     providers = []
     if which(binary):
-        try:
-            # Reuse the owned subprocess lifecycle, not CodexBar's schema or policy.
-            from .usage_process import run_cli
-            proc = (runner or run_cli)([binary, "quota", "--format", "json"], capture_output=True,
-                                      text=True, encoding="utf-8", errors="replace", timeout=120, shell=False)
-            raw = json.loads(proc.stdout) if proc.returncode == 0 and len(proc.stdout.encode()) <= 8 * 1024 * 1024 else {}
-            providers = raw.get("providers", []) if isinstance(raw, dict) else []
-        except (OSError, ValueError, subprocess.SubprocessError):
-            pass
+        # Reuse the owned subprocess lifecycle, not CodexBar's schema or policy.
+        code, raw = cli_json([binary, "quota", "--format", "json"], runner)
+        providers = raw.get("providers", []) if code == 0 and isinstance(raw, dict) else []
     providers = providers if isinstance(providers, list) else []
     stamp = max(now, datetime.now(timezone.utc)).isoformat() if runner is None else now.isoformat()
     out = {}

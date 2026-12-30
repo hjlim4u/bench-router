@@ -72,7 +72,7 @@ Cost precedence:
 2. Otherwise the router computes `(input tokens × input rate + output tokens × output rate) / 1,000,000`.
 3. If an input is missing, the cost is `null` with reason `estimate_or_price_missing`. If an input has expired, the reason is `price_expired`.
 
-With `max_estimated_cost_usd`, an unknown or over-budget estimate excludes that profile. This is a per-call allowance; it is not a task budget. `tokens.required_context` checks the profile's configured context capacity. Metrics are reported as supplied; the router does not turn them into a score. Prices and estimates are supplied by the Orchestrator, not fetched or refreshed by the router.
+With `max_estimated_cost_usd`, an unknown or over-budget estimate excludes that profile. This is a per-call allowance; it is not a task budget. `tokens.required_context` checks the profile's configured context capacity; an expired value excludes the profile (`context_requirement_expired`) instead of counting as no requirement. Metrics are reported as supplied; the router does not turn them into a score. Prices and estimates are supplied by the Orchestrator, not fetched or refreshed by the router.
 
 Schema 1.0 context (`complexity`, `estimated_*_tokens`, `required_context_tokens`, `price{…, as_of}`, `signals`) is still accepted and converted to 2.0. `decision_context` and `context_hash` always use the 2.0 form. A 1.0 price older than 30 days now counts as expired.
 

@@ -686,6 +686,26 @@ def retire_profiles(text, retired):
     return out, changed
 
 
+def set_context_tokens(text, wanted):
+    """Set `context_tokens` of the profiles in `wanted` ({profile id: tokens}); every other byte stays the same."""
+    before = tomllib.loads(text)
+    parts = re.split(r"(?m)^(?=[ \t]*\[\[[ \t]*profile[ \t]*\]\])", text)
+    if len(parts) != len(before["profile"]) + 1:
+        raise InputError("profiles.toml: [[profile]] lines do not match the parsed profiles; not editing")
+    for n, p in enumerate(before["profile"], 1):
+        if p["id"] in wanted:
+            parts[n] = re.sub(r"(?m)^([ \t]*context_tokens[ \t]*=[ \t]*)[+\w]+", rf"\g<1>{wanted[p['id']]}", parts[n])
+            p["context_tokens"] = wanted[p["id"]]
+    out = "".join(parts)
+    try:
+        same = tomllib.loads(out) == before
+    except tomllib.TOMLDecodeError:
+        same = False
+    if not same:
+        raise InputError("profiles.toml: edit would change more than `context_tokens`; not editing")
+    return out
+
+
 def load_categories(path):
     mapping = _load_toml(path).get("mapping")
     if not isinstance(mapping, dict) or set(mapping) != set(CATEGORIES):
@@ -866,6 +886,9 @@ def _check(passed, code, metric=None, observed=None, limit=None, **kw):
 
 def _context_capacity(p, t, x):
     # task 최소 요구와 context의 필요 토큰 중 큰 쪽이 기준. 용량 미설정(0)은 결측 → 제외.
+    # A stated requirement that expired is unknown, not zero: exclude, as an unknown cost under a cap does.
+    if x["metrics"].get("tokens.required_context", {}).get("freshness") == "expired":
+        return _check(False, "context_requirement_expired", "tokens.required_context", None, None, on_missing="exclude")
     reqs = [(t["constraints"]["min_context_tokens"], "min_context_tokens"),
             ((x["facts"] or {}).get("required_context_tokens", 0), "tokens.required_context")]
     required, metric = max(reqs, key=lambda r: r[0])

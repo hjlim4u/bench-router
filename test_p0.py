@@ -208,6 +208,23 @@ class P0(unittest.TestCase):
         self.assertEqual([c["profile"] for c in r.evaluate_v1(t, config(ps), MAPPING, None, [], NOW)["candidates"]],
                          ["a", "b"])
 
+    def test_v272_expired_context_requirement_excludes_instead_of_counting_as_zero(self):
+        ps = [profile("a", context_tokens=1000)]
+        def candidates(**kw):
+            ctx = {"schema_version": "2.0", "profiles": {"a": {"metrics": {"tokens.required_context": {
+                "value": 900000, "unit": "tokens", "source": "orch@1", **kw}}}}}
+            res = r.evaluate_v1(self.task(), config(ps), MAPPING, None, [], NOW, context=ctx)
+            return [c["profile"] for c in res["candidates"]], [x["reasons"] for x in res["excluded"]]
+        self.assertEqual(candidates(), ([], [["context_insufficient"]]))
+        self.assertEqual(candidates(expires_at="2026-10-01T00:00:00+00:00"), ([], [["context_requirement_expired"]]))
+
+    def test_v273_required_capabilities_and_local_only_exclude(self):
+        ps = [profile("a", capabilities=["filesystem_write", "web"], inference_local=True), profile("b")]
+        t = self.task(constraints={"required_capabilities": ["web"], "local_only": True})
+        res = r.evaluate_v1(t, config(ps), MAPPING, None, [], NOW)
+        self.assertEqual([c["profile"] for c in res["candidates"]], ["a"])
+        self.assertEqual(res["excluded"], [{"profile": "b", "reasons": ["missing_capability:web", "not_local_inference"]}])
+
     def test_v37_context_v2_metric_contract(self):
         def m(v, unit="tokens", **kw):
             return {"value": v, "unit": unit, "source": "orch@1", **kw}
@@ -1062,6 +1079,26 @@ class P0VendorGuidance(unittest.TestCase):
             self.route(response=bad)
         response["stages"][-1]["model"] = "substitution"
         self.assertEqual(self.route(response=response)["status"], "decision_unavailable")
+
+    def test_v274_native_reply_is_accepted_when_no_host_names_a_model(self):
+        route = lambda **kw: r.route(self.task, self.cfg, MAPPING, None, [], NOW, host=None, env={}, **kw)
+        packet = route()
+        self.assertEqual(packet["decision"]["model"], "cheapest_available")
+        out = route(response=guided_reply(packet, "light"))
+        self.assertEqual(out["status"], "decision_required")  # the next stage, not native_model_unverified
+        self.assertNotEqual(out["decision_request"], packet["decision_request"])
+
+    def test_v275_unknown_effort_keeps_the_model_the_guide_named(self):
+        guide = self.d.load_guidelines()
+        levels = guide["vendors"]["gemini"]["levels"]
+        a, b = list(levels)[:2]
+        ps = [profile("ga", model_id=a, reasoning_effort=levels[a]["ordinary"]),
+              profile("gb", model_id=b, reasoning_effort=levels[b]["ordinary"])]
+        def fits(model):
+            answers = {"guidance:gemini:model": {"choice": model}, "guidance:gemini:effort": {"choice": "__unknown__"}}
+            return {k: f["status"] for k, f in self.d.guided_fits("gemini", ps, answers, guide).items()}
+        self.assertEqual(fits(f"model:{a}"), {"ga": "provisional", "gb": "alternative"})  # not another model's profile
+        self.assertEqual(fits("__unknown__"), {"ga": "provisional", "gb": "provisional"})
 
     def test_v70_unknown_configuration_stays_provisional(self):
         for key, value in (("model_id", "gpt-6-luna-new"), ("reasoning_effort", "unknown")):

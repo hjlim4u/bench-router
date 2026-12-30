@@ -2,6 +2,8 @@
 import io
 import json
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -94,6 +96,37 @@ class CoordinationTests(unittest.TestCase):
         self.assertTrue(co.load(out["coordination_key"])["active"])
         co.resolve(out["coordination_key"], "worker stopped; partial effects inspected")
         self.assertEqual(co.inspect()["active"], 0)
+
+    def test_v262_release_settles_a_board_run_whose_card_was_never_added(self):
+        fake = FakeProjects(after_status="working")
+        def refused(cmd, **kw):  # the board rejects the add and creates nothing
+            if cmd[:2] == [herdr.PROJECTS_BIN, "add"]:
+                return subprocess.CompletedProcess(cmd, 2, "", "herdr-task add: error: unknown model")
+            return fake(cmd, **kw)
+        out = self.run_(refused)
+        self.assertEqual(out["status"], "delivery_uncertain")
+        co.resolve(out["coordination_key"], "no card exists; nothing started")
+        rc = herdr.load_receipt(str(self.cwd), out["run_id"])
+        self.assertEqual((rc["status"], rc["process_exited"]), ("execution_failed", True))
+        self.assertIn("no card exists", rc["last_observation"]["note"])
+        self.assertEqual(co.inspect()["active"], 0)
+        self.assertNotEqual(self.run_(fake, self.task(round=2))["status"], "conflict")  # the folder is usable again
+
+    def test_v280_release_frees_the_slot_when_the_receipt_or_folder_is_gone(self):
+        def refused(cmd, **kw):
+            if cmd[:2] == [herdr.PROJECTS_BIN, "add"]:
+                return subprocess.CompletedProcess(cmd, 2, "", "herdr-task add: error: unknown model")
+            return FakeProjects()(cmd, **kw)
+        for name, lost in (("a", lambda cwd, out: Path(out["receipt_path"]).unlink()), ("b", lambda cwd, out: shutil.rmtree(cwd))):
+            with self.subTest(name):
+                cwd = self.base / name
+                cwd.mkdir()
+                git_repo(cwd)
+                out = self.run_(refused, self.task(cwd=str(cwd)))
+                self.assertEqual((out["status"], co.inspect()["active"]), ("delivery_uncertain", 1))
+                lost(cwd, out)
+                co.resolve(out["coordination_key"], "folder deleted; nothing runs")
+                self.assertEqual(co.inspect()["active"], 0)
 
     def test_v51_crash_before_receipt_does_not_launch(self):
         co.reserve(self.task(), herdr.BACKEND, herdr.project_binding(runner=FakeProjects()))

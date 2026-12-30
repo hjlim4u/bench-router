@@ -457,6 +457,14 @@ def _observe(rc, state=None, error=None, note=None):
     rc["last_observation"] = {"at": _iso(_now()), "agent_status": state, "error": error, "note": note}
 
 
+def _fail(rc, note, **fields):
+    """Settle a run that cannot start or go on: execution_failed with the reason, saved."""
+    rc.update(status="execution_failed", **fields)
+    _observe(rc, note=note)
+    save(rc)
+    return rc
+
+
 def settle(rc, state):
     """관찰된 herdr 상태 + 결과 파일로 receipt 상태를 결정한다. idle/done만으로는 성공이 아니다."""
     _observe(rc, state)
@@ -537,10 +545,7 @@ def _submission_runner(rc, session, runner):
     try:
         return _checked_runner(rc, session, runner)
     except r.InputError as exc:
-        why = str(exc)
-    rc["status"] = "execution_failed"
-    _observe(rc, note=f"{why}; nothing submitted")
-    save(rc)
+        _fail(rc, f"{exc}; nothing submitted")
     return None
 
 
@@ -556,18 +561,12 @@ def execute(rc, prompt, profile, session=None, runner=subprocess.run, wait_ms=No
     board = _board(BACKEND, runner)
     settings = worker_settings(profile)
     if settings is None:
-        rc["status"] = "execution_failed"
-        _observe(rc, note="profile args beyond model/effort cannot be expressed; nothing submitted")
-        save(rc)
-        return rc
+        return _fail(rc, "profile args beyond model/effort cannot be expressed; nothing submitted")
     prompt += shepherdr.PROMPT_NOTE
     r.atomic_write(Path(rc["run_dir"]) / "input.txt", prompt.encode("utf-8"))
     remaining = (datetime.fromisoformat(rc["deadline_at"]) - _now()).total_seconds()
     if remaining <= 0:
-        rc["status"] = "execution_failed"
-        _observe(rc, note="deadline elapsed before task submission")
-        save(rc)
-        return rc
+        return _fail(rc, "deadline elapsed before task submission")
     from . import parallel
     # Shepherdr owns merging into the repository's actual target branch.
     try:
@@ -575,10 +574,7 @@ def execute(rc, prompt, profile, session=None, runner=subprocess.run, wait_ms=No
         if not base:
             raise r.InputError("a checked-out target branch is required")
     except r.InputError as e:
-        rc["status"] = "execution_failed"
-        _observe(rc, note=f"{e}; nothing submitted")
-        save(rc)
-        return rc
+        return _fail(rc, f"{e}; nothing submitted")
     rc["delivery_state"] = "submission_attempted"
     save(rc)  # An add with a lost response must never be repeated, even though it starts nothing.
     obj, err = board.add(rc, settings, base, min(START_CALL_S, remaining))
@@ -591,15 +587,10 @@ def execute(rc, prompt, profile, session=None, runner=subprocess.run, wait_ms=No
     rc["task_id_on_board"] = obj.get("id")
     save(rc)  # Persist identity before start; recovery only observes, it never starts an added task again.
     if obj.get("mode") != "worktree":
-        rc.update(status="execution_failed", process_exited=True)
-        _observe(rc, note="Shepherdr worktrees are disabled for this folder; task added but nothing started")
-        save(rc)
-        return rc
+        return _fail(rc, "Shepherdr worktrees are disabled for this folder; task added but nothing started",
+                     process_exited=True)
     if (datetime.fromisoformat(rc["deadline_at"]) - _now()).total_seconds() <= 0:
-        rc.update(status="execution_failed", process_exited=True)
-        _observe(rc, note="task added but deadline elapsed before start; nothing started")
-        save(rc)
-        return rc
+        return _fail(rc, "task added but deadline elapsed before start; nothing started", process_exited=True)
     rc["start_attempted"] = True
     save(rc)
     script = None
@@ -653,12 +644,9 @@ def _execute_board(rc, prompt, session, runner, wait_ms):
         try:
             rc.update(getattr(board, op)(rc))
         except r.InputError as e:
-            rc.update(status="execution_failed", process_exited=True)
             if op == "create":
                 rc["delivery_state"] = "not_attempted"
-            _observe(rc, note=f"{e}; nothing {'submitted' if op == 'create' else 'started'}")
-            save(rc)
-            return rc
+            return _fail(rc, f"{e}; nothing {'submitted' if op == 'create' else 'started'}", process_exited=True)
         except Exception as e:
             rc.update(status="delivery_uncertain", delivery_state="uncertain")
             _observe(rc, note=f"board {op} unconfirmed ({e}); collect the recorded card, never resend")
@@ -676,6 +664,12 @@ def settle_exit(rc):
     if not code.exists():
         return False
     rc.update(exit_code=code.read_text("utf-8").strip(), delivery_state="activity_observed", process_exited=True)
+    if rc["backend"] == ACP_BACKEND and rc["exit_code"] == "2":
+        # The host exits 2 when its last turn did not end normally. A resumed run still holds the result files of
+        # an earlier turn: they must not turn a cancelled or crashed turn into a success.
+        rc["status"] = "execution_failed"
+        _observe(rc, "done", note="acp host exited 2: the last turn did not end normally")
+        return True
     settle(rc, "done")
     if rc["status"] == "result_invalid" and rc["exit_code"] != "0":
         rc["status"] = "execution_failed"
@@ -778,6 +772,57 @@ def _observe_board(rc, runner):
         _observe(rc, task, note=why)
 
 
+def _poll_interactive(rc, runner, timeout, has_core_id):
+    """One observation of an interactive Shepherdr card, mapped onto the receipt; success still needs the result
+    files. timeout: seconds left for the next board call."""
+    board = _board(BACKEND, runner)
+    row = board.task(rc, timeout())
+    terminal = rc.get("terminal_id")
+    addresses = [worker.get("address") for worker in row.get("live") or []]
+    if terminal and addresses and terminal not in addresses:
+        raise r.InputError("board worker differs from the recorded terminal")
+    terminal = terminal or (addresses[0] if addresses else None)
+    process = board.terminal_state(terminal, timeout(), rc) if terminal else None
+    state, status, needs = row.get("state"), row.get("status"), row.get("needs")
+    stopped_by_router = any(e.get("state", "").startswith("stop_") for e in _events(rc))
+    finished_with_result = (
+        process == "exited" and not stopped_by_router and rc.get("worktree")
+        and check_result({**rc, "run_dir": str(Path(rc["worktree"]) / RESULT_REL / rc["run_id"])})[0] is not None
+    )
+    if state in ("todo", "queued", "scheduled"):
+        cancelled = state == "todo" and any(e.get("cancelled_queue") for e in _events(rc))
+        if cancelled:
+            rc.update(status="execution_failed", process_exited=True)
+        else:
+            rc["status"] = "delivery_uncertain" if state == "todo" else "timed_out"
+        _observe(rc, status, note="task not started; recovery never calls start")
+    elif finished_with_result:
+        _settle_board_turn(rc, runner, release_ready=has_core_id)
+    elif needs == "stopped" or (process in ("exited", "gone") and status not in ("ready", "done")):
+        # Admission holds until every terminal the run recorded shows exit evidence.
+        exited = _all_exited(rc, board, terminal, process, timeout(), addresses)
+        rc.update(status="execution_failed", process_exited=exited)
+        _observe(rc, status, note=row.get("why") or "task agent stopped")
+    elif process == "live" and stopped_by_router:
+        rc.update(status="timed_out", process_exited=False)
+        _observe(rc, status, note="stop requested; terminal still live")
+    elif status == "needs" and needs != "reply":
+        rc.update(status="blocked", delivery_state="activity_observed", diagnostic_tail=row.get("why"))
+        _observe(rc, "blocked", note=row.get("why"))
+    # Shepherdr calls even an already-done first turn "working" for its 90s startup grace.
+    # The live worker's status and this run's final manifest are the completion evidence.
+    elif status in ("ready", "done") or (state == "running" and row.get("live") and
+            all(x.get("status") in ("idle", "done") for x in row["live"]) and
+            (Path(rc["worktree"]) / RESULT_REL / rc["run_id"] / "result.json").exists()):
+        _settle_board_turn(rc, runner, release_ready=has_core_id)
+    elif status == "needs":
+        rc.update(status="blocked", delivery_state="activity_observed", diagnostic_tail=row.get("why"))
+        _observe(rc, "blocked", note=row.get("why"))
+    else:
+        rc.update(status="timed_out", delivery_state="activity_observed")
+        _observe(rc, status, note=row.get("why"))
+
+
 def _killed_before_execute(rc):
     """A dispatcher that died after saving the receipt and before handing off left it unsettled forever.
     Settle it only when the receipt proves nothing started; True when the receipt was handled here."""
@@ -806,6 +851,8 @@ def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
         raise r.InputError("legacy receipt: inspect the original worker; automatic backend migration is refused")
     if rc["status"] not in SETTLED_STATUSES and _killed_before_execute(rc):
         return rc  # before the core binding check: nothing was submitted, so there is no core to verify
+    # A settled run is observed again (exit evidence, release), but a failed observation only adds its reason.
+    settled = (rc["status"], rc["delivery_state"]) if rc["status"] in SETTLED_STATUSES else None
     native = rc["backend"] == BACKEND
     port = rc["backend"] in BOARDS and not native  # any other board, through the Board port only
     deadline = time.monotonic() + wait_ms / 1000
@@ -815,8 +862,11 @@ def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
             runner = _checked_runner(rc, session, _bounded(rc, runner, deadline if wait_ms > 0 else None),
                                      require_core_id=False)
         except r.InputError as exc:
-            if rc["status"] == "completed" and rc.get("settled_contract"):
-                return rc  # a finished record stays readable as-is; releasing needs a verified core
+            if settled:  # stays readable; observing or releasing needs a verified core
+                if rc["status"] != "completed":  # it may still hold admission: say why nothing changes
+                    _observe(rc, note=str(exc))
+                    save(rc)
+                return rc
             rc.update(status="delivery_uncertain", delivery_state="uncertain")
             _observe(rc, note=str(exc))
             save(rc)
@@ -859,56 +909,14 @@ def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
             elif headless:
                 _poll_headless(rc, runner, timeout())
             else:
-                board = _board(BACKEND, runner)
-                row = board.task(rc, timeout())
-                terminal = rc.get("terminal_id")
-                addresses = [worker.get("address") for worker in row.get("live") or []]
-                if terminal and addresses and terminal not in addresses:
-                    raise r.InputError("board worker differs from the recorded terminal")
-                terminal = terminal or (addresses[0] if addresses else None)
-                process = board.terminal_state(terminal, timeout(), rc) if terminal else None
-                state, status, needs = row.get("state"), row.get("status"), row.get("needs")
-                stopped_by_router = any(e.get("state", "").startswith("stop_") for e in _events(rc))
-                finished_with_result = (
-                    process == "exited" and not stopped_by_router and rc.get("worktree")
-                    and check_result({**rc, "run_dir": str(Path(rc["worktree"]) / RESULT_REL / rc["run_id"])})[0] is not None
-                )
-                if state in ("todo", "queued", "scheduled"):
-                    cancelled = state == "todo" and any(e.get("cancelled_queue") for e in _events(rc))
-                    if cancelled:
-                        rc.update(status="execution_failed", process_exited=True)
-                    else:
-                        rc["status"] = "delivery_uncertain" if state == "todo" else "timed_out"
-                    _observe(rc, status, note="task not started; recovery never calls start")
-                elif finished_with_result:
-                    _settle_board_turn(rc, runner, release_ready=has_core_id)
-                elif needs == "stopped" or (process in ("exited", "gone") and status not in ("ready", "done")):
-                    # Admission holds until every terminal the run recorded shows exit evidence.
-                    exited = _all_exited(rc, board, terminal, process, timeout(), addresses)
-                    rc.update(status="execution_failed", process_exited=exited)
-                    _observe(rc, status, note=row.get("why") or "task agent stopped")
-                elif process == "live" and stopped_by_router:
-                    rc.update(status="timed_out", process_exited=False)
-                    _observe(rc, status, note="stop requested; terminal still live")
-                elif status == "needs" and needs != "reply":
-                    rc.update(status="blocked", delivery_state="activity_observed", diagnostic_tail=row.get("why"))
-                    _observe(rc, "blocked", note=row.get("why"))
-                # Shepherdr calls even an already-done first turn "working" for its 90s startup grace.
-                # The live worker's status and this run's final manifest are the completion evidence.
-                elif status in ("ready", "done") or (state == "running" and row.get("live") and
-                        all(x.get("status") in ("idle", "done") for x in row["live"]) and
-                        (Path(rc["worktree"]) / RESULT_REL / rc["run_id"] / "result.json").exists()):
-                    _settle_board_turn(rc, runner, release_ready=has_core_id)
-                elif status == "needs":
-                    rc.update(status="blocked", delivery_state="activity_observed", diagnostic_tail=row.get("why"))
-                    _observe(rc, "blocked", note=row.get("why"))
-                else:
-                    rc.update(status="timed_out", delivery_state="activity_observed")
-                    _observe(rc, status, note=row.get("why"))
+                _poll_interactive(rc, runner, timeout, has_core_id)
+            settled = None  # observed: from here on the status as it was read is out of date
         except (r.InputError, OSError) as e:
-            rc.update(status="delivery_uncertain", delivery_state="uncertain")
+            status, delivery = settled or ("delivery_uncertain", "uncertain")
+            rc.update(status=status, delivery_state=delivery)
             _observe(rc, note=str(e))
-            retry_observation = isinstance(e, shepherdr.BoardCallError)  # a failed board call may recover; keep waiting
+            # a failed board call may recover: keep waiting, unless the run has settled and there is nothing to wait for
+            retry_observation = not settled and isinstance(e, shepherdr.BoardCallError)
         save(rc)
         if (rc["status"] in SETTLED_STATUSES | {"blocked", "delivery_uncertain"} and not retry_observation
                 or time.monotonic() >= deadline):
@@ -916,12 +924,16 @@ def collect(rc, wait_ms=0, session=None, runner=subprocess.run):
         time.sleep(min(1, max(0, deadline - time.monotonic())))
 
 
-def _fork_source(fork, backend, selection, profile_id):
-    """The settled acp run a new run forks; refused for another runner or a profile other than the source's."""
+def _fork_source(fork, backend, selection, profile_id, t):
+    """The settled acp run a new run forks; refused for another runner or a profile other than the source's.
+    A run already recorded for this task round keeps its recorded source, which may be live again or pruned."""
     if backend != ACP_BACKEND:
         raise r.InputError("--fork-from needs --runner acp")
     from . import acp
-    src = acp.fork_source(*fork)
+    wanted = (os.path.realpath(fork[0]), fork[1])
+    recorded = (x["acp_fork"] for x in receipts(t["cwd"])
+                if (x["task_id"], x["round"]) == (t["task_id"], t["round"]) and x.get("acp_fork"))
+    src = next((s for s in recorded if (s["cwd"], s["run_id"]) == wanted), None) or acp.fork_source(*fork)
     if ((selection or {}).get("profile") or profile_id or src["profile"]) != src["profile"]:
         raise r.InputError(f"a fork runs its source run's profile {src['profile']}")
     return src
@@ -938,7 +950,7 @@ def dispatch(t, cfg, mapping, snap, snap_warnings, session=None, runner=subproce
     key = co.key_for(t)
     caller = None
     if fork:
-        caller = {"acp_fork": _fork_source(fork, backend, selection, profile_id)}
+        caller = {"acp_fork": _fork_source(fork, backend, selection, profile_id, t)}
         if selection is None:
             profile_id, selection_mode = caller["acp_fork"]["profile"], "fork_pinned"
     if notify_codex:
@@ -952,9 +964,9 @@ def dispatch(t, cfg, mapping, snap, snap_warnings, session=None, runner=subproce
             if existing and session is not None and existing[0]["herdr_session"] != session:
                 raise co.Conflict("dispatch space differs from the recorded native run; use collect")
             if existing:
-                if caller and (existing[0].get("backend") != LOCAL_BACKEND or
+                if caller and (notify_codex and existing[0].get("backend") != LOCAL_BACKEND or
                                any(existing[0].get(k) != v for k, v in caller.items())):
-                    raise co.Conflict("existing receipt has a different notification binding; collect the recorded run")
+                    raise co.Conflict("existing receipt has a different notification or fork binding; collect the recorded run")
                 co.observe_receipt(existing[0])
                 backend = existing[0].get("backend", BACKEND)
             elif backend == LOCAL_BACKEND and t["execution"] != "headless":
@@ -1108,12 +1120,12 @@ def release(rc, runner=subprocess.run):
 
 def resume_run(cwd, run_id, runner=subprocess.run):
     """Resume the task's recorded session, or Shepherdr's handoff when no session is available."""
+    from . import coordination as co
     cwd = os.path.realpath(cwd)
     with dispatch_lock(cwd):
         rc = load_receipt(cwd, run_id)
         _require(rc, "resume")  # a headless card has no conversation; resume would rerun the saved argv
         if rc["backend"] == ACP_BACKEND:  # the run becomes live again; collect waits for its new turns
-            from . import coordination as co
             from . import runners
             rc = runners.resume_acp(rc)
             co.observe_receipt(rc)
@@ -1139,12 +1151,17 @@ def resume_run(cwd, run_id, runner=subprocess.run):
             raise r.InputError(f"resume failed: {(err or {}).get('message')}")
         rc["resume_state"] = "confirmed"
         rc["terminal_id"] = obj["terminal"]
+        if rc["status"] in ("result_invalid", "execution_failed"):  # its agent can work again: open until collect settles it
+            rc["status"] = "timed_out"
+            rc.pop("process_exited", None)
         rc["resumed"] = {"at": _iso(_now()), "terminal_id": obj["terminal"], "session_resumed": obj.get("resumed") is True}
+        # "unverified" (the core did not answer) blocks nothing: tell and stop verify the terminal again before they act.
         rc["identity"] = board.resumed_identity(rc, obj["terminal"])
         if rc["identity"] == "mismatch":  # no further control; collect only reports, coordination keeps admission
             rc["status"] = "delivery_uncertain"
             _observe(rc, note="resumed terminal is not this task's in the recorded core session; reconcile manually")
         save(rc)
+        co.observe_receipt(rc)
         if rc["identity"] == "mismatch":
             raise r.InputError(f"resumed terminal {obj['terminal']} identity mismatch; reconcile manually")
     return {**output(None, rc), "resumed": rc["resumed"]}
@@ -1248,6 +1265,8 @@ def stop_run(cwd, run_id, runner=subprocess.run):
     if rc.get("execution") == "headless" and not rc.get("thread_id"):
         terminals = [rc["terminal_id"]] if rc.get("terminal_id") else []
     else:
+        if not rc.get("thread_id"):
+            raise r.InputError("run has no board task yet; collect it first")
         row = board.task(rc)
         if row.get("state") in ("queued", "scheduled", "todo"):
             _log_event(rc, {"state": "stop_attempted"})

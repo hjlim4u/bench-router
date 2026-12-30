@@ -31,13 +31,6 @@ def _prepare(rc, prompt):
     (wt / h.RESULT_REL / rc["run_id"]).mkdir(parents=True, exist_ok=True)
 
 
-def _fail(rc, note):
-    rc["status"] = "execution_failed"
-    h._observe(rc, note=note)
-    h.save(rc)
-    return rc
-
-
 def _herdr(argv, runner, raw=False, timeout_s=h.SHORT_CALL_S):
     return h.project_call(argv, runner, raw=raw, timeout_s=timeout_s, exe=h.TUI_BIN)
 
@@ -75,10 +68,10 @@ def _start_tui(rc, argv, runner, wait_ms, chat=None):
     status = _status(runner)
     rc["herdr_socket"] = status.get("socket")
     if not rc["herdr_socket"]:
-        return _fail(rc, "herdr-tui: no running herdr server (herdr status server); nothing started")
+        return h._fail(rc, "herdr-tui: no running herdr server (herdr status server); nothing started")
     m = re.match(r"(\d+)\.(\d+)\.(\d+)", status.get("version", ""))
     if not m or tuple(map(int, m.groups())) < HERDR_MIN:
-        return _fail(rc, f"herdr-tui: herdr {status.get('version', '?')} is older than "
+        return h._fail(rc, f"herdr-tui: herdr {status.get('version', '?')} is older than "
                          f"{'.'.join(map(str, HERDR_MIN))}; run herdr update; nothing started")
     obj, err = _herdr(["workspace", "create", "--cwd", rc["worktree"], "--no-focus",
                        "--label", f"bench-router {rc['task_id']} r{rc['round']}"], runner)
@@ -88,7 +81,7 @@ def _start_tui(rc, argv, runner, wait_ms, chat=None):
         rc.update(workspace_id=res["workspace"]["workspace_id"], pane_id=res["root_pane"]["pane_id"],
                   herdr_terminal=res["root_pane"]["terminal_id"])
     except (KeyError, TypeError):
-        return _fail(rc, f"herdr-tui: workspace create failed ({(err or {}).get('message')}); nothing started")
+        return h._fail(rc, f"herdr-tui: workspace create failed ({(err or {}).get('message')}); nothing started")
     if chat:
         h.save(rc)
         return _start_agent(rc, *chat, runner, wait_ms)
@@ -123,7 +116,7 @@ def _start_agent(rc, profile, prompt, runner, wait_ms):
     if err:  # nothing was sent yet, so failing is safe; e.g. the folder-trust question blocks a new folder
         note = f"herdr-tui: agent did not start ({err['message']}); screen: {_screen_tail(rc, runner)!r}; nothing sent"
         _herdr(["workspace", "close", rc["workspace_id"]], runner)
-        return _fail(rc, note)
+        return h._fail(rc, note)
     rc["delivery_state"] = "submission_attempted"
     h.save(rc)  # Persist before the prompt: a lost response must never submit it twice.
     _, err = _herdr(["agent", "prompt", rc["agent_name"], prompt, "--wait", "--until", "working", "--until", "blocked",
@@ -207,19 +200,19 @@ def start(rc, prompt, profile, wait_ms, runner=subprocess.run):
         prompt += ("\nherdr-tui: do not open a PR or merge; keep this worktree and branch. After writing the "
                    "results, end your turn. bench-router validates and collects the results.\n")
         if h.model_effort(profile) is None or len(prompt.encode("utf-8")) > h.MAX_PROMPT_ARG_BYTES:
-            return _fail(rc, "herdr-tui: profile args beyond model/effort or a prompt over "
+            return h._fail(rc, "herdr-tui: profile args beyond model/effort or a prompt over "
                              f"{h.MAX_PROMPT_ARG_BYTES} bytes; nothing started")
     elif rc["backend"] in (h.LOCAL_BACKEND, h.TUI_BACKEND) and argv is None:
-        return _fail(rc, f"{rc['backend']}: no one-shot CLI for kind {profile.get('kind')!r} or args beyond model/effort")
+        return h._fail(rc, f"{rc['backend']}: no one-shot CLI for kind {profile.get('kind')!r} or args beyond model/effort")
     if rc["backend"] == h.ACP_BACKEND:
         from . import acp
         me = h.model_effort(profile) if profile.get("kind") in acp.AGENTS else None
         if me is None:
-            return _fail(rc, f"acp: no ACP agent for kind {profile.get('kind')!r} or args beyond model/effort; nothing started")
+            return h._fail(rc, f"acp: no ACP agent for kind {profile.get('kind')!r} or args beyond model/effort; nothing started")
     try:
         _prepare(rc, prompt)
     except (r.InputError, OSError) as e:
-        return _fail(rc, f"worktree: {e}; nothing started")
+        return h._fail(rc, f"worktree: {e}; nothing started")
     if rc["backend"] == h.EXTERNAL_BACKEND:
         rd = Path(rc["worktree"]) / h.RESULT_REL / rc["run_id"]
         rc.update(status="handed_off", delivery_state="submission_attempted", invocation={
@@ -258,7 +251,7 @@ def _launch(rc, cmd, env, append=False):
                                  start_new_session=True, env=env)
     except OSError as e:
         rc["process_exited"] = True
-        _fail(rc, f"{rc['backend']}: could not start {cmd[0]} ({e})")
+        h._fail(rc, f"{rc['backend']}: could not start {cmd[0]} ({e})")
         return False
     rc["pid"] = p.pid
     h.save(rc)
@@ -388,9 +381,7 @@ def stop(rc, runner=subprocess.run):
             return {"code": "herdr_server_changed", "message": str(e)[:300]}
         return _herdr(["workspace", "close", rc["workspace_id"]], runner)[1]
     if rc["backend"] == h.EXTERNAL_BACKEND:
-        rc.update(status="execution_failed", process_exited=True)
-        h._observe(rc, note="caller declared the external run stopped")
-        h.save(rc)
+        h._fail(rc, "caller declared the external run stopped", process_exited=True)
         return None
     try:
         os.killpg(rc["pid"], signal.SIGTERM)

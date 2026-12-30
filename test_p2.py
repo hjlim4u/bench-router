@@ -573,6 +573,41 @@ class P2(unittest.TestCase):
                                  "claude-fable-5-2-low": "high", "claude-fable-5-2-high": "high",
                                  "claude-sonnet-5-5-low": "high", "claude-sonnet-5-5-high": "high"})
 
+    def test_v282_discover_merge_syncs_codex_context_and_inherits_for_new_efforts(self):
+        import io
+        from bench_router import cli
+        def entry(pid, kind, model, effort, context):
+            return {**profile(pid), "kind": kind, "executable": kind, "model_id": model, "reasoning_effort": effort,
+                    "context_tokens": context}
+        old = [entry("sol", "codex", "gpt-6-sol", "low", 500000), entry("gone", "codex", "gpt-5", "low", 400000),
+               entry("unlisted", "codex", "gpt-6-luna", "low", 300000),  # the catalog has no window for it
+               entry("opus", "claude", "claude-opus-5-6", "medium", 1000000),
+               entry("opus-unset", "claude", "claude-opus-5-6", "low", 0)]
+        path = self._write_profiles(old)
+        text = path.read_text("utf-8").replace("context_tokens = 500000", "context_tokens = 500_000  # mine")
+        path.write_text(text, "utf-8")
+        found = [entry("sol-new", "codex", "gpt-6-sol", "low", 272000), entry("luna-new", "codex", "gpt-6-luna", "low", 0),
+                 entry("opus-high", "claude", "claude-opus-5-6", "high", 0),
+                 entry("agy-opus-high", "agy", "claude-opus-5-6", "high", 0)]  # another CLI may cap the same model
+        def merge(found):
+            with patch.object(hd, "discover_profiles", return_value=[dict(p) for p in found]), \
+                    patch("sys.stdout", io.StringIO()) as out:
+                code = cli.main(["--config-dir", self.tmp.name, "--cache-dir", self.tmp.name, "profiles", "discover", "--merge"])
+            return code, json.loads(out.getvalue())
+        code, res = merge(found[:2])  # nothing to append: the window alone is still written
+        self.assertEqual((code, res["profiles"], res["context_tokens"]),
+                         (0, [], [{"profile": "sol", "from": 500000, "to": 272000}]))
+        self.assertEqual(path.read_text("utf-8"), text.replace("500_000  # mine", "272000  # mine"))
+        self.assertEqual(merge(found)[1]["context_tokens"], [])
+        self.assertEqual({p["id"]: p["context_tokens"] for p in r.load_profiles(path)["profile"]},
+                         {"sol": 272000, "gone": 400000, "unlisted": 300000, "opus": 1000000, "opus-unset": 0,
+                          "opus-high": 1000000, "agy-opus-high": 0})
+        # a look-alike line inside a string value would change too: refuse and leave the file alone
+        tricky = text.replace('config_revision = "', 'config_revision = """\ncontext_tokens = 1\n""" #', 1)
+        path.write_text(tricky, "utf-8")
+        self.assertEqual(merge(found)[1]["error"]["code"], "validation")
+        self.assertEqual(path.read_text("utf-8"), tricky)
+
     def _write_profiles(self, profiles):
         path = Path(self.tmp.name) / "profiles.toml"
         path.write_text(hd.profiles_toml(profiles), "utf-8")
@@ -1739,10 +1774,10 @@ class P2(unittest.TestCase):
         def observe():
             return self.receipt(hd.collect_run(self.cwd, out["run_id"], 0, runner=fake))
 
-        missing = observe()
         fake.pane_error = "synthetic core lookup timeout"
         transient = observe()
         fake.pane_error = None
+        missing = observe()
         fake.stopped.add(out["thread_id"])
         confirmed = observe()
 
@@ -2466,6 +2501,210 @@ class P2(unittest.TestCase):
         self.assertEqual([e["state"] for e in hd._events(self.receipt(res))],
                          ["answered", "resumed", "queued", "delivered", "answered", "resumed"])
         self.assertEqual((Path(self.receipt(res)["run_dir"]) / "output.log").read_text("utf-8").count("[acp] resumed session s1"), 2)
+
+    def test_v264_failed_terminal_lookup_is_reported_not_raised(self):
+        fake = FakeProjects(after_status="working")
+        fake.start_error = True  # headless start response lost: collect has to find the terminal
+        out = self.run_(fake, self.task(execution="headless"), wait_ms=0)
+        fake.start_error, fake.pane_error = False, "core lookup timeout"
+        self.assertEqual(hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)["status"], "delivery_uncertain")
+
+    def test_v268_stop_before_a_card_exists_is_refused_not_raised(self):
+        fake = FakeSessionProjects(after_status="working")
+        fake.add_error = True  # no card was confirmed, so there is nothing to stop yet
+        out = self.run_(fake, wait_ms=0)
+        with self.assertRaisesRegex(r.InputError, "no board task yet"):
+            hd.stop_run(self.cwd, out["run_id"], runner=fake)
+
+    @staticmethod
+    def _fails_once(fake, call, armed=lambda: True):
+        failed = []
+        def runner(cmd, **kw):
+            if cmd[:2] == call and armed() and not failed:
+                failed.append(cmd)
+                return subprocess.CompletedProcess(cmd, 1, "", "transient core timeout")
+            return fake(cmd, **kw)
+        return runner
+
+    def test_v265_one_failed_core_call_does_not_end_a_waiting_collect(self):
+        fake = FakeProjects(after_status="working")
+        out = self.run_(fake, self.task(constraints={"timeout_ms": 600000}), wait_ms=0)
+        got = hd.collect_run(self.cwd, out["run_id"], 60000, runner=self._fails_once(fake, [hd.HERDR_BIN, "get"]))
+        self.assertEqual(got["status"], "timed_out")  # kept polling a working agent after the hiccup
+
+    def test_v269_one_failed_core_call_after_resume_is_not_an_identity_mismatch(self):
+        fake = FakeProjects(on_prompt=write_result())
+        out = self.run_(fake)
+        self.assertEqual(out["status"], "completed")
+        resumed = []
+        flaky = self._fails_once(fake, [hd.HERDR_BIN, "ls"], lambda: bool(resumed))
+        def runner(cmd, **kw):
+            resumed.extend([1] if cmd[:2] == [hd.PROJECTS_BIN, "resume"] else [])
+            return flaky(cmd, **kw)
+        hd.resume_run(self.cwd, out["run_id"], runner=runner)
+        self.assertEqual(self.receipt(out)["identity"], "unverified")
+        self.assertEqual(hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)["status"], "completed")
+
+    def test_v266_failed_observation_leaves_a_settled_run_settled(self):
+        from bench_router import coordination as co
+        fake = FakeProjects(after_status="idle")  # the turn ended without result files
+        out = self.run_(fake)
+        self.assertEqual(out["status"], "result_invalid")
+        shows = []
+        def down(cmd, **kw):
+            if cmd[:2] == [hd.PROJECTS_BIN, "show"]:
+                shows.append(cmd)
+                return subprocess.CompletedProcess(cmd, 1, "", "board unavailable")
+            return fake(cmd, **kw)
+        got = hd.collect_run(self.cwd, out["run_id"], 60000, runner=down)
+        self.assertEqual((got["status"], co.inspect()["active"]), ("result_invalid", 0))
+        self.assertEqual(len(shows), 1)  # nothing to wait for: the wait budget is not spent on a settled run
+        self.assertIn("board unavailable", got["last_observation"]["note"])
+        with patch.object(hd, "_checked_runner", side_effect=r.InputError("core binding differs")):
+            hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)
+        rc = self.receipt(out)
+        self.assertEqual((rc["status"], rc["last_observation"]["note"]), ("result_invalid", "core binding differs"))
+
+    def test_v267_rerunning_a_fork_collects_its_own_run(self):
+        self._acp()
+        src = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
+        self._settle(src)
+        self._answer(src, "yes")
+        t, fork = self.task(task_id="f1", prompt="try variant one"), (self.cwd, src["run_id"])
+        out = self.run_(FakeProjects(), t, backend=hd.ACP_BACKEND, wait_ms=0, fork=fork)
+        again = self.run_(FakeProjects(), t, backend=hd.ACP_BACKEND, wait_ms=0, fork=fork)
+        self.assertEqual((again["run_id"], again["status"] != "conflict"), (out["run_id"], True), again)
+        self._settle(out)
+        self._answer(out, "yes")
+        Path(src["receipt_path"]).unlink()  # the source was pruned: the recorded fork is still this run's
+        again = self.run_(FakeProjects(), t, backend=hd.ACP_BACKEND, wait_ms=0, fork=fork)
+        self.assertEqual((again["run_id"], again["status"]), (out["run_id"], "completed"), again)
+        with self.assertRaisesRegex(r.InputError, "no receipt"):  # another source is still checked
+            self.run_(FakeProjects(), t, backend=hd.ACP_BACKEND, wait_ms=0, fork=(self.cwd, "0" * 8 + "-0000-4000-8000-" + "0" * 12))
+
+    def _rpc_call(self, code, ask=False, before=lambda rd: None, wait_s=10):
+        """session/prompt against an inline agent script -> (result or exception, the Rpc, still blocked)."""
+        import contextlib
+        import io
+        import threading
+        from bench_router import acp
+        rd = Path(self.tmp.name) / "rpc"
+        rd.mkdir()
+        (rd / "agent.py").write_text(code, "utf-8")
+        rpc = acp.Rpc([sys.executable, str(rd / "agent.py")], str(rd), subprocess.DEVNULL, rd, ask)
+        self.addCleanup(rpc.p.wait)
+        self.addCleanup(rpc.p.kill)
+        rpc.sid, rpc.turn = "s", 1
+        before(rd)
+        got = []
+        def call():
+            try:
+                got.append(rpc.call("session/prompt", {}))
+            except Exception as e:
+                got.append(e)
+        with contextlib.redirect_stdout(io.StringIO()):
+            th = threading.Thread(target=call, daemon=True)
+            th.start()
+            th.join(wait_s)
+        return (got[0] if got else None), rpc, th.is_alive()
+
+    def test_v270_acp_cancel_reaches_an_agent_that_keeps_streaming(self):
+        from bench_router import acp
+        code = """import json, sys, threading, time
+req, cancelled = json.loads(sys.stdin.readline()), threading.Event()
+threading.Thread(target=lambda: [cancelled.set() for x in sys.stdin if "session/cancel" in x], daemon=True).start()
+t0 = time.time()
+while time.time() - t0 < 2 and not cancelled.is_set():  # never silent for the 0.2 s the host used to wait for
+    print(json.dumps({"jsonrpc": "2.0", "method": "session/update", "params": {"update": {}}}), flush=True)
+    time.sleep(0.02)
+stop = "cancelled" if cancelled.is_set() else "end_turn"
+print(json.dumps({"jsonrpc": "2.0", "id": req["id"], "result": {"stopReason": stop}}), flush=True)
+"""
+        got, rpc, _ = self._rpc_call(code, before=lambda rd: (rd / acp.CANCEL).write_text("1", "utf-8"))
+        self.assertEqual((got, rpc.cancel_sent), ({"stopReason": "cancelled"}, True))
+
+    def test_v271_acp_host_ends_the_call_when_the_agent_garbles_or_dies(self):
+        from bench_router import acp
+        garbled = "import sys; sys.stdout.buffer.write(b'\\xff\\n123\\n'); sys.stdout.flush()"
+        got, _, blocked = self._rpc_call(garbled, wait_s=5)
+        self.assertFalse(blocked)
+        self.assertRegex(str(got), "agent exited")
+        shutil.rmtree(Path(self.tmp.name) / "rpc")
+        asks_then_dies = """import json, sys
+sys.stdin.readline()
+print(json.dumps({"jsonrpc": "2.0", "id": "p1", "method": "session/request_permission", "params": {
+    "toolCall": {"title": "rm"}, "options": [{"optionId": "yes", "kind": "allow_once", "name": "Y"}]}}), flush=True)
+"""
+        got, rpc, blocked = self._rpc_call(asks_then_dies, ask=True, wait_s=5)
+        self.assertFalse(blocked)  # nobody is left to answer: the wait ends and the request is withdrawn
+        self.assertIsInstance(got, acp.AcpError)
+        self.assertRegex(str(got), "agent exited")
+        self.assertFalse((Path(self.tmp.name) / "rpc" / acp.PENDING).exists())
+
+    def test_v261_acp_cancelled_follow_up_turn_does_not_settle_from_the_earlier_result(self):
+        self._acp()
+        out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
+        self.assertEqual(self._settle(out)["status"], "blocked")
+        self.assertEqual(self._answer(out, "yes")["status"], "completed")  # turn 1 left valid result files
+        hd.resume_run(self.cwd, out["run_id"])
+        hd.tell_run(self.cwd, out["run_id"], "follow-up")
+        self.assertEqual(self._settle(out)["status"], "blocked")
+        self.assertEqual(hd.cancel_run(self.cwd, out["run_id"])["queued"], 0)  # nothing queued: the run ends
+        res = self._settle(out)
+        self.assertEqual((res["status"], res["task_outcome"], self.receipt(res)["exit_code"]),
+                         ("execution_failed", None, "2"), res["last_observation"])
+
+    def test_v279_acp_resume_that_fails_before_a_turn_keeps_the_earlier_result(self):
+        self._acp()
+        out = self.run_(FakeProjects(), backend=hd.ACP_BACKEND, wait_ms=0)
+        self._settle(out)
+        self.assertEqual(self._answer(out, "yes")["status"], "completed")
+        with patch.dict(os.environ, {"FAKE_ACP_REFUSE": "m"}):
+            hd.resume_run(self.cwd, out["run_id"])
+        res = self._settle(out)
+        self.assertEqual((res["status"], res["task_outcome"], self.receipt(res)["exit_code"]),
+                         ("completed", "success", "1"), res["last_observation"])
+
+    def test_v278_failed_poll_never_reports_a_run_working_again_as_settled(self):
+        from bench_router import coordination as co
+        for resume, ok_polls in ((True, 0), (False, 1)):  # False: a person woke the agent on the board itself
+            with self.subTest(resume=resume):
+                fake = FakeProjects(after_status="idle")
+                out = self.run_(fake, self.task(task_id=f"t{ok_polls}"))
+                self.assertEqual(out["status"], "result_invalid")
+                if resume:
+                    hd.resume_run(self.cwd, out["run_id"], runner=fake)
+                    self.assertEqual((self.receipt(out)["status"], co.inspect()["active"]), ("timed_out", 1))
+                fake.status, shows = "working", []
+                def flaky(cmd, **kw):
+                    if cmd[:2] == [hd.PROJECTS_BIN, "show"]:
+                        shows.append(1)
+                        if len(shows) > ok_polls:
+                            return subprocess.CompletedProcess(cmd, 1, "", "board unavailable")
+                    return fake(cmd, **kw)
+                got = hd.collect_run(self.cwd, out["run_id"], 60000, runner=flaky)
+                self.assertEqual((got["status"], co.inspect()["active"]), ("delivery_uncertain", 1))
+                fake.status = "idle"
+                self.assertEqual(hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)["status"], "result_invalid")
+
+    def test_v281_release_of_a_finished_tui_run_settles_from_its_exit_code(self):
+        from bench_router import coordination as co
+        self.enterContext(patch.object(hd, "time", time))
+        writer = (f"import os, sys; sys.path.insert(0, {str(Path(__file__).parent)!r}); from test_p2 import write_result; "
+                  "from types import SimpleNamespace; write_result()(SimpleNamespace(worktree_of=lambda _: os.getcwd()), sys.argv[1])")
+        fake = FakeTui()
+        with patch.object(hd, "headless_argv", return_value=[sys.executable, "-c", writer]):
+            out = self.run_(fake, self.task(execution="headless"), backend=hd.TUI_BACKEND, wait_ms=0)
+        code = Path(self.receipt(out)["run_dir"]) / "exit_code"
+        for _ in range(100):
+            if code.exists():
+                break
+            time.sleep(0.1)
+        fake.socket = "/home/u/.config/herdr/sessions/other/herdr.sock"  # its herdr server is gone
+        self.assertEqual(hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)["status"], "delivery_uncertain")
+        co.resolve(out["coordination_key"], "worker stopped; effects inspected")
+        rc = self.receipt(out)
+        self.assertEqual((rc["status"], rc["task_outcome"], co.inspect()["active"]), ("completed", "success", 0))
 
     def test_v252_acp_fork_starts_from_the_source_branch_and_session(self):
         from bench_router import acp

@@ -14,6 +14,7 @@ with a fork source starts from that run's branch and forks its session (session/
 
 Measured agents, options and modes: docs/evidence/2026-12-14-acp-capability-probe.md.
 """
+import contextlib
 import hashlib
 import json
 import os
@@ -212,18 +213,25 @@ class Rpc:
         self.sid = self.turn = None  # turn: the running session/prompt, which `cancel` may name
         self.cancel_sent = False
         self.p = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
-                                  text=True, encoding="utf-8")
+                                  text=True, encoding="utf-8", errors="replace")
         self.lines, self.n = queue.Queue(), 0
         threading.Thread(target=self._read, daemon=True).start()
 
     def _read(self):
-        for line in self.p.stdout:
-            self.lines.put(line)
-        self.lines.put(None)
+        try:
+            for line in self.p.stdout:
+                self.lines.put(line)
+        finally:
+            self.lines.put(None)  # call() reads this as "agent exited", whatever ended the reading
 
     def _send(self, msg):
-        self.p.stdin.write(json.dumps(msg) + "\n")
-        self.p.stdin.flush()
+        try:
+            self.p.stdin.write(json.dumps(msg) + "\n")
+            self.p.stdin.flush()
+        except OSError as e:
+            with contextlib.suppress(OSError):
+                self.p.stdin.close()  # drop the unsent text, or Python retries it at exit
+            raise AcpError(f"agent exited (its input is closed: {e})") from e
 
     def cancelled(self):
         """True once `cancel` named the running turn; sends session/cancel the first time."""
@@ -245,12 +253,12 @@ class Rpc:
         self._send({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params})
         end = None if timeout is None else time.monotonic() + timeout
         while True:
+            self.cancelled()
             try:
                 line = self.lines.get(timeout=0.2 if end is None else min(0.2, max(0, end - time.monotonic())))
             except queue.Empty:
                 if end is not None and time.monotonic() >= end:
                     raise AcpError(f"{method}: no answer within {timeout}s") from None
-                self.cancelled()
                 continue
             if line is None:
                 raise AcpError(f"{method}: agent exited ({self.p.wait()})")
@@ -258,9 +266,12 @@ class Rpc:
                 m = json.loads(line)
             except ValueError:
                 continue
+            if not isinstance(m, dict):
+                continue
             if "method" in m:
-                if "id" in m:
-                    self._send(_reply(m, self.rd if self.ask else None, self.cancelled))
+                if "id" in m:  # a permission wait also ends when the agent is gone: nobody is left to answer
+                    self._send(_reply(m, self.rd if self.ask else None,
+                                      lambda: self.cancelled() or self.p.poll() is not None))
                 elif m["method"] == "session/update":
                     _show(m["params"].get("update") or {})
             elif m.get("id") == self.n:
@@ -312,7 +323,7 @@ def fork_source(cwd, run_id):
 
 def run(run_dir, cwd, spec):
     """One session: the task prompt (or, resumed, the first queued message), then queued messages.
-    Returns the exit code the router settles on."""
+    Returns the exit code the router settles on: 2 when the last turn did not end normally."""
     rd = Path(run_dir)
     resume = spec.get("resume")
     with open(rd / "agent.stderr.log", "ab") as err:
@@ -343,7 +354,7 @@ def run(run_dir, cwd, spec):
                 (rd / TURN).unlink()
                 print(f"\n[acp] turn ended: {stop}", flush=True)
                 text = _next_message(rd)
-            return 0 if stop in (None, "end_turn") else 1  # None: a resumed session that got no message
+            return 0 if stop in (None, "end_turn") else 2  # None: a resumed session that got no message
         finally:
             agent.close()
 
@@ -355,6 +366,8 @@ def main(argv):
         code = run(run_dir, cwd, json.loads(spec))
     except Exception as e:  # the router reads the reason from output.log and settles on the exit code
         print(f"\n[acp] failed: {e}", flush=True)
+        if (rd / TURN).exists():  # a turn was running; otherwise 1: nothing touched an earlier turn's result
+            code = 2
     finally:
         with _queue_lock(rd):  # after a failure, refuse further tell; queued messages stay undelivered
             (rd / CLOSED).touch()

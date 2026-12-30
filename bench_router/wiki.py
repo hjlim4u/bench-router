@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import routing as r
 from .data import EVIDENCE_IDS
-from .evidence import INDEX_SCHEMA_VERSION, _validate_task_parents, load_index  # noqa: F401  (load_index is re-exported for cli)
+from .evidence import INDEX_SCHEMA_VERSION, _validate_task_parents
 
 AXES = ("task", "lang", "domain", "difficulty", "shape", "agent_signal")
 COMPILED_LIFECYCLES = ("reviewed", "verified")

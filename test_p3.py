@@ -387,6 +387,29 @@ class P3(unittest.TestCase):
         self.assertEqual(pl.prune(self.cwd, now=later)["status"], "skipped")
         self.assertTrue(dirty.exists())
 
+    def test_v263_prune_keeps_foreign_br_worktrees_and_sees_open_runs_from_any_cwd(self):
+        git = ["git", "-C", self.cwd, "-c", "user.name=t", "-c", "user.email=t@t"]
+        pl.prepare_repo(self.cwd)
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        mine = Path(os.path.realpath(outside.name), "mine")  # a person's own worktree that happens to be named br/...
+        run_id = "11111111-1111-1111-1111-111111111111"
+        run_wt = Path(self.cwd, ".bench-router/worktrees/runs", run_id)
+        for branch, path in (("br/my-feature", mine), (f"br/{run_id}", run_wt)):
+            subprocess.run(git + ["worktree", "add", "-q", "-b", branch, str(path), "HEAD"], check=True)
+        later = pl.time.time() + 2 * pl.PRUNE_MIN_AGE_S
+        receipt = Path(self.cwd, ".bench-router/runs", run_id, "receipt.json")
+        receipt.parent.mkdir(parents=True)
+        receipt.write_text('{"status": "timed_out"}', "utf-8")
+        sub = Path(self.cwd, "sub")
+        sub.mkdir()
+        for cwd in (self.cwd, str(sub), str(mine)):  # the open run is seen from a subfolder and another checkout
+            self.assertEqual(pl.prune(cwd, now=later)["status"], "skipped", cwd)
+        receipt.write_text('{"status": "completed"}', "utf-8")
+        res = pl.prune(str(sub), now=later)
+        self.assertEqual([x["branch"] for x in res["removed"]], [f"br/{run_id}"])
+        self.assertTrue(mine.exists() and not run_wt.exists())
+
     def dispatch(self, fake, task_id="r1"):
         fake.profiles = {p["id"]: p for p in self.cfg["profile"]}
         t = r.validate_task({"schema_version": "1.0", "task_id": task_id, "round": 1, "cwd": self.cwd,

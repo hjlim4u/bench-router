@@ -94,7 +94,7 @@ Constraint failures cannot be offset by high scores, upstream selection, or prov
  "metric": "cost.estimated_usd", "observed": 0.20, "limit": 0.05, "on_missing": "exclude"}
 ```
 
-Context capacity is checked against the maximum of task minimum requirements and context requirements. Unknown capacity cannot satisfy positive requirements. When cost caps are specified, missing or expired estimates fail with `estimated_cost_unknown`. Unapplied constraints do not generate superfluous missing-value failures.
+Context capacity is checked against the maximum of task minimum requirements and context requirements. Unknown capacity cannot satisfy positive requirements, and an expired `tokens.required_context` fails with `context_requirement_expired`. When cost caps are specified, missing or expired estimates fail with `estimated_cost_unknown`. Unapplied constraints do not generate superfluous missing-value failures.
 
 ### 3.3 Tiers vs. Dollar Caps
 
