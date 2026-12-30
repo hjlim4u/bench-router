@@ -391,6 +391,13 @@ def _status(args):
     return {**data.status(args.cache_dir, datetime.now(timezone.utc), cfg_hash), "runners": herdr.runner_support()}
 
 
+def _acp_check(args):
+    from . import acp, herdr
+    agents = acp.check(r.load_profiles(args.config_dir / "profiles.toml")["profile"], herdr.model_effort)
+    ok = not any(a["failed"] or a.get("error") for a in agents)
+    return {"schema_version": r.SCHEMA_VERSION, "status": "ok" if ok else "failed", "agents": agents}
+
+
 def _profiles(args):
     from . import data, herdr
     path = args.config_dir / "profiles.toml"
@@ -663,6 +670,12 @@ Example: bench-router prompt-guidance --model gpt-6.1""",
     "status": """Example: bench-router status
 Inspects the shared cache without fetching benchmarks or executing agents.
 Check source ages, failures and warnings before relying on cached evidence.""",
+    "acp-check": """Example: bench-router acp-check
+Starts each ACP agent of the enabled profiles (npx may download the latest adapter), opens a session per model
+in an empty folder and sets model, effort and mode as a headless run would. No prompt is sent. Exit 16 when a
+profile or agent is refused. To try another adapter version, set BENCH_ROUTER_ACP_CLAUDE or
+BENCH_ROUTER_ACP_CODEX to its command line in the environment, or to keep it for this host, as a KEY=VALUE
+line in --config-dir/env.""",
     "init": """Example: bench-router init
 Creates profiles.toml and aliases.toml under --config-dir, preserving existing
 files. Offline; benchmark refresh and live agent setup are separate steps.""",
@@ -842,6 +855,8 @@ def main(argv=None):
     target.add_argument("--model", help="model ID whose vendor guide to quote; no profile lookup; choose this or --profile")
     sub.add_parser("status", help="source age, failures, unmatched models, snapshot/config state")
     sub.add_parser("init", help="create shared default profiles and aliases offline; keep existing files")
+    sub.add_parser("acp-check", help="check that the ACP adapters accept every enabled profile's model and effort; "
+                                     "sends no prompt")
     profiles = sub.add_parser("profiles", help="create profiles.toml from every model each CLI's model flag accepts")
     profiles.add_argument("action", choices=["discover"], help="discover model/effort execution profiles from supported local agent CLIs and write profiles.toml")
     mode = profiles.add_mutually_exclusive_group()
@@ -912,11 +927,12 @@ def main(argv=None):
         sections.append("Global options (--config-dir, --cache-dir, --herdr-space, --runner) go BEFORE the command.")
         parser.epilog = "\n\n".join(sections)
     args = ap.parse_args(argv)
+    r.load_host_settings(args.config_dir)
 
     try:
         res = {"init": _init, "refresh": _refresh, "status": _status, "profiles": _profiles, "collect": _collect, "resume": _resume, "tell": _tell, "answer": _answer, "cancel": _cancel, "stop": _stop, "prune": _prune, "feedback": _feedback,
                 "parallel": _parallel, "select": _select, "coordination": _coordination, "wiki": _wiki,
-                "evidence": _evidence, "prompt-guidance": _prompt_guidance}.get(
+                "evidence": _evidence, "prompt-guidance": _prompt_guidance, "acp-check": _acp_check}.get(
             args.cmd, _load)(args)
     except r.InputError as e:
         print(json.dumps({"schema_version": r.SCHEMA_VERSION, "status": "error",

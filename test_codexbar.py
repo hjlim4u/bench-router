@@ -270,6 +270,46 @@ class CodexBarTests(unittest.TestCase):
                 self.assertEqual(after["preflight"]["quota-report"]["remaining_percent"], 70)
                 self.assertEqual(before["assessment_digest"], after["assessment_digest"])
 
+    def test_v284_installer_takes_the_latest_release_and_checks_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            release, stubs, home = root / "release", root / "bin", root / "home"
+            for d in (release, stubs, home):
+                d.mkdir()
+            (release / "CodexBarCLI").write_text("#!/bin/sh\necho CodexBar\n")
+            (release / "CodexBarCLI").chmod(0o755)
+            (release / "codexbar").symlink_to("CodexBarCLI")
+            subprocess.run(["tar", "-czf", "../archive", "CodexBarCLI", "codexbar"], cwd=release, check=True)
+            (stubs / "curl").write_text(f"""#!{sys.executable}
+import hashlib, os, shutil, sys
+args = sys.argv[1:]
+url = next(a for a in args if a.startswith("https:"))
+if url.endswith("/latest"):
+    if not os.environ["LATEST"]:
+        sys.exit(6)
+    print(url.replace("latest", "tag/v" + os.environ["LATEST"]), end="")
+elif url.endswith(".sha256"):
+    digest = hashlib.sha256(open({str(root / "archive")!r}, "rb").read()).hexdigest()
+    open(args[-1], "w").write(os.environ.get("SUM") or digest)
+else:
+    shutil.copy({str(root / "archive")!r}, args[-1])
+""")
+            (stubs / "curl").chmod(0o755)
+            script = Path(__file__).parent / "eval/install-codexbar.sh"
+            def install(latest, **env):
+                return subprocess.run(["sh", str(script)], capture_output=True, text=True, env={
+                    "HOME": str(home), "PATH": f"{stubs}:{os.environ['PATH']}", "LATEST": latest, **env})
+            link = home / ".local/bin/codexbar"
+            done = install("9.9.9")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(os.readlink(link), str(home / ".local/share/bench-router/codexbar/9.9.9/codexbar"))
+            self.assertNotEqual(install("9.9.10", SUM="0" * 64).returncode, 0)
+            offline = install("")
+            self.assertEqual(offline.returncode, 0, offline.stderr)
+            self.assertIn("/9.9.9/", os.readlink(link))  # neither failure moved the link
+            link.unlink()
+            self.assertNotEqual(install("").returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

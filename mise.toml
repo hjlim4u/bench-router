@@ -6,7 +6,7 @@ node = "lts"
 depends = ["install-codexbar"]
 description = "one-stop environment setup (uv sync, default profiles/aliases, and initial public data)"
 run = """
-uv sync --extra arena
+uv sync --upgrade --extra arena
 uv run bench-router init
 uv run python -m bench_router.cli refresh --source mg
 """
@@ -16,7 +16,7 @@ description = "install the shared CLI and global skill instructions; rerun after
 depends = ["install-codexbar", "install-cli", "install-skill"]
 
 [tasks.install-codexbar]
-description = "install the pinned, checksum-verified Linux CodexBar CLI"
+description = "install the latest Linux CodexBar CLI"
 run = "sh eval/install-codexbar.sh"
 
 [tasks.install-cli]

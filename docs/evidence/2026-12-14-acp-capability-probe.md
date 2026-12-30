@@ -176,3 +176,22 @@ profiles. The tables above stay as measured with 0.117.1.
 - `--runner acp` smoke, interactive, `claude-sonnet-5-6-low` (`model=sonnet`, `effort=low`, `mode=auto`): `route`,
   `resume` + `tell` and `route --fork-from` all `completed` with the expected files.
 - Not repeated: `answer` and `cancel` through the router.
+
+## Default adapters are `@latest` (2026-12-30)
+
+The runner now starts both adapters at `@latest`, so a run may use a release newer than any measured here. The sections
+below and above record what each measured version did. Set `BENCH_ROUTER_ACP_CLAUDE` / `BENCH_ROUTER_ACP_CODEX` to a
+versioned command to hold one.
+
+## Codex adapter 2.18.0 (2026-12-30)
+
+The pin moved from `codex-acp@2.14.1` to `2.18.0` (codex-cli 0.180.0).
+
+- `initialize` and `session/new`: same config option ids and modes; `sessionCapabilities` gained `_meta.ephemeral`.
+- All 52 enabled `codex` profiles accepted their model, effort and mode.
+- `eval/acp_turn_probe.py` (`gpt-6-luna`, `reasoning_effort=low`, `read-only`): recall, `cancel` then next prompt and
+  fork passed. Changed: the fork of the `read-only` session asked `session/request_permission` before writing, where
+  2.14.1 wrote without asking.
+- `--runner acp` smoke, interactive, `codex-gpt-6-luna-low`: `route`, `resume` + `tell` and `route --fork-from` all
+  `completed` / `success` (`mode=agent-full-access`).
+- Not repeated: `answer` and `cancel` through the router.

@@ -95,7 +95,7 @@ def runner_support(which=shutil.which):
     """Every runner: whether this environment can use it, and the optional operations of its interactive runs.
     local and external probe agent CLIs per profile; acp needs at least one of its agent launchers."""
     from . import acp
-    launchers = {argv[0] for argv, *_ in acp.AGENTS.values()}
+    launchers = {acp.command(kind)[0] for kind in acp.AGENTS}
     return {name: {"available": all(which(b) for b in RUNNER_BINS.get(name, ()))
                                 and (backend != ACP_BACKEND or any(which(b) for b in launchers)),
                    "capabilities": list(CAPABILITIES.get(backend, ()))} for name, backend in RUNNERS.items()}

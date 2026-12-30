@@ -34,7 +34,7 @@ python3 -m bench_router.cli wiki compile --check
 
 ## Installation and Setup
 
-The core CLI runs entirely on the Python 3.11+ standard library. Arena refresh requires `pyarrow`, and the pinned CodexBar CLI is installed by mise setup for live quota and credit checks.
+The core CLI runs entirely on the Python 3.11+ standard library. Arena refresh requires `pyarrow`, and the latest CodexBar CLI is installed by mise setup for live quota and credit checks.
 
 ```bash
 mise install

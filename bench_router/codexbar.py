@@ -1,4 +1,4 @@
-"""CodexBar 0.84 CLI contract: fresh, account-bound quota before paid decisions."""
+"""CodexBar 0.88 CLI contract: fresh, account-bound quota before paid decisions."""
 import base64
 import json
 import hashlib
@@ -12,13 +12,17 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-BIN = os.environ.get("BENCH_ROUTER_CODEXBAR", "codexbar")
 PROVIDERS = policy.PROVIDERS
+
+
+def binary():
+    from .routing import host_setting
+    return host_setting("BENCH_ROUTER_CODEXBAR") or "codexbar"
 
 
 def query(provider, source, runner=None):
     """No inference prompts or Claude/Codex PTY fallback; never log credentials or raw errors."""
-    _, rows = cli_json([BIN, "usage", "--provider", provider, "--source", source, "--json"], runner)
+    _, rows = cli_json([binary(), "usage", "--provider", provider, "--source", source, "--json"], runner)
     # A nonzero multi-provider result can retain successful rows. Select exactly one account.
     rows = [p for p in rows if isinstance(p, dict) and p.get("provider") == provider] if isinstance(rows, list) else []
     return rows[0] if len(rows) == 1 and isinstance(rows[0].get("source"), str) else {}
@@ -157,7 +161,7 @@ def collect(profiles, *, now, runner=None, which=shutil.which):
     providers = sorted({PROVIDERS[p["kind"]] for p in profiles if p.get("kind") in PROVIDERS})
     identities = {provider: worker_email(provider) for provider in providers}
     def fetch(provider):
-        return query(provider, "auto" if provider == "antigravity" else "oauth", runner) if which(BIN) else {}
+        return query(provider, "auto" if provider == "antigravity" else "oauth", runner) if which(binary()) else {}
     with ThreadPoolExecutor(max_workers=3) as pool:
         payloads = dict(zip(providers, pool.map(fetch, providers)))
     out, web = {}, None
@@ -168,7 +172,7 @@ def collect(profiles, *, now, runner=None, which=shutil.which):
         provider, model = PROVIDERS.get(p.get("kind")), policy.model_id(p)
         payload = payloads.get(provider, {})
         data = usage(payload, clock())
-        if provider == "claude" and not data and which(BIN):
+        if provider == "claude" and not data and which(binary()):
             if web is None:
                 web = query("claude", "web", runner)
             if usage(web, clock()) and account_binding(provider, web, web["usage"], identities.get(provider)) == "matched":
@@ -188,7 +192,7 @@ def collect(profiles, *, now, runner=None, which=shutil.which):
                     c.get("updatedAt"), source, bound, account_key))
         add_windows(data, payload, binding)
         if data and needs_credits(model, data):
-            if web is None and which(BIN):
+            if web is None and which(binary()):
                 web = query("claude", "web", runner)
             wb = credit_binding(web or {}, data, clock())
             wd = usage(web or {}, clock())
