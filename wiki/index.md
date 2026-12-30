@@ -311,6 +311,7 @@ Benchmark knowledge for bench-router. Schema: [[AGENTS]]. Compiled into `index.j
 
 ## Projects
 
+- [[projects/bench-router/synthesis/acp-runner-profile-checks]] — Check ACP profiles with bench-router acp-check: a handshake can pass while model or effort is refused. Adapters run at @latest and a host can override them. ( #model-selection #operations)
 - [[projects/bench-router/synthesis/routing-selection-audit]] — Current automatic and external-choice paths, exact legacy scoring rules, optional cost constraints, and the limits of their empirical grounding. ( #agentic #coding #reasoning)
 - [[projects/bench-router/bench-router]] — Project map separating dated routing audits, current policy documentation, model/effort guidance, and multi-agent planning proposals. ( #agentic #coding)
 - [[projects/bench-router/synthesis/herdr-tui-cli-automation]] — Live-confirmed herdr 0.9.5 CLI behaviors for driving panes and agents from scripts: empty pane run stdout, JSON errors on stderr, server scoping, and agent turn detection. ( #herdr #bench-router #agent-automation #cli)

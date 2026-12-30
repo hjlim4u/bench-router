@@ -403,6 +403,14 @@
       "pages_produced": [
         "projects/bench-router/synthesis/profile-catalog-refresh-gotchas.md"
       ]
+    },
+    "_raw/_archived/2026-12-30-acp-runner-profile-check.md": {
+      "content_hash": "70d8bb6f30dee1a770f7762082f4bd2f630739a75356671991110085f6123455",
+      "last_ingested": "2026-12-30T14:46:27.824859+00:00",
+      "pages_produced": [
+        "projects/bench-router/synthesis/acp-runner-profile-checks.md",
+        "projects/bench-router/bench-router.md"
+      ]
     }
   },
   "research": [

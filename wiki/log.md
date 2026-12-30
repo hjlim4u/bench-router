@@ -61,3 +61,6 @@
 - [2026-12-30T13:36:41Z] INGEST source=_raw/_archived/2026-12-30-profile-catalog-refresh-gotchas.md pages_created=1 pages_updated=1 mode=raw staged=true
 - [2026-12-30T13:43:48Z] STAGE_COMMIT accepted=1 rejected=0
 - [2026-12-30T13:43:57Z] STAGE_COMMIT accepted=0 rejected=1
+- [2026-12-30T14:46:28Z] INGEST source=_raw/_archived/2026-12-30-acp-runner-profile-check.md pages_created=1 pages_updated=1 mode=raw staged=true
+- [2026-12-30T14:46:59Z] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-30T14:47:03Z] STAGE_COMMIT accepted=0 rejected=1
