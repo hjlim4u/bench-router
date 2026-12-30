@@ -6,7 +6,7 @@ node = "lts"
 depends = ["install-codexbar"]
 description = "one-stop environment setup (uv sync, default profiles/aliases, and initial public data)"
 run = """
-uv sync --extra arena
+uv sync --upgrade --extra arena
 uv run bench-router init
 uv run python -m bench_router.cli refresh --source mg
 """

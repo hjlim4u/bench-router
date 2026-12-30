@@ -13,3 +13,4 @@ dist/
 docs/evidence/shepherdr-cli/v*/
 docs/evidence/shepherdr-matrix/v*/
 docs/evidence/shepherdr-matrix/t9c/
+uv.lock
