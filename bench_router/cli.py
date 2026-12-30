@@ -550,8 +550,9 @@ CLI_EPILOG = """choose a command:
 
 first use:
   A profile is a named agent CLI + model + effort configuration in profiles.toml.
-  Live dispatch needs Shepherdr/herdr-core and the target agent CLI configured on
-  Linux/WSL2, and a trusted git repository with a commit. See docs/projects.md.
+  Live dispatch runs on Linux/WSL2 in a trusted git repository with a commit and
+  needs the target agent CLI. Only the herdr runner also needs Shepherdr/herdr-core
+  (docs/projects.md); see --runner above for the others.
   1. bench-router init
   2. Create task.json; see "bench-router evaluate --help" for a minimal task.
   3. bench-router evaluate --preflight --format 3 --task task.json --host codex > assessment.json
@@ -687,6 +688,9 @@ request_digest; preserve each member's completed stages in a response file
 keyed by its label: {"task-001-1":{"stages":[<completed>,<response>]}}.
 Only include labels already requested; later fanout choices depend on earlier
 ones. Schema 2.0 replays its supplied selections instead of taking responses.
+With --runner acp a schema 2.0 task may add "fork_from":{"cwd":DIR,"run_id":RUN},
+a settled interactive acp run: every member starts from its branch and a fork of
+its conversation (explore once, then branch). Selections must name its profile.
 Optional isolation: isolated (default) or shared (shared scratchpad);
 max_parallel defaults to 4 (1..4), with at most 16 workers across the group.
 Example: bench-router parallel --group group.json --dry-run
@@ -781,7 +785,7 @@ def main(argv=None):
                          "or external (returns an invocation; you run the agent, then collect). auto = herdr when "
                          "herdr-task and hc are on PATH, else local for headless and acp for interactive tasks. "
                          "Recorded runs keep theirs (default: %(default)s)")
-    rp = sub.add_parser("route", help="select a profile and delegate via Shepherdr (--dry-run: select only)")
+    rp = sub.add_parser("route", help="select a profile and delegate through the chosen runner (--dry-run: select only)")
     rp.add_argument("--task", required=True, help=TASK_HELP)
     rp.add_argument("--context", help="optional context JSON file (1.0|2.0) of caller-supplied estimates, prices and signals; see docs/routing-contracts.md")
     pin = rp.add_mutually_exclusive_group()

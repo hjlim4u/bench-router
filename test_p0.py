@@ -38,6 +38,7 @@ class P0Help(unittest.TestCase):
         root = parsers[0]
         commands = next(a for a in root._actions if isinstance(a, cli.argparse._SubParsersAction))
         self.assertEqual(set(commands.choices), set(cli.COMMAND_EPILOGS))
+        self.assertIn('"fork_from"', cli.COMMAND_EPILOGS["parallel"])  # agents read help, not the source, to branch a run
         for name, parser in commands.choices.items():
             self.assertTrue(parser.description, name)
             for action in parser._actions:
