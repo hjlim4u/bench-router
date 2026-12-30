@@ -573,6 +573,41 @@ class P2(unittest.TestCase):
                                  "claude-fable-5-2-low": "high", "claude-fable-5-2-high": "high",
                                  "claude-sonnet-5-5-low": "high", "claude-sonnet-5-5-high": "high"})
 
+    def test_v282_discover_merge_syncs_codex_context_and_inherits_for_new_efforts(self):
+        import io
+        from bench_router import cli
+        def entry(pid, kind, model, effort, context):
+            return {**profile(pid), "kind": kind, "executable": kind, "model_id": model, "reasoning_effort": effort,
+                    "context_tokens": context}
+        old = [entry("sol", "codex", "gpt-6-sol", "low", 500000), entry("gone", "codex", "gpt-5", "low", 400000),
+               entry("unlisted", "codex", "gpt-6-luna", "low", 300000),  # the catalog has no window for it
+               entry("opus", "claude", "claude-opus-5-6", "medium", 1000000),
+               entry("opus-unset", "claude", "claude-opus-5-6", "low", 0)]
+        path = self._write_profiles(old)
+        text = path.read_text("utf-8").replace("context_tokens = 500000", "context_tokens = 500_000  # mine")
+        path.write_text(text, "utf-8")
+        found = [entry("sol-new", "codex", "gpt-6-sol", "low", 272000), entry("luna-new", "codex", "gpt-6-luna", "low", 0),
+                 entry("opus-high", "claude", "claude-opus-5-6", "high", 0),
+                 entry("agy-opus-high", "agy", "claude-opus-5-6", "high", 0)]  # another CLI may cap the same model
+        def merge(found):
+            with patch.object(hd, "discover_profiles", return_value=[dict(p) for p in found]), \
+                    patch("sys.stdout", io.StringIO()) as out:
+                code = cli.main(["--config-dir", self.tmp.name, "--cache-dir", self.tmp.name, "profiles", "discover", "--merge"])
+            return code, json.loads(out.getvalue())
+        code, res = merge(found[:2])  # nothing to append: the window alone is still written
+        self.assertEqual((code, res["profiles"], res["context_tokens"]),
+                         (0, [], [{"profile": "sol", "from": 500000, "to": 272000}]))
+        self.assertEqual(path.read_text("utf-8"), text.replace("500_000  # mine", "272000  # mine"))
+        self.assertEqual(merge(found)[1]["context_tokens"], [])
+        self.assertEqual({p["id"]: p["context_tokens"] for p in r.load_profiles(path)["profile"]},
+                         {"sol": 272000, "gone": 400000, "unlisted": 300000, "opus": 1000000, "opus-unset": 0,
+                          "opus-high": 1000000, "agy-opus-high": 0})
+        # a look-alike line inside a string value would change too: refuse and leave the file alone
+        tricky = text.replace('config_revision = "', 'config_revision = """\ncontext_tokens = 1\n""" #', 1)
+        path.write_text(tricky, "utf-8")
+        self.assertEqual(merge(found)[1]["error"]["code"], "validation")
+        self.assertEqual(path.read_text("utf-8"), tricky)
+
     def _write_profiles(self, profiles):
         path = Path(self.tmp.name) / "profiles.toml"
         path.write_text(hd.profiles_toml(profiles), "utf-8")

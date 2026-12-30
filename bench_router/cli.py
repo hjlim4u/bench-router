@@ -400,7 +400,7 @@ def _profiles(args):
     prices = data.aa_output_prices(args.cache_dir, data.load_aliases(args.config_dir / "aliases.toml"))
     profiles = herdr.discover_profiles(output_prices=prices)
     text = herdr.profiles_toml(profiles)
-    stale = []
+    stale, resized = [], []
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         with _config_lock(args.config_dir):  # the same lock as refresh's retired-model step
@@ -408,21 +408,31 @@ def _profiles(args):
             if raw is not None and not (args.force or args.merge):
                 raise r.InputError(exists_msg)
             merge = args.merge and raw is not None
-            if merge:  # append only what is missing so hand-tuned profiles stay byte-identical
+            if merge:  # append what is missing; in existing profiles only Codex context_tokens follows the CLI's catalog
                 old = r.load_profiles(path)["profile"]
                 found = {(p["kind"], p["model_id"]) for p in profiles}
+                windows = {p["model_id"]: p["context_tokens"] for p in profiles if p["kind"] == "codex"}
                 stale = [p["id"] for p in old if p.get("kind") in {"claude", "codex", "agy"} and (p["kind"], p["model_id"]) not in found]
                 have = {(p.get("kind"), p["model_id"], p["reasoning_effort"]) for p in old} | {p["id"] for p in old}
                 profiles = [p for p in profiles if (p["kind"], p["model_id"], p["reasoning_effort"]) not in have and p["id"] not in have]
-                text = raw.decode("utf-8").rstrip("\n") + "\n" + herdr.profiles_toml(profiles).split("\n", 1)[1]
-            if profiles or not merge:
+                for p in profiles:  # Claude and agy report no context window: take the model's lowest configured one
+                    p["context_tokens"] = p["context_tokens"] or min(
+                        (o["context_tokens"] for o in old if o["context_tokens"]
+                         and (o.get("kind"), o["model_id"]) == (p["kind"], p["model_id"])), default=0)
+                resized = [{"profile": o["id"], "from": o["context_tokens"], "to": windows[o["model_id"]]} for o in old
+                           if o.get("kind") == "codex" and windows.get(o["model_id"], 0) not in (0, o["context_tokens"])]
+                text = raw.decode("utf-8")
+                if resized:
+                    text = r.set_context_tokens(text, {c["profile"]: c["to"] for c in resized})
+                text = text.rstrip("\n") + "\n" + herdr.profiles_toml(profiles).split("\n", 1)[1]
+            if profiles or resized or not merge:
                 if (path.read_bytes() if path.exists() else None) != raw:  # an editor that ignores the lock saved
                     raise r.InputError(f"{path} changed while editing; not writing")
                 r.atomic_write(path, text.encode("utf-8"))
     except data.LockBusy as e:
         return {"schema_version": r.SCHEMA_VERSION, "status": "conflict", "error": {"code": "lock", "message": str(e)}}
     return {"schema_version": r.SCHEMA_VERSION, "status": "ok", "written": str(path),
-            "profiles": [p["id"] for p in profiles], **({"not_discovered": stale} if args.merge else {})}
+            "profiles": [p["id"] for p in profiles], **({"context_tokens": resized, "not_discovered": stale} if args.merge else {})}
 
 
 def _metric_text(mid, m):
@@ -659,7 +669,10 @@ files. Offline; benchmark refresh and live agent setup are separate steps.""",
 Queries supported local agent CLIs to build profiles.toml. Existing configuration
 is preserved unless --force is supplied; --merge appends only missing profiles
 and lists existing CLI profiles whose model discovery no longer finds
-(not_discovered) for review; it never edits or removes them.
+(not_discovered) for review; it never removes them. In existing profiles it edits
+only the context_tokens of Codex models, to the Codex catalog's value (reported
+under context_tokens). Claude and agy report no context window: a new effort
+takes the model's lowest configured value, a new model gets 0 (unknown).
 cost_tier comes from the cached AA list output price (<$5 low, <$20 medium,
 else high; unpriced high). This discovers execution profiles, not benchmark
 data; init provides bundled defaults without discovery.""",
@@ -829,7 +842,7 @@ def main(argv=None):
     profiles.add_argument("action", choices=["discover"], help="discover model/effort execution profiles from supported local agent CLIs and write profiles.toml")
     mode = profiles.add_mutually_exclusive_group()
     mode.add_argument("--force", action="store_true", help="replace an existing profiles.toml")
-    mode.add_argument("--merge", action="store_true", help="append only profiles missing from an existing profiles.toml; existing entries are untouched")
+    mode.add_argument("--merge", action="store_true", help="append profiles missing from an existing profiles.toml and update Codex context_tokens; other settings are untouched")
     pp = sub.add_parser("parallel", help="dispatch tasks × fanout agents concurrently, each in its own git worktree")
     pp.add_argument("--group", required=True, help="group JSON file (1.0|2.0) of tasks and worker allocations; schema 2.0 uses selections per task; see example below")
     pp.add_argument("--dry-run", action="store_true", help="plan/validate only; no network, herdr calls, worktrees or file writes")
