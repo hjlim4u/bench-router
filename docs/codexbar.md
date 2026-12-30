@@ -5,7 +5,8 @@
 `usage.py`에 구현되어 있다. 기본 어댑터는 CodexBar다.
 
 Live local/Shepherdr routing and `evaluate --preflight` use the official
-[CodexBar 0.88.3 CLI](https://github.com/steipete/CodexBar/releases/tag/v0.88.3).
+[latest CodexBar CLI](https://github.com/steipete/CodexBar/releases/latest)
+(last checked with 0.88.3).
 CodeBurn has been removed from the project dependency, execution, reporting, and
 skill paths. Existing usage logs remain in their original provider directories.
 
@@ -17,7 +18,8 @@ codexbar --version
 ```
 
 `mise run setup` and `mise run install` include this task. The installer downloads
-the pinned official Linux x86_64/aarch64 release, validates its SHA-256 checksum,
+the latest official Linux x86_64/aarch64 release, checks it against the release's
+own SHA-256 file (this catches a broken download, not a replaced release),
 and links `~/.local/bin/codexbar`. Put that directory on PATH. It needs neither
 Swift nor a desktop app. Existing unrelated installations are preserved. Set
 `BENCH_ROUTER_CODEXBAR=/absolute/path/to/codexbar` to select another binary.

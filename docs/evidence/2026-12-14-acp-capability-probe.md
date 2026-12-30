@@ -177,6 +177,12 @@ profiles. The tables above stay as measured with 0.117.1.
   `resume` + `tell` and `route --fork-from` all `completed` with the expected files.
 - Not repeated: `answer` and `cancel` through the router.
 
+## Default adapters are `@latest` (2026-12-30)
+
+The runner now starts both adapters at `@latest`, so a run may use a release newer than any measured here. The sections
+below and above record what each measured version did. Set `BENCH_ROUTER_ACP_CLAUDE` / `BENCH_ROUTER_ACP_CODEX` to a
+versioned command to hold one.
+
 ## Codex adapter 2.18.0 (2026-12-30)
 
 The pin moved from `codex-acp@2.14.1` to `2.18.0` (codex-cli 0.180.0).

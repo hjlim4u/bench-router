@@ -2396,9 +2396,9 @@ class P2(unittest.TestCase):
     def test_v283_acp_adapter_command_is_overridable_by_environment(self):
         from bench_router import acp
         claude, agy = {"kind": "claude"}, {"kind": "agy"}
-        pinned = acp.AGENTS["claude"][0]
+        default = acp.AGENTS["claude"][0]
         with patch.dict(os.environ, {"BENCH_ROUTER_ACP_CLAUDE": "  ", "BENCH_ROUTER_ACP_AGY": "other"}):
-            self.assertEqual(acp.spec({}, claude, "m", None)["agent"], pinned)  # blank keeps the pin
+            self.assertEqual(acp.spec({}, claude, "m", None)["agent"], default)  # blank keeps the default
             self.assertEqual(acp.spec({}, agy, "m", None)["agent"], ["agy", "acp"])  # agy has no override
         with patch.dict(os.environ, {"BENCH_ROUTER_ACP_CLAUDE": "'/opt/my tools/claude-agent-acp' --x"}):
             self.assertEqual(acp.spec({}, claude, "m", None)["agent"], ["/opt/my tools/claude-agent-acp", "--x"])

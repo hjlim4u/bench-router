@@ -31,13 +31,13 @@ from . import routing as r
 
 # kind -> (ACP stdio server argv, extra args of a headless run, session mode of a headless run, of an interactive run).
 # Headless runs never ask. Interactive runs keep the user's settings, except Codex: its sandbox cannot commit in a git
-# worktree (as on herdr-tui). Adapter versions are pinned to the measured ones unless OVERRIDES names another command.
+# worktree (as on herdr-tui). Adapters run at their latest release, which may be newer than the measured one; OVERRIDES pins one.
 AGENTS = {
     "agy": (["agy", "acp"], ["--dangerously-skip-permissions"], None, None),
-    "claude": (["npx", "-y", "@agentclientprotocol/claude-agent-acp@0.120.1"], [], "bypassPermissions", None),
-    "codex": (["npx", "-y", "@agentclientprotocol/codex-acp@2.18.0"], [], "agent-full-access", "agent-full-access"),
+    "claude": (["npx", "-y", "@agentclientprotocol/claude-agent-acp@latest"], [], "bypassPermissions", None),
+    "codex": (["npx", "-y", "@agentclientprotocol/codex-acp@latest"], [], "agent-full-access", "agent-full-access"),
 }
-OVERRIDES = {"claude": "BENCH_ROUTER_ACP_CLAUDE", "codex": "BENCH_ROUTER_ACP_CODEX"}  # command line, not just a version
+OVERRIDES = {"claude": "BENCH_ROUTER_ACP_CLAUDE", "codex": "BENCH_ROUTER_ACP_CODEX"}  # a whole command line: another version or binary
 SETUP_S = 180  # initialize/session/config calls; the first npx run downloads the adapter
 RESUME_IDLE_S = 300  # a resumed session waits this long for its first `tell`, then closes again
 QUEUE, CLOSED, LOCK = "acp_queue", "acp_closed", "acp.lock"
@@ -49,7 +49,7 @@ class AcpError(Exception):
 
 
 def command(kind):
-    """The agent's argv: the kind's OVERRIDES variable replaces the pinned adapter when it is not blank."""
+    """The agent's argv: the kind's OVERRIDES variable replaces the default command when it is not blank."""
     var = OVERRIDES.get(kind)
     try:
         argv = shlex.split(os.environ.get(var, "")) if var else []
