@@ -431,8 +431,8 @@ def fetch_tb_auto(get_text, env):
             continue
         try:
             tree = json.loads(record.split(":", 1)[1], object_pairs_hook=r._no_dupes, parse_constant=r._reject_const)
-            for query in tree[3]["state"]["queries"]:
-                data = query["state"].get("data")
+            # a query still pending at render time streams its data as a record of its own
+            for data in [tree] if isinstance(tree, dict) else (q["state"].get("data") for q in tree[3]["state"]["queries"]):
                 if isinstance(data, dict) and isinstance(data.get("leaderboard"), dict) and isinstance(data.get("rows"), list):
                     board = data["leaderboard"]
                     name = board.get("name")
@@ -478,7 +478,7 @@ def parse_tb_auto(payload):
             raise SourceError("Terminal-Bench: invalid leaderboard row")
         model_url = display.get("url")
         url = urlsplit(model_url) if isinstance(model_url, str) else None
-        if url and url.hostname in ("www.anthropic.com", "anthropic.com") and not model.lower().startswith("claude"):
+        if url and f".{url.hostname}".endswith((".anthropic.com", ".claude.com")) and not model.lower().startswith("claude"):
             model = "Claude " + model  # labels omit the vendor prefix; URL slugs can name a different release
         key = (model, agent, effort)
         if key in seen:

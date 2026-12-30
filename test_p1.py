@@ -425,6 +425,16 @@ class P1(unittest.TestCase):
         self.assertEqual(observations[0]["raw"], 0)
         self.assertEqual(d.model_key(observations[0]["source_model"])[0], "claude-fable-5-1")
         self.assertEqual(observations[0]["conditions"]["dataset_revision"], "dataset-4")
+        # a pending query streams its board as a record of its own (tbench.ai since 2026-12)
+        pending = [None, None, None, {"state": {"queries": [{"state": {"data": "$undefined"}, "promise": "$@27"}]}}, "reasoning_effort"]
+        streamed = "1c:" + json.dumps(pending) + "\n27:" + json.dumps(payload) + "\n"
+        html = "<script>self.__next_f.push(" + json.dumps([1, streamed]) + ")</script>"
+        self.assertEqual(d.fetch_tb_auto(lambda *args: html, {})[0], payload)
+        for host, model in (("platform.claude.com", "claude-fable-5-1"), ("docs.anthropic.com", "claude-fable-5-1"),
+                            ("notclaude.com", "fable-5-1")):
+            linked = deepcopy(payload)
+            linked["rows"][0]["metadata"]["model_display"]["url"] = f"https://{host}/models"
+            self.assertEqual(d.model_key(d.parse_tb_auto(linked)[0]["source_model"])[0], model)
         other_agent = deepcopy(payload)
         other_agent["rows"] = [deepcopy(row)]
         other_agent["rows"][0]["metadata"]["agent_display"]["label"] = "different agent"
