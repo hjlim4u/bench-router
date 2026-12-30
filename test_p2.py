@@ -2373,6 +2373,7 @@ class P2(unittest.TestCase):
             hd._require({"backend": hd.TUI_BACKEND}, "resume")
         with self.assertRaisesRegex(r.InputError, "tell: not supported by this headless"):
             hd._require({"backend": hd.BACKEND, "execution": "headless"}, "tell")
+        self.enterContext(patch.dict(os.environ, {"BENCH_ROUTER_ACP_CLAUDE": "", "BENCH_ROUTER_ACP_CODEX": ""}))
         support = hd.runner_support(lambda name: None)
         self.assertEqual({n: s["available"] for n, s in support.items()},
                          {"herdr": False, "herdr-tui": False, "local": True, "acp": False, "external": True})
@@ -2385,11 +2386,27 @@ class P2(unittest.TestCase):
         self.enterContext(patch.object(hd, "time", time))  # a real process needs real waiting
         log = Path(self.tmp.name) / "fake_acp.log"
         self.enterContext(patch.dict(os.environ, {"FAKE_ACP_LOG": str(log), "FAKE_ACP_GATE": gate or "",
-                                                  "FAKE_ACP_REFUSE": refuse or ""}))
+                                                  "FAKE_ACP_REFUSE": refuse or "",
+                                                  "BENCH_ROUTER_ACP_CLAUDE": ""}))  # else the fake is bypassed
         from bench_router import acp
         self.enterContext(patch.dict(acp.AGENTS, {"claude": ([sys.executable, str(Path(__file__).parent / "fake_acp.py")],
                                                              ["--never-ask"], "full", None)}))
         return log
+
+    def test_v283_acp_adapter_command_is_overridable_by_environment(self):
+        from bench_router import acp
+        claude, agy = {"kind": "claude"}, {"kind": "agy"}
+        pinned = acp.AGENTS["claude"][0]
+        with patch.dict(os.environ, {"BENCH_ROUTER_ACP_CLAUDE": "  ", "BENCH_ROUTER_ACP_AGY": "other"}):
+            self.assertEqual(acp.spec({}, claude, "m", None)["agent"], pinned)  # blank keeps the pin
+            self.assertEqual(acp.spec({}, agy, "m", None)["agent"], ["agy", "acp"])  # agy has no override
+        with patch.dict(os.environ, {"BENCH_ROUTER_ACP_CLAUDE": "'/opt/my tools/claude-agent-acp' --x"}):
+            self.assertEqual(acp.spec({}, claude, "m", None)["agent"], ["/opt/my tools/claude-agent-acp", "--x"])
+            self.assertEqual(acp.probe(claude, lambda name: None), "acp_launcher_not_found")
+            self.assertIsNone(acp.probe(claude, lambda name: name if name == "/opt/my tools/claude-agent-acp" else None))
+        with patch.dict(os.environ, {"BENCH_ROUTER_ACP_CLAUDE": "'unclosed"}):
+            with self.assertRaisesRegex(r.InputError, "BENCH_ROUTER_ACP_CLAUDE"):
+                acp.probe(claude, lambda name: None)
 
     def _answer(self, out, option):
         """Answer the waiting request; collect must not report it again while the host picks the answer up."""
