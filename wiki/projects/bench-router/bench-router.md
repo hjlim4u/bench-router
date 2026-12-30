@@ -8,7 +8,7 @@ sources:
   - "conversation:2026-10-19"
   - "conversation:2026-10-22"
 created: 2026-10-19T01:52:29Z
-updated: 2026-12-04T00:00:00Z
+updated: 2026-12-30T13:36:12Z
 as_of: 2026-10-22
 summary: >-
   Project map separating dated routing audits, current policy documentation, model/effort guidance, and multi-agent planning proposals.
@@ -39,6 +39,7 @@ Bench-router assesses configured agent profiles, checks mandatory constraints, a
 - [[projects/bench-router/synthesis/router-orchestrator-boundary]] owns the proposed split between pattern decisions in the calling layer and pattern-agnostic single-task assignment in the router.
 - [[projects/bench-router/synthesis/openrouter-router-benchmarks]] owns findings from OpenRouter's router-vs-single-model leaderboard and a labelled proposal for using cost per task.
 - [[projects/bench-router/synthesis/shepherdr-3-2-switch-gotchas]] owns the operator findings from switching a second host to Shepherdr 3.2.19: how to settle a running card whose temp repo was deleted.
+- [[projects/bench-router/synthesis/profile-catalog-refresh-gotchas]] owns the operator findings from updating a user's `profiles.toml`: cost tiers, context sizes and the Codex `persistent` effort.
 
 ## Knowledge and runtime boundary
 
