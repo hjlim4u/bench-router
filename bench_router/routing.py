@@ -112,20 +112,41 @@ def _reject_const(name):
 DOTENV_KEYS = ("JEV_API_KEY", "TYPESAFE_API_KEY", "JEV_MODEL", "BENCH_ROUTER_DECISION_MODEL", "ARTIFICIAL_ANALYSIS_API_KEY")
 
 
+# 사용자 로그인으로 실행되는 명령이라 설정 폴더의 env에서만 읽는다. 작업 대상 저장소의 .env가 명령을 고르면 안 된다.
+HOST_KEYS = ("BENCH_ROUTER_ACP_CLAUDE", "BENCH_ROUTER_ACP_CODEX", "BENCH_ROUTER_CODEXBAR")
+_host_settings = {}
+
+
+def _read_dotenv(path, keys):
+    try:
+        text = path.read_text("utf-8") if path.stat().st_size <= 64 * 1024 else ""
+    except (OSError, UnicodeError):
+        return {}
+    out = {}
+    for line in text.splitlines():
+        k, sep, v = line.strip().removeprefix("export ").partition("=")
+        k, v = k.strip(), v.strip()
+        if sep and k in keys:
+            out[k] = v[1:-1] if len(v) > 1 and v[0] == v[-1] and v[0] in "\"'" else v
+    return out
+
+
+def load_host_settings(config_dir):
+    _host_settings.clear()
+    _host_settings.update(_read_dotenv(Path(config_dir) / "env", HOST_KEYS))
+
+
+def host_setting(name):
+    """HOST_KEYS 값. 프로세스 환경이 (빈 값이어도) 설정 폴더의 env보다 우선한다."""
+    return os.environ.get(name, _host_settings.get(name, ""))
+
+
 def env_with_dotenv(config_dir=None, cwd=None):
     """우선순위: 프로세스 환경 > <cwd>/.env > <config_dir>/env. 파일이 없거나 깨져도 조용히 건너뛴다.
     shortcut: KEY=VALUE 한 줄 형식만(보간·여러 줄 값 없음), 필요해지면 python-dotenv로 교체."""
     out = {}
     for path in (Path(config_dir or Path.home() / ".config/bench-router") / "env", Path(cwd or ".") / ".env"):
-        try:
-            text = path.read_text("utf-8") if path.stat().st_size <= 64 * 1024 else ""
-        except OSError:
-            continue
-        for line in text.splitlines():
-            k, sep, v = line.strip().removeprefix("export ").partition("=")
-            k, v = k.strip(), v.strip()
-            if sep and k in DOTENV_KEYS:
-                out[k] = v[1:-1] if len(v) > 1 and v[0] == v[-1] and v[0] in "\"'" else v
+        out.update(_read_dotenv(path, DOTENV_KEYS))
     return {**out, **os.environ}
 
 

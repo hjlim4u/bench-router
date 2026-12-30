@@ -2408,6 +2408,39 @@ class P2(unittest.TestCase):
             with self.assertRaisesRegex(r.InputError, "BENCH_ROUTER_ACP_CLAUDE"):
                 acp.probe(claude, lambda name: None)
 
+    def test_v285_acp_check_applies_each_profile_without_a_prompt(self):
+        from bench_router import acp
+        log = self._acp(refuse="bad")
+        row = lambda pid, args, **kw: {"id": pid, "kind": "claude", "args": args, **kw}
+        profiles = [row("a", ["--model", "m", "--effort", "high"]), row("b", ["--model", "bad"]),
+                    row("c", ["--model", "m"], enabled=False), row("d", ["--other", "x"]),
+                    {"id": "e", "kind": "gemini", "args": []}]
+        [entry] = acp.check(profiles, hd.model_effort)
+        self.assertEqual((entry["kind"], entry["checked"], entry["accepted"]), ("claude", 3, 1), entry)
+        self.assertEqual([x["profile"] for x in entry["failed"]], ["d", "b"])
+        self.assertIn("unknown value bad", entry["failed"][1]["error"])
+        self.assertNotIn("prompt", log.read_text("utf-8"))
+        [missing] = acp.check(profiles, hd.model_effort, which=lambda name: None)
+        self.assertEqual((missing["error"], missing["accepted"]), ("acp_launcher_not_found", 0))
+
+    def test_v286_host_settings_come_from_the_config_folder_never_a_project_env(self):
+        from bench_router import acp
+        config, project = Path(self.tmp.name) / "cfg", Path(self.tmp.name) / "project"
+        config.mkdir()
+        project.mkdir()
+        (config / "env").write_text('export BENCH_ROUTER_ACP_CLAUDE="host-adapter --x"\n', encoding="utf-8")
+        (project / ".env").write_text("BENCH_ROUTER_ACP_CODEX=planted\nBENCH_ROUTER_CODEXBAR=planted\n", encoding="utf-8")
+        self.addCleanup(r._host_settings.clear)
+        with patch.dict(os.environ):
+            for name in r.HOST_KEYS:
+                os.environ.pop(name, None)
+            r.load_host_settings(config)
+            self.assertEqual(acp.command("claude"), ["host-adapter", "--x"])
+            self.assertEqual(acp.command("codex"), acp.AGENTS["codex"][0])
+            self.assertFalse(set(r.HOST_KEYS) & set(r.env_with_dotenv(config, project)))
+            os.environ["BENCH_ROUTER_ACP_CLAUDE"] = ""  # the environment wins, even blank
+            self.assertEqual(acp.command("claude"), acp.AGENTS["claude"][0])
+
     def _answer(self, out, option):
         """Answer the waiting request; collect must not report it again while the host picks the answer up."""
         from bench_router import acp

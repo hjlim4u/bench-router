@@ -1576,7 +1576,7 @@ class P0VendorGuidance(unittest.TestCase):
         calls = []
 
         def quota(cmd, **kw):
-            self.assertEqual(cmd[:3], [codexbar.BIN, "usage", "--provider"])
+            self.assertEqual(cmd[:3], [codexbar.binary(), "usage", "--provider"])
             if cmd[3] == "codex":
                 calls.append("quota")
             return SimpleNamespace(returncode=0, stdout=json.dumps([{

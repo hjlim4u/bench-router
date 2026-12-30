@@ -20,8 +20,10 @@ import json
 import os
 import queue
 import shlex
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -52,7 +54,7 @@ def command(kind):
     """The agent's argv: the kind's OVERRIDES variable replaces the default command when it is not blank."""
     var = OVERRIDES.get(kind)
     try:
-        argv = shlex.split(os.environ.get(var, "")) if var else []
+        argv = shlex.split(r.host_setting(var)) if var else []
     except ValueError as e:
         raise r.InputError(f"{var}: {e}")
     return argv or AGENTS[kind][0]
@@ -289,7 +291,10 @@ class Rpc:
                     _show(m["params"].get("update") or {})
             elif m.get("id") == self.n:
                 if "error" in m:
-                    raise AcpError(f"{method}: {(m['error'] or {}).get('message')}")
+                    error = m["error"] or {}
+                    data = error.get("data")  # adapters put the reason here behind a bare "Internal error"
+                    detail = data.get("details") if isinstance(data, dict) else None
+                    raise AcpError(f"{method}: {error.get('message')}" + (f" ({detail})" if detail else ""))
                 return m.get("result") or {}
 
     def close(self):
@@ -300,11 +305,73 @@ class Rpc:
             self.p.kill()
 
 
+def _initialize(agent):
+    return agent.call("initialize", {"protocolVersion": 1, "clientCapabilities": {},
+                                     "clientInfo": {"name": "bench-router", "version": "1"}}, SETUP_S)
+
+
+def _configure(agent, sid, options, spec):
+    """Set the spec's model, effort and mode as session config options; returns the options as they then are."""
+    for category, value in (("model", spec["model"]), ("thought_level", spec["effort"]), ("mode", spec["mode"])):
+        oid = next((o["id"] for o in options if o.get("category") == category), None)
+        if value and not oid:
+            raise AcpError(f"agent offers no {category} option for {value!r}; nothing sent")
+        if value:  # an agent may map the value (claude-opus-5-5 -> opus); a refused value is an error
+            options = agent.call("session/set_config_option",
+                                 {"sessionId": sid, "configId": oid, "value": value}, SETUP_S).get("configOptions", options)
+    return options
+
+
+def check(profiles, model_effort, which=shutil.which):
+    """Apply what a headless run would set for every enabled profile of each ACP kind, without sending a prompt:
+    one agent per kind, one session per model. Returns one entry per kind."""
+    kinds = {}
+    for p in profiles:
+        if p.get("enabled", True) and p.get("kind") in AGENTS:
+            kinds.setdefault(p["kind"], []).append(p)
+    return [_check_kind(kind, rows, model_effort, which) for kind, rows in kinds.items()]
+
+
+def _check_kind(kind, profiles, model_effort, which):
+    base = spec({"execution": "headless"}, {"kind": kind}, None, None)
+    out = {"kind": kind, "command": command(kind), "agent_version": None, "checked": len(profiles), "accepted": 0,
+           "failed": []}
+    models = {}
+    for p in profiles:
+        me = model_effort(p)
+        if me is None:
+            out["failed"].append({"profile": p["id"], "error": "args beyond model/effort"})
+        else:
+            models.setdefault(me[0], []).append((p["id"], me[1]))
+    if which(out["command"][0]) is None:
+        return {**out, "error": "acp_launcher_not_found"}
+    with tempfile.TemporaryDirectory() as d, open(Path(d) / "agent.stderr.log", "w+b") as err:
+        agent = None
+        try:
+            agent = Rpc(base["agent"], d, err, d, False)
+            out["agent_version"] = (_initialize(agent).get("agentInfo") or {}).get("version")
+            for model, rows in models.items():
+                new = agent.call("session/new", {"cwd": d, "mcpServers": []}, SETUP_S)
+                options = new.get("configOptions") or []
+                for profile_id, effort in rows:
+                    try:
+                        options = _configure(agent, new["sessionId"], options, {**base, "model": model, "effort": effort})
+                        out["accepted"] += 1
+                    except AcpError as e:
+                        out["failed"].append({"profile": profile_id, "model": model, "effort": effort, "error": str(e)})
+        except (AcpError, OSError) as e:  # the agent did not start or open a session
+            err.seek(0)
+            out["error"] = f"{e}; stderr: {err.read()[-500:].decode('utf-8', 'replace').strip()}"
+        finally:
+            if agent:
+                agent.close()
+    return out
+
+
 def _open(agent, cwd, spec):
     """A new session; the recorded one when spec names it to resume; a copy of another run's when it names one to
     fork (the copy works in this run's cwd). Returns (session id, config options)."""
-    init = agent.call("initialize", {"protocolVersion": 1, "clientCapabilities": {},
-                                     "clientInfo": {"name": "bench-router", "version": "1"}}, SETUP_S)
+    init = _initialize(agent)
     method = next((m for m in ("resume", "fork") if spec.get(m)), None)
     if method is None:
         new = agent.call("session/new", {"cwd": cwd, "mcpServers": []}, SETUP_S)
@@ -344,16 +411,8 @@ def run(run_dir, cwd, spec):
         try:
             sid, options = _open(agent, cwd, spec)
             agent.sid = sid
-            config = (("model", spec["model"]), ("thought_level", spec["effort"]), ("mode", spec["mode"]))
-            if (resume or spec.get("fork")) and not options:
-                config = ()  # the agent kept the session's settings and lists none to change
-            for category, value in config:
-                oid = next((o["id"] for o in options if o.get("category") == category), None)
-                if value and not oid:
-                    raise AcpError(f"agent offers no {category} option for {value!r}; nothing sent")
-                if value:  # an agent may map the value (claude-opus-5-5 -> opus); a refused value is an error
-                    options = agent.call("session/set_config_option",
-                                         {"sessionId": sid, "configId": oid, "value": value}, SETUP_S).get("configOptions", options)
+            if options or not (resume or spec.get("fork")):  # else the agent kept the settings and lists none
+                options = _configure(agent, sid, options, spec)
             r.atomic_write(rd / "acp.json", json.dumps({"session_id": sid, "config": {
                 o["id"]: o.get("currentValue") for o in options}}).encode("utf-8"))
             text = _next_message(rd, spec.get("idle_s", RESUME_IDLE_S)) if resume else (rd / "input.txt").read_text("utf-8")
