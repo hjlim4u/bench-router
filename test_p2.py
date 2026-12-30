@@ -1133,8 +1133,8 @@ class P2(unittest.TestCase):
             self.assertEqual(wait[wait.index("--regex") + 1], f"^bench-router-exited-{rc['run_id']}$")
             self.assertNotRegex(fake.typed[0], f"bench-router-exited-{rc['run_id']}")  # the typed line never matches
         self.assertIn("boom", (Path(rc["run_dir"]) / "output.log").read_text("utf-8"))  # output survives the close
-        fake = FakeTui()
-        with patch.object(hd, "headless_argv", return_value=["sleep", "30"]):
+        fake = FakeTui()  # sh -c: the router appends the prompt, and a bare `sleep 30 PROMPT` exits at once
+        with patch.object(hd, "headless_argv", return_value=["sh", "-c", "exec sleep 30"]):
             out = self.run_(fake, self.task(task_id="slow", execution="headless"), backend=hd.TUI_BACKEND, wait_ms=0)
         self.assertEqual(out["status"], "timed_out")
         self.assertEqual(hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)["status"], "timed_out")  # pane still there
@@ -1163,7 +1163,7 @@ class P2(unittest.TestCase):
         hd.collect_run(self.cwd, out["run_id"], 0, runner=fake)
         self.assertEqual(fake.ws_closed, [rc["workspace_id"]])  # nothing left to retry
         fake = FakeTui()
-        with patch.object(hd, "headless_argv", return_value=["sleep", "30"]):
+        with patch.object(hd, "headless_argv", return_value=["sh", "-c", "exec sleep 30"]):
             out = self.run_(fake, self.task(task_id="gone", execution="headless"), backend=hd.TUI_BACKEND, wait_ms=0)
         rc = self.receipt(out)
         fake.ws_closed.append(rc["workspace_id"])  # closed (stop or a human) just as the CLI wrote its exit code
@@ -1174,7 +1174,7 @@ class P2(unittest.TestCase):
             os.killpg(proc.pid, 9)
             proc.wait()
         fake = FakeTui()  # herdr restarts while the CLI runs: same pane id, new shell, nothing running
-        with patch.object(hd, "headless_argv", return_value=["sleep", "30"]):
+        with patch.object(hd, "headless_argv", return_value=["sh", "-c", "exec sleep 30"]):
             out = self.run_(fake, self.task(task_id="restart", execution="headless"), backend=hd.TUI_BACKEND, wait_ms=0)
         rc = self.receipt(out)
         self.assertEqual(rc["herdr_terminal"], "term_1")
