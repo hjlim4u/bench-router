@@ -1,4 +1,4 @@
-"""CodexBar 0.84 CLI contract: fresh, account-bound quota before paid decisions."""
+"""CodexBar 0.88 CLI contract: fresh, account-bound quota before paid decisions."""
 import base64
 import json
 import hashlib

@@ -35,7 +35,7 @@ from . import routing as r
 AGENTS = {
     "agy": (["agy", "acp"], ["--dangerously-skip-permissions"], None, None),
     "claude": (["npx", "-y", "@agentclientprotocol/claude-agent-acp@0.120.1"], [], "bypassPermissions", None),
-    "codex": (["npx", "-y", "@agentclientprotocol/codex-acp@2.14.1"], [], "agent-full-access", "agent-full-access"),
+    "codex": (["npx", "-y", "@agentclientprotocol/codex-acp@2.18.0"], [], "agent-full-access", "agent-full-access"),
 }
 OVERRIDES = {"claude": "BENCH_ROUTER_ACP_CLAUDE", "codex": "BENCH_ROUTER_ACP_CODEX"}  # command line, not just a version
 SETUP_S = 180  # initialize/session/config calls; the first npx run downloads the adapter

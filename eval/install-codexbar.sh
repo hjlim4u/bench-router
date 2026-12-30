@@ -1,10 +1,10 @@
 #!/bin/sh
 # Official release, pinned with an embedded checksum. No Swift/Homebrew/desktop required.
 set -eu
-version=0.84.0
-# Taken on first use on 2026-12-08 from the v0.84.0 release's .sha256 files; needs a human check.
-sha256_linux_x86_64=724b0beb0d2769cfc6fc1558f2782b5b812eb73a140582b9716faf662adbaea0
-sha256_linux_aarch64=76946e4d26cd6e645b046099bb77a43b6fb62327c77697fd064625bf9455d1af
+version=0.88.3
+# Taken on first use on 2026-12-30 from the v0.88.3 release's .sha256 files; needs a human check.
+sha256_linux_x86_64=205e70ab77d5709ab88fe9ed120bc2f2948dbb0651cc18cde113704ff752856c
+sha256_linux_aarch64=1f4fc560ca1d95898ea5fac8929f2f1e7707cc27fc4fa35272eff6d5dff5a102
 case "$(uname -sm)" in
     'Linux x86_64') platform=linux-x86_64; sha256=$sha256_linux_x86_64 ;;
     'Linux aarch64') platform=linux-aarch64; sha256=$sha256_linux_aarch64 ;;

@@ -5,7 +5,7 @@
 `usage.py`에 구현되어 있다. 기본 어댑터는 CodexBar다.
 
 Live local/Shepherdr routing and `evaluate --preflight` use the official
-[CodexBar 0.84.0 CLI](https://github.com/steipete/CodexBar/releases/tag/v0.84.0).
+[CodexBar 0.88.3 CLI](https://github.com/steipete/CodexBar/releases/tag/v0.88.3).
 CodeBurn has been removed from the project dependency, execution, reporting, and
 skill paths. Existing usage logs remain in their original provider directories.
 
@@ -35,8 +35,9 @@ no new quota request. There is no extra inference call to test access.
 * Claude and Codex start with explicit `--source oauth`, reusing their CLI login.
   Claude can fall back to an explicit Web query when its account matches the
   local CLI identity. There is no Claude/Codex interactive CLI fallback.
-* Antigravity uses native `--source auto`: account-aware app/CLI/IDE probing and
-  its existing OAuth fallback. Returned identities are compared with the local
+* Antigravity uses native `--source auto`: since CodexBar 0.87.0 it reads quota
+  from `agy usage --json` (agy 1.5.22 or newer) and no longer signs in on its own
+  or probes the app or IDE. Returned identities are compared with the local
   CLI display identity (Claude login metadata, Codex ID-token email, agy file-token
   email). Mismatches are excluded as `codexbar_account_mismatch`; a remote account
   that cannot be bound to the worker is `codexbar_account_unverified`.
@@ -163,9 +164,9 @@ Antigravity can report tokens with unknown prices; inspect coverage/unpriced
 counts even when a numeric total is zero. Incomplete history is a partial total.
 Quota polling does not scan cost history. Local cost scans do not submit prompts.
 
-Official contracts: [CLI](https://github.com/steipete/CodexBar/blob/v0.84.0/docs/cli.md),
-[Claude sources and credits](https://github.com/steipete/CodexBar/blob/v0.84.0/docs/claude.md),
-[Antigravity buckets](https://github.com/steipete/CodexBar/blob/v0.84.0/docs/antigravity.md).
+Official contracts: [CLI](https://github.com/steipete/CodexBar/blob/v0.88.3/docs/cli.md),
+[Claude sources and credits](https://github.com/steipete/CodexBar/blob/v0.88.3/docs/claude.md),
+[Antigravity buckets](https://github.com/steipete/CodexBar/blob/v0.88.3/docs/antigravity.md).
 
 
 ## Optional CodeBurn compatibility collector
