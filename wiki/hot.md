@@ -1,7 +1,7 @@
 ---
 title: Hot Cache
-updated: 2026-12-23T05:15:10Z
-pages: 199
+updated: 2026-12-30T13:43:58Z
+pages: 200
 generated_by: obsidian-wiki memory hot
 ---
 
@@ -11,9 +11,9 @@ generated_by: obsidian-wiki memory hot
 
 ## Recent Activity
 
-- [2026-12-17] WIKI_RESEARCH topic=Vendor model catalog and guidance refresh (2026-12-17): GPT... rounds=1 sources_fetched=14 ...
-- [2026-12-23] WIKI_RESEARCH topic=Claude 5.6 and GPT-6.3 Astra rounds=2 sources_fetched=6 ...
-- [2026-12-23] WIKI_RESEARCH topic=Gemini Helium and Claude 5.6 review follow-up rounds=2 sources_fetched=5 ...
+- [2026-12-30] INGEST source=_raw/_archived/2026-12-30-profile-catalog-refresh-gotchas.md pages_created=1 pages_updated=1 ...
+- [2026-12-30] STAGE_COMMIT accepted=1 rejected=0
+- [2026-12-30] STAGE_COMMIT accepted=0 rejected=1
 
 ## Active Threads
 

@@ -396,6 +396,13 @@
       "pages_produced": [
         "projects/bench-router/synthesis/shepherdr-3-2-switch-gotchas.md"
       ]
+    },
+    "_raw/_archived/2026-12-30-profile-catalog-refresh-gotchas.md": {
+      "content_hash": "07c369a194b8d9e598128281d9d043aa29b0146d32fb6a7d250b6a0a3d382cb6",
+      "last_ingested": "2026-12-30T13:36:41.688749+00:00",
+      "pages_produced": [
+        "projects/bench-router/synthesis/profile-catalog-refresh-gotchas.md"
+      ]
     }
   },
   "research": [
