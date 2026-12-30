@@ -33,7 +33,7 @@ from . import routing as r
 # worktree (as on herdr-tui). Adapter versions are pinned to the measured ones.
 AGENTS = {
     "agy": (["agy", "acp"], ["--dangerously-skip-permissions"], None, None),
-    "claude": (["npx", "-y", "@agentclientprotocol/claude-agent-acp@0.117.1"], [], "bypassPermissions", None),
+    "claude": (["npx", "-y", "@agentclientprotocol/claude-agent-acp@0.120.1"], [], "bypassPermissions", None),
     "codex": (["npx", "-y", "@agentclientprotocol/codex-acp@2.14.1"], [], "agent-full-access", "agent-full-access"),
 }
 SETUP_S = 180  # initialize/session/config calls; the first npx run downloads the adapter
