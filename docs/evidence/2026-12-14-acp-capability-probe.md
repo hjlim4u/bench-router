@@ -160,3 +160,19 @@ created in this conversation? Create c.txt whose only content is that file name,
 
 Each fork answered from the source conversation, and the source worktree got no `c.txt`. Codex listed its options
 after `session/fork`, so the host set `mode=agent-full-access` again, which the fork had dropped in the turn probe.
+
+## Claude adapter 0.120.1 (2026-12-30)
+
+The pin moved from `claude-agent-acp@0.117.1` to `0.120.1` (Claude Code 2.1.358). 0.117.1 returned no effort option
+for `claude-opus-5-6` and `claude-sonnet-5-6` (its `opus` and `sonnet` aliases are 5.5), so the host refused those
+profiles. The tables above stay as measured with 0.117.1.
+
+- `initialize` and `session/new` (`eval/acp_probe.py`): same `agentCapabilities`, config option ids and modes.
+- Model ids: `claude-opus-5-6` -> `opus` (Opus 5.6), `claude-sonnet-5-6` -> `sonnet` (Sonnet 5.6); the 5.5, Haiku 5.5
+  and Fable 5.2 ids resolved to their own model. `claude-fable-5-1` was refused on this host by both versions, so the
+  bump does not change it.
+- `eval/acp_turn_probe.py` (`haiku`, `effort=low`, `default`): recall, `cancel` then next prompt, file write, fork
+  recall and fork write into `b` passed; no permission request.
+- `--runner acp` smoke, interactive, `claude-sonnet-5-6-low` (`model=sonnet`, `effort=low`, `mode=auto`): `route`,
+  `resume` + `tell` and `route --fork-from` all `completed` with the expected files.
+- Not repeated: `answer` and `cancel` through the router.
