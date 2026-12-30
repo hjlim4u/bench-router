@@ -1,7 +1,7 @@
 ---
 title: Hot Cache
-updated: 2026-12-30T13:43:58Z
-pages: 200
+updated: 2026-12-30T14:47:03Z
+pages: 201
 generated_by: obsidian-wiki memory hot
 ---
 
@@ -11,7 +11,7 @@ generated_by: obsidian-wiki memory hot
 
 ## Recent Activity
 
-- [2026-12-30] INGEST source=_raw/_archived/2026-12-30-profile-catalog-refresh-gotchas.md pages_created=1 pages_updated=1 ...
+- [2026-12-30] INGEST source=_raw/_archived/2026-12-30-acp-runner-profile-check.md pages_created=1 pages_updated=1 ...
 - [2026-12-30] STAGE_COMMIT accepted=1 rejected=0
 - [2026-12-30] STAGE_COMMIT accepted=0 rejected=1
 
