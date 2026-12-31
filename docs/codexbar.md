@@ -20,7 +20,8 @@ codexbar --version
 `mise run setup` and `mise run install` include this task. The installer downloads
 the latest official Linux x86_64/aarch64 release, checks it against the release's
 own SHA-256 file (this catches a broken download, not a replaced release),
-and links `~/.local/bin/codexbar`. Put that directory on PATH. It needs neither
+and links `~/.local/bin/codexbar`. An upgrade keeps the version it replaced and
+removes older ones. Put that directory on PATH. It needs neither
 Swift nor a desktop app. Existing unrelated installations are preserved. Set
 `BENCH_ROUTER_CODEXBAR=/absolute/path/to/codexbar` to select another binary, in the
 environment or, for one host, in the config folder's `env` file.

@@ -10,10 +10,10 @@ esac
 root="${XDG_DATA_HOME:-$HOME/.local/share}/bench-router/codexbar"
 link="$HOME/.local/bin/codexbar"
 # A link into our own root (any version, even dangling) is replaced; anything else is the user's.
-managed=
+managed= previous=
 [ -L "$link" ] && case "$(readlink "$link")" in
     "$root"/*/*/codexbar) ;;
-    "$root"/*/codexbar) managed=1 ;;
+    "$root"/*/codexbar) managed=1; previous=$(dirname "$(readlink "$link")") ;;
 esac
 if { [ -e "$link" ] || [ -L "$link" ]; } && [ -z "$managed" ]; then
     echo "Preserving existing $link; use BENCH_ROUTER_CODEXBAR to select another installation." >&2
@@ -48,3 +48,12 @@ fi
 mkdir -p "$(dirname "$link")"
 ln -sfn "$destination/codexbar" "$link"
 "$link" --version
+# An upgrade keeps the version it replaced, to roll back to, and removes older ones. A rerun removes nothing.
+if [ -d "$previous" ] && [ "$previous" != "$destination" ]; then
+    for old in "$root"/[0-9]*; do
+        case "$old" in
+            "$destination"|"$previous") ;;
+            *) rm -rf "$old" ;;
+        esac
+    done
+fi

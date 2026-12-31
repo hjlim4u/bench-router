@@ -307,6 +307,12 @@ else:
             offline = install("")
             self.assertEqual(offline.returncode, 0, offline.stderr)
             self.assertIn("/9.9.9/", os.readlink(link))  # neither failure moved the link
+            versions = home / ".local/share/bench-router/codexbar"
+            for latest, kept in (("9.9.10", {"9.9.9", "9.9.10"}), ("9.9.10", {"9.9.9", "9.9.10"}),  # a rerun keeps both
+                                 ("9.9.11", {"9.9.10", "9.9.11"})):
+                done = install(latest)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual({p.name for p in versions.iterdir()}, kept)
             link.unlink()
             self.assertNotEqual(install("").returncode, 0)
 
